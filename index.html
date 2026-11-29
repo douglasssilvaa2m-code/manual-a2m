@@ -581,6 +581,10 @@ const BIRTHDAYS = [
     message: 'Douglas, parabéns pelo seu dia! Que este novo ano de vida traga ainda mais sabedoria, energia boa, projetos vitoriosos e momentos inesquecíveis. É um privilégio contar com você na A2M — celebre em grande estilo!'
   },
   {
+    name: 'Jéssica', day: 9, month: 8,
+    message: 'Jéssica, feliz aniversário! Que o seu novo ano seja repleto de paz, saúde, conquistas maravilhosas e momentos leves ao lado de quem você ama. É uma alegria enorme contar com o seu talento e dedicação na equipe A2M — aproveite muito o seu dia!'
+  },
+  {
     name: 'Maykon', day: 24, month: 8,
     message: 'Maykon, feliz aniversário! Desejamos que o seu novo ciclo seja repleto de grandes conquistas, saúde, leveza e muita prosperidade. Valeu demais pela parceria no dia a dia da A2M — curta muito esse dia especial!'
   },
@@ -874,6 +878,16 @@ const SECTIONS = [
         tone: 'gold',
         label: '6.4. Acordo de outro consultor',
         text: 'Se houver necessidade de gerar boleto de acordo pertencente à tratativa de outro consultor, a supervisão deverá ser comunicada.'
+      },
+      {
+        type: 'subsection',
+        heading: '6.5. Termos de negociação de dívidas (à vista ou parcelado)',
+        items: [
+          '<strong>Formas de pagamento:</strong> pagamento <strong>à vista</strong> ou <strong>parcelado</strong>.',
+          '<strong>Entrada no parcelamento:</strong> contempla entrada de <strong>30% do valor total da dívida</strong>.',
+          '<strong>Valor mínimo das parcelas:</strong> as parcelas <strong>não podem ser inferiores ao valor mensal do condomínio</strong>.',
+          '<strong>Responsabilidade pelas propostas:</strong> fica a cargo do <strong>assistente de negociação</strong> efetuar as propostas de <strong>débitos judiciais ou administrativos</strong>.'
+        ]
       }
     ]
   },
@@ -1199,7 +1213,7 @@ const LEGAL_TOPICS = [
       '<strong>Correção monetária:</strong> variação positiva do IPCA, calculada <em>pro rata die</em>.',
       '<strong>Juros de mora:</strong> conforme o artigo 406 do Código Civil ou 1% ao mês, ou fração, nos termos da redação convencional.',
       '<strong>Multa moratória:</strong> 2% sobre o débito.',
-      '<strong>Honorários advocatícios:</strong> 20% do valor do débito, em caso de cobrança judicial ou extrajudicial, além dos custos e despesas decorrentes.'
+      '<strong>Honorários advocatícios (a partir de 31 dias de atraso):</strong> 20% do valor do débito, em caso de cobrança judicial ou extrajudicial, além dos custos e despesas decorrentes. <strong>Até 30 dias de atraso</strong>, cobram-se <strong>apenas juros e multa</strong>.'
     ],
     outro: 'Se o IPCA for extinto ou considerado inaplicável, a cláusula 10.1.1 prevê sua substituição pelo IPC da FIPE ou, na falta deste, por outro índice escolhido pela Administradora/Síndico que reflita a desvalorização da moeda nacional.',
     guidance: 'Apresentar os encargos conforme a Convenção e os critérios de cálculo validados para o caso. Não presumir a cumulação de alternativas de juros sem validação jurídica.'
@@ -1233,15 +1247,34 @@ const LEGAL_TOPICS = [
     ],
     outro: '',
     guidance: 'Esclarecer que o contrato prevê obrigações financeiras específicas do comprador. Questões sobre medidas contratuais posteriores devem ser encaminhadas ao setor responsável.'
+  },
+  {
+    id: 'leg_neg',
+    num: '05',
+    title: 'Termos de Negociação de Dívidas',
+    shortTitle: 'Negociação & Parcelamento',
+    basis: 'Critérios operacionais de negociação A2M (débitos administrativos e judiciais).',
+    icon: 'handshake',
+    intro: 'As negociações de dívidas condominiais podem ser conduzidas nas modalidades de pagamento <strong>à vista</strong> ou <strong>parcelado</strong>, observando os critérios abaixo:',
+    listHeading: 'Condições de parcelamento e alçada:',
+    items: [
+      '<strong>Pagamento à vista ou parcelado:</strong> opções disponíveis conforme o perfil do débito.',
+      '<strong>Entrada obrigatória:</strong> o parcelamento contempla uma <strong>entrada de 30% do valor total da dívida</strong>.',
+      '<strong>Valor mínimo da parcela:</strong> as parcelas <strong>não podem ser inferiores ao valor mensal do condomínio</strong>.',
+      '<strong>Propostas de débitos judiciais ou administrativos:</strong> fica a cargo do <strong>assistente de negociação</strong> efetuar as propostas.'
+    ],
+    outro: '',
+    guidance: 'Conferir sempre o valor mensal vigente da taxa condominial antes de simular parcelas, garantindo a entrada de 30% e que nenhuma parcela fique abaixo da cota mensal. A condução e apresentação das propostas (administrativas ou judiciais) cabe ao assistente de negociação.'
   }
 ];
 
 const LEGAL_SUMMARY_TABLE = [
   { topicId: 'leg1', assunto: 'Despesa pré-operacional', fundamentacao: 'Contrato 6.2(c) e Convenção 8.7', previsao: 'Obrigação de pagamento e finalidade da contribuição' },
-  { topicId: 'leg2', assunto: 'Encargos condominiais', fundamentacao: 'Convenção 10.1 e 10.2', previsao: 'IPCA positivo, juros, multa de 2% e honorários de 20% nas condições convencionais' },
+  { topicId: 'leg2', assunto: 'Encargos condominiais', fundamentacao: 'Convenção 10.1 e 10.2', previsao: 'IPCA positivo, juros de 1% ao mês (ou art. 406 CC), multa de 2% e honorários de 20% a partir de 31 dias (até 30d: só juros e multa)' },
   { topicId: 'leg3', assunto: 'Suspensão de utilização', fundamentacao: 'Convenção 7.3.1', previsao: 'Inadimplência superior a 90 dias' },
   { topicId: 'leg4', assunto: 'Encargos contratuais', fundamentacao: 'Contrato 6.1', previsao: 'Atualização, juros e multa de 2%' },
-  { topicId: 'leg4', assunto: 'Hipóteses de inadimplemento', fundamentacao: 'Contrato 6.2', previsao: 'Atrasos e descumprimento das obrigações previstas' }
+  { topicId: 'leg4', assunto: 'Hipóteses de inadimplemento', fundamentacao: 'Contrato 6.2', previsao: 'Atrasos e descumprimento das obrigações previstas' },
+  { topicId: 'leg_neg', assunto: 'Termos de negociação', fundamentacao: 'Critérios A2M', previsao: 'À vista ou parcelado: entrada de 30%, parcela ≥ taxa mensal do condomínio; propostas pelo assistente de negociação (judiciais ou administrativos)' }
 ];
 
 const LEGAL_GUIDELINES = [
@@ -2307,17 +2340,22 @@ function renderJuridicoView() {
         </div>
       </section>
 
-      <!-- 3 Key Legal Numbers Strip -->
-      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- 4 Key Legal Numbers Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button type="button" data-legal-tab="leg2" class="m3-kpi text-left p-4">
           <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Multa Moratória</div>
           <div class="font-display text-2xl font-extrabold m3-text mt-1">2%</div>
           <div class="text-[11px] m3-muted mt-0.5">Convenção 10.1 · Contrato 6.1</div>
         </button>
         <button type="button" data-legal-tab="leg2" class="m3-kpi text-left p-4">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Honorários</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Juros de Mora</div>
+          <div class="font-display text-2xl font-extrabold m3-text mt-1">1% a.m.</div>
+          <div class="text-[11px] m3-muted mt-0.5">Convenção 10.1 · ou Art. 406 CC</div>
+        </button>
+        <button type="button" data-legal-tab="leg2" class="m3-kpi text-left p-4">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Honorários (31+ dias)</div>
           <div class="font-display text-2xl font-extrabold m3-text mt-1">20%</div>
-          <div class="text-[11px] m3-muted mt-0.5">Cobrança judicial ou extrajudicial</div>
+          <div class="text-[11px] m3-muted mt-0.5">Até 30 dias: apenas juros e multa</div>
         </button>
         <button type="button" data-legal-tab="leg3" class="m3-kpi text-left p-4">
           <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Suspensão de Uso</div>
@@ -2621,7 +2659,7 @@ function renderFeriadosView() {
         <div class="flex items-center gap-1.5 flex-wrap">
           ${[
             ['all', 'Todos'],
-            ['aniversario', 'Aniversariantes (8)'],
+            ['aniversario', `Aniversariantes (${BIRTHDAYS.length})`],
             ['nacional', 'Nacional'],
             ['estadual', 'Estadual (GO)'],
             ['municipal', 'Municipal (Goiânia)'],
