@@ -1159,7 +1159,7 @@ const KPI_HEADSUPS = {
     icon: 'alarm-clock',
     badge: 'Seção 09 · Jornada',
     title: 'Horário de Expediente',
-    body: 'Segunda a quinta-feira das 08h00 às 18h00 e sexta-feira das 08h00 às 17h00. O login nos sistemas ocorre sempre às 08h00, entrando e saindo no horário. Não efetue atendimentos fora do expediente.',
+    body: 'Segunda a quinta-feira das 08h00 às 18h00 e sexta-feira das 08h00 às 16h00. O login nos sistemas ocorre sempre às 08h00, entrando e saindo no horário. Não efetue atendimentos fora do expediente.',
     ctaLabel: 'Ler Seção 09 completa',
     ctaSection: 's9'
   },
@@ -1167,7 +1167,7 @@ const KPI_HEADSUPS = {
     icon: 'coffee',
     badge: 'Seção 09 · Intervalos',
     title: 'Almoço e Pausas de Lanche',
-    body: 'Almoço obrigatório de 1 hora, além de pausa de lanche de 15 minutos pela manhã e 15 minutos à tarde. Em qualquer eventualidade, comunique a liderança.',
+    body: 'Almoço obrigatório de 1 hora e 12 minutos por dia, além de pausa de lanche de 15 minutos pela manhã e 15 minutos à tarde. Em qualquer eventualidade, comunique a liderança.',
     ctaLabel: 'Ler Seção 09 completa',
     ctaSection: 's9'
   },
@@ -1474,14 +1474,14 @@ const SECTIONS = [
     shortTitle: 'Jornada operacional',
     categories: ['rotina'],
     icon: 'calendar-clock',
-    summary: 'Expediente (Seg–Qui 08h–18h, Sex 08h–17h), almoço de 1h, pausas de lanche de 15 min, comunicação à liderança e revisão final.',
+    summary: 'Expediente (Seg–Qui 08h–18h, Sex 08h–16h), almoço diário de 1h12min, pausas de lanche de 15 min, comunicação à liderança e revisão final.',
     blocks: [
       {
         type: 'subsection',
         heading: '9.1. Horário de expediente e acesso aos sistemas',
         items: [
           '<strong>Segunda a quinta-feira:</strong> das <strong>08h00 às 18h00</strong>.',
-          '<strong>Sexta-feira:</strong> das <strong>08h00 às 17h00</strong>.',
+          '<strong>Sexta-feira:</strong> das <strong>08h00 às 16h00</strong>.',
           'O login nos sistemas de atendimento deverá ocorrer sempre às <strong>08h00</strong>, respeitando a entrada e a saída no horário de expediente.',
           '<strong>Não efetuar atendimentos fora do horário de expediente.</strong>'
         ]
@@ -1490,7 +1490,7 @@ const SECTIONS = [
         type: 'subsection',
         heading: '9.2. Intervalo para almoço e pausas de lanche',
         items: [
-          '<strong>Almoço (1 hora):</strong> a saída para o intervalo de almoço é obrigatória. Em caso de eventualidade que impeça o cumprimento do horário previsto, o consultor deverá comunicar a liderança/supervisão.',
+          '<strong>Almoço diário (1 hora e 12 minutos):</strong> a saída para o intervalo de almoço é obrigatória. Em caso de eventualidade que impeça o cumprimento do horário previsto, o consultor deverá comunicar a liderança/supervisão.',
           '<strong>Pausa de lanche (manhã e tarde):</strong> <strong>15 (quinze) minutos</strong> no período da manhã e <strong>15 (quinze) minutos</strong> no período da tarde.'
         ]
       },
@@ -1693,7 +1693,7 @@ const QUICK_SCENARIOS = [
     title: 'Atendimento fora do horário',
     badge: 'Seção 09',
     sectionId: 's9',
-    answer: 'Não efetue atendimentos fora do horário de expediente (Seg–Qui das 08h00 às 18h00 e Sex das 08h00 às 17h00). Respeite sempre os horários de entrada e saída.',
+    answer: 'Não efetue atendimentos fora do horário de expediente (Seg–Qui das 08h00 às 18h00 e Sex das 08h00 às 16h00). Respeite sempre os horários de entrada e saída.',
     scriptId: null
   },
   {
@@ -2248,7 +2248,7 @@ function updateLiveClock() {
   if (!isHol && wd >= 1 && wd <= 4) {
     inShift = mins >= 8 * 60 && mins < 18 * 60;
   } else if (!isHol && wd === 5) {
-    inShift = mins >= 8 * 60 && mins < 17 * 60;
+    inShift = mins >= 8 * 60 && mins < 16 * 60;
   }
 
   if (dotEl && statusEl) {
@@ -2425,7 +2425,7 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Resumo</span>
           </div>
-          <div class="font-display text-xl font-extrabold m3-text">08h–18h <span class="text-sm font-semibold m3-muted">· Sex 17h</span></div>
+          <div class="font-display text-xl font-extrabold m3-text">08h–18h <span class="text-sm font-semibold m3-muted">· Sex 16h</span></div>
           <div class="text-xs m3-muted mt-1">Login às 08h · Sem atendimentos fora do expediente</div>
         </button>
 
@@ -2436,8 +2436,8 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Resumo</span>
           </div>
-          <div class="font-display text-xl font-extrabold m3-text">1h almoço <span class="text-sm font-semibold m3-muted">· 2×15min</span></div>
-          <div class="text-xs m3-muted mt-1">Almoço obrigatório + lanche manhã e tarde</div>
+          <div class="font-display text-xl font-extrabold m3-text">1h12min de almoço <span class="text-sm font-semibold m3-muted">· 2×15min</span></div>
+          <div class="text-xs m3-muted mt-1">Almoço diário obrigatório + lanche manhã e tarde</div>
         </button>
 
         <button type="button" data-kpi-headsup="csat" class="m3-kpi text-left p-5">
@@ -3266,12 +3266,12 @@ function renderPrazosView() {
         <div style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);" class="p-5 rounded-[24px]">
           <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-80">Expediente</div>
           <div class="font-display text-base font-extrabold mt-1.5">Seg–Qui: 08h às 18h</div>
-          <div class="text-xs font-bold mt-0.5">Sexta: 08h às 17h</div>
+          <div class="text-xs font-bold mt-0.5">Sexta: 08h às 16h</div>
           <div class="text-[11px] mt-2 font-medium opacity-90">Sem atendimento fora do horário</div>
         </div>
         <div class="p-5 rounded-[24px] m3-card">
           <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Intervalos & Pausas</div>
-          <div class="font-display text-base font-extrabold m3-text mt-1.5">Almoço: 1 hora</div>
+          <div class="font-display text-base font-extrabold m3-text mt-1.5">Almoço diário: 1h12min</div>
           <div class="text-xs m3-muted mt-0.5">Lanche: 15 min (manhã) + 15 min (tarde)</div>
         </div>
         <div style="background-color: var(--md-warning-bg); color: var(--md-warning-text);" class="p-5 rounded-[24px]">
