@@ -13,6 +13,8 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 if (window.tailwind) {
   window.tailwind.config = {
@@ -395,6 +397,53 @@ if (window.tailwind) {
   .calendar-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--md-primary); }
   .calendar-holiday, .calendar-birthday { border-radius: 11px; }
 
+
+
+  .recovery-goals { padding: clamp(16px, 2.2vw, 24px); }
+  .recovery-goals-header { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .recovery-goals-kicker { color:var(--md-primary); font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+  .recovery-goals-total { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+  .recovery-goal-total-card { position:relative; overflow:hidden; padding:16px; border:1px solid var(--md-outline-variant); border-radius:15px; background:linear-gradient(135deg,var(--md-surface-container),var(--md-surface)); min-width:0; }
+  .recovery-goal-total-card span { display:block; color:var(--md-on-surface-variant); font-size:.72rem; font-weight:700; }
+  .recovery-goal-total-card strong { display:block; margin-top:5px; font-size:clamp(1.15rem,2.4vw,1.65rem); font-weight:850; letter-spacing:-.035em; overflow-wrap:anywhere; }
+  .recovery-goal-overview { padding:15px 16px; margin-bottom:18px; border:1px solid var(--md-outline-variant); border-radius:15px; background:var(--md-surface-container-low,var(--md-surface-container)); }
+  .recovery-goal-overview-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:9px; font-size:.78rem; font-weight:750; }
+  .recovery-goal-progress { width:100%; height:10px; overflow:hidden; border-radius:999px; background:var(--md-surface-container-high,var(--md-outline-variant)); }
+  .recovery-goal-progress > span { display:block; height:100%; width:0; border-radius:inherit; background:var(--md-primary); transition:width .25s ease; }
+  .recovery-goal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .recovery-goal-item { min-width:0; padding:15px; border:1px solid var(--md-outline-variant); border-radius:15px; background:var(--md-surface); }
+  .recovery-goal-item-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px; }
+  .recovery-goal-item h4 { font-size:.88rem; font-weight:800; line-height:1.3; }
+  .recovery-goal-item small { color:var(--md-on-surface-variant); font-size:.68rem; }
+  .recovery-goal-item .goal-amount { font-size:.85rem; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .recovery-goal-item .goal-individual { display:flex; justify-content:space-between; gap:8px; margin:8px 0 12px; color:var(--md-on-surface-variant); font-size:.7rem; }
+  .recovery-goal-item label { display:block; margin-bottom:5px; color:var(--md-on-surface-variant); font-size:.7rem; font-weight:700; }
+  .recovery-goal-item input { width:100%; min-width:0; padding:10px 11px; border:1px solid var(--md-outline-variant); border-radius:10px; background:var(--md-surface-container-low,var(--md-surface)); color:var(--md-on-surface); font-size:.85rem; font-weight:700; outline:none; }
+  .recovery-goal-item input:focus { border-color:var(--md-primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--md-primary) 18%,transparent); }
+  .recovery-goal-item .recovery-goal-progress { height:7px; margin-top:10px; }
+  .recovery-goal-item .goal-status { display:flex; justify-content:space-between; gap:8px; margin-top:6px; color:var(--md-on-surface-variant); font-size:.68rem; }
+  .recovery-goal-actions { display:flex; justify-content:flex-end; margin-top:14px; }
+  .recovery-goal-reset { padding:8px 12px; border:1px solid var(--md-outline-variant); border-radius:10px; color:var(--md-on-surface-variant); font-size:.72rem; font-weight:700; }
+  .recovery-goal-reset:hover { border-color:var(--md-primary); color:var(--md-primary); }
+  .recovery-goals-note { margin-top:12px; color:var(--md-on-surface-variant); font-size:.68rem; }
+  @media (max-width:680px) { .recovery-goal-grid { grid-template-columns:1fr; } }
+  @media (max-width:480px) { .recovery-goals-total { grid-template-columns:1fr; } }
+
+  .mg-head,.mg-subhead,.mg-toolbar,.mg-actions {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mg-title{font-size:1.25rem;font-weight:850;letter-spacing:-.035em;line-height:1.3;color:var(--md-on-surface)}
+  .mg-muted{font-size:.75rem;color:var(--md-on-surface-variant);line-height:1.5}
+  .mg-toolbar{justify-content:flex-start;margin:16px 0;font-size:.75rem;font-weight:700;color:var(--md-on-surface-variant)}
+  .mg-button,.mg-select{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--md-outline-variant);border-radius:12px;padding:10px 13px;font-size:.75rem;font-weight:750;color:var(--md-on-surface);background:var(--md-surface);cursor:pointer;max-width:100%}
+  .mg-button:hover,.mg-select:hover{border-color:var(--md-primary)} .mg-button:disabled,.mg-disabled{opacity:.5;pointer-events:none} .mg-primary{background:var(--md-primary);color:var(--md-on-primary);border-color:var(--md-primary)}
+  .mg-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+  .mg-kpi{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;border:1px solid var(--md-outline-variant);border-radius:18px;background:var(--md-surface);box-shadow:0 3px 9px rgba(0,0,0,.045)}
+  .mg-kpi span{display:flex;gap:7px;align-items:center;font-size:.72rem;font-weight:750;color:var(--md-on-surface-variant)} .mg-kpi strong{font-size:clamp(1rem,1.55vw,1.45rem);font-weight:850;letter-spacing:-.045em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums} .mg-kpi small{font-size:.65rem;color:var(--md-on-surface-variant)}
+  .mg-positive{color:#15803d;font-weight:750} .dark .mg-positive{color:#86efac}
+  .mg-bar{width:100%;height:7px;background:var(--md-surface-container-high,var(--md-outline-variant));border-radius:999px;overflow:hidden;margin-top:5px} .mg-bar>span{display:block;height:100%;background:var(--md-primary);border-radius:999px;transition:width .35s ease}
+  .mg-section,.mg-admin{margin-top:20px;border:1px solid var(--md-outline-variant);border-radius:17px;background:var(--md-surface);padding:16px} .mg-subhead h4{display:flex;align-items:center;gap:7px;font-size:.92rem;font-weight:800} .mg-scroll{overflow-x:auto;margin-top:12px}
+  .mg-table{border-collapse:collapse;width:100%;font-size:.75rem;white-space:nowrap;font-variant-numeric:tabular-nums} .mg-table th,.mg-table td{padding:12px 9px;text-align:right;border-bottom:1px solid var(--md-outline-variant)} .mg-table th:first-child{text-align:left} .mg-table thead th{color:var(--md-on-surface-variant);font-size:.68rem;font-weight:750;background:var(--md-surface-container-low,var(--md-surface-container))} .mg-table tbody th{font-weight:750} .mg-table tbody tr:last-child>*{border-bottom:0} .mg-progress-cell{min-width:100px;width:15%} .mg-note{margin-top:10px}
+  .mg-admin{background:var(--md-surface-container-low,var(--md-surface-container));border-style:dashed} .mg-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden} .mg-file:focus-visible{opacity:1;width:auto;height:auto;position:static} .mg-preview{margin-top:14px;border-top:1px solid var(--md-outline-variant);padding-top:12px;display:grid;gap:10px;font-size:.78rem} .mg-preview-values{display:flex;gap:12px;flex-wrap:wrap} .mg-actions{justify-content:flex-end} .mg-message,.mg-empty{padding:12px 14px;border-radius:12px;margin-top:12px;background:var(--md-surface-container);font-size:.78rem} .mg-error{color:var(--md-warning-text);background:var(--md-warning-bg)} .mg-empty{text-align:center;color:var(--md-on-surface-variant);padding:24px}
+  @media(max-width:1100px){.mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(max-width:500px){.mg-kpis{grid-template-columns:1fr}.mg-section,.mg-admin{padding:12px}.mg-kpi{padding:14px}}
 
   .dashboard-grid { display: grid; gap: 22px; }
   .dashboard-grid > * { min-width: 0; }
@@ -1888,25 +1937,56 @@ const state = {
   calScopeFilter: 'all',
   selectedHolidayDate: null,
   darkMode: loadStorage('a2m_darkMode', false),
-  authenticated: loadStorage('a2m_auth_v2', false),
-  loggedUser: loadStorage('a2m_loggedUser', ''),
+  authenticated: false,
+  loggedUser: '',
   lastActivity: loadStorage('a2m_lastActivity', 0)
 };
 
 const SESSION_TIMEOUT_MS = 60 * 60 * 1000; // 1 hora sem atividade
 
 const AUTH_USERS = {
-  eduarda: 'Eduarda',
-  amanda: 'Amanda',
-  maykon: 'Maykon',
-  nylra: 'Nylra',
-  raniele: 'Raniele',
-  douglas: 'Douglas',
-  jessica: 'Jéssica',
-  carol: 'Carol',
-  paulo: 'Paulo'
+  'amanda.soares': 'Amanda',
+  'ana.pedreira': 'Ana',
+  'douglas.silva': 'Douglas',
+  'eduarda.caldeira': 'Eduarda',
+  'jessica.franco': 'Jéssica',
+  'maykon.dinis': 'Maykon',
+  'nylramar.silva': 'Nylramar',
+  'paulo.neto': 'Paulo',
+  'raniele.amorim': 'Raniele'
 };
-const AUTH_PASS = '12345';
+const SUPABASE_URL = 'https://cgzndyygzoobepoylcgj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KSiaX57oxttHBi2cH_hW6Q_gZezVD2h';
+const LOGIN_DOMAIN = 'a2massessoria.com.br';
+let rememberPreference = true;
+const authStorage = {
+  getItem(key){return localStorage.getItem(key) ?? sessionStorage.getItem(key);},
+  setItem(key,value){const local=localStorage.getItem(key)!==null;const session=sessionStorage.getItem(key)!==null;const keep=local||(!session&&rememberPreference);(keep?localStorage:sessionStorage).setItem(key,value);(keep?sessionStorage:localStorage).removeItem(key);},
+  removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
+};
+const configured = !SUPABASE_URL.includes('SEU-PROJETO') && !SUPABASE_PUBLISHABLE_KEY.includes('SUA-CHAVE');
+const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storage:authStorage,storageKey:'a2m-secure-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+let verifiedUser=null;
+function loginError(message){const el=document.getElementById('loginError');el.querySelector('span').textContent=message;el.classList.remove('hidden');el.classList.add('flex');}
+function clearLoginError(){const el=document.getElementById('loginError');el.classList.add('hidden');el.classList.remove('flex');}
+function activateUser(user){
+  const key=user?.app_metadata?.a2m_username;
+  if(!Object.prototype.hasOwnProperty.call(AUTH_USERS,key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
+  verifiedUser=user;state.authenticated=true;state.loggedUser=AUTH_USERS[key];state.agentName=state.loggedUser;state.lastActivity=Date.now();
+  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();updateAuthUI();
+}
+async function initSecureAuth(){
+  updateAuthUI();
+  if(!sb){loginError(configured?'Não foi possível carregar o serviço de autenticação.':'Configuração inicial pendente: informe a URL e a chave publicável do Supabase no HTML.');return;}
+  const btn=document.querySelector('#loginForm button[type=submit]');btn.disabled=true;
+  try{
+    const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
+    if(session){const last=loadStorage('a2m_lastActivity',0);if(last&&Date.now()-last>SESSION_TIMEOUT_MS){await sb.auth.signOut({scope:'local'});}else{const {data:{user},error}=await sb.auth.getUser();if(error)throw error;activateUser(user);}}
+  }catch(e){await sb.auth.signOut({scope:'local'});loginError('Não foi possível restaurar a sessão. Entre novamente.');}
+  finally{btn.disabled=false;}
+  sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&state.authenticated){setTimeout(()=>performLogout(false,true),0);}if(event==='TOKEN_REFRESHED'&&session&&state.authenticated){verifiedUser=session.user;paintGoals();}});
+}
+
 
 // ============================================================
 // UTILITIES
@@ -2179,7 +2259,10 @@ function isSessionExpired() {
   return (Date.now() - state.lastActivity) > SESSION_TIMEOUT_MS;
 }
 
-function performLogout(expired) {
+function performLogout(expired, alreadySignedOut=false) {
+  verifiedUser=null; resetGoalState();
+  if(sb && !alreadySignedOut) sb.auth.signOut({scope:'local'}).catch(()=>{});
+  document.getElementById('mainContent').innerHTML='';
   state.authenticated = false;
   state.loggedUser = '';
   state.lastActivity = 0;
@@ -2414,6 +2497,9 @@ function renderHomeView() {
           </button>
         </div>
       </section>
+
+
+      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
 
       <section class="dashboard-metrics" aria-labelledby="dashboardMetricsTitle">
         <h3 class="font-display text-base sm:text-lg font-bold" id="dashboardMetricsTitle">Rotina de atendimento</h3>
@@ -3500,7 +3586,7 @@ function renderApp() {
   renderSidebar();
 
   const main = document.getElementById('mainContent');
-  if (state.view === 'home') main.innerHTML = renderHomeView();
+  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !goalState.history.length && !goalState.loading) refreshGoals(); }
   else if (state.view === 'normas') main.innerHTML = renderNormasView();
   else if (state.view === 'juridico') main.innerHTML = renderJuridicoView();
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
@@ -3860,6 +3946,154 @@ document.addEventListener('click', e => {
   }
 });
 
+// ============================================================
+// METAS DE RECUPERAÇÃO - DEZEMBRO/2026
+// ============================================================
+// Painel mensal: somente os agregados validados sao enviados ao Supabase.
+const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+const pct = (r,m) => m > 0 ? (100*r/m).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+'%' : '—';
+const pctBar = (r,m) => m > 0 ? Math.min(100,Math.max(0,100*r/m)) : 0;
+const goalState = {history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:0};
+const isGoalAdmin = () => state.authenticated && verifiedUser?.app_metadata?.a2m_username === 'douglas.silva' && verifiedUser?.email?.toLowerCase() === 'douglas.silva@'+LOGIN_DOMAIN;
+const labelMonth = p => new Date(p+'T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+const dateLabel = d => new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+const currentMonth = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
+const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
+function resetGoalState(){ Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
+function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
+function renderGoalPanel(){
+  const d=goalState.snapshot, draft=goalState.draft, admin=isGoalAdmin();
+  const history=goalState.history;
+  const list=history.map(h=>`<option value="${h.id}" ${String(goalState.selected||'')===String(h.id)?'selected':''}>${escapeHtml(labelMonth(h.period))} · ${escapeHtml(dateLabel(h.created_at))}</option>`).join('');
+  const summary=d?.payload?.total;
+  const data=d?.payload;
+  const filter=goalState.filter;
+  const aggregate=data && (filter==='all'?data.total:data.rows.find(r=>r.name===filter));
+  const detail=aggregate?.bands || [];
+  const safeStatus=escapeHtml(goalState.error || goalState.notice || '');
+  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Planejamento e desempenho</p><h3 id="recoveryGoalsTitle" class="mg-title">Metas de recuperação</h3><p class="mg-muted">${d?escapeHtml(labelMonth(d.period))+' · Publicado em '+escapeHtml(dateLabel(d.created_at)):'Acompanhamento mensal compartilhado'}</p></div><button type="button" id="mgRefresh" class="mg-button" ${goalState.loading?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> ${goalState.loading?'Atualizando…':'Atualizar'}</button></div>
+  ${history.length?`<div class="mg-toolbar"><label for="mgHistory">Publicação</label><select id="mgHistory" class="mg-select"><option value="" ${goalState.selected===null?'selected':''}>Competência mais recente</option>${list}</select></div>`:''}
+  ${safeStatus?`<p class="mg-message ${goalState.error?'mg-error':''}" role="status">${safeStatus}</p>`:''}
+  ${summary?`<div class="mg-kpis">
+    <div class="mg-kpi"><span><i data-lucide="target" class="w-4 h-4"></i> Meta da equipe</span><strong>${money(summary.meta)}</strong><small>Valor oficial do relatório</small></div>
+    <div class="mg-kpi"><span><i data-lucide="wallet" class="w-4 h-4"></i> Recuperado</span><strong class="mg-positive">${money(summary.recovered)}</strong><small>Acumulado no período</small></div>
+    <div class="mg-kpi"><span><i data-lucide="flag" class="w-4 h-4"></i> Falta recuperar</span><strong>${money(Math.max(0,summary.meta-summary.recovered))}</strong><small>Desvio: ${money(summary.recovered-summary.meta)}</small></div>
+    <div class="mg-kpi"><span><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i> Meta atingida</span><strong>${pct(summary.recovered,summary.meta)}</strong>${bar(summary.recovered,summary.meta)}<small>Referência individual (÷4): ${money(summary.meta/4)}</small></div>
+  </div><div class="mg-section"><div class="mg-subhead"><h4>Desempenho por empreendimento</h4><small class="mg-muted">${data.rows.length} empreendimentos · totais oficiais</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Recuperado</th><th>Restante</th><th>Atingimento</th></tr></thead><tbody>${[...data.rows].sort((a,b)=>((b.meta?b.recovered/b.meta:0)-(a.meta?a.recovered/a.meta:0))).map(r=>`<tr><th>${escapeHtml(r.name)}</th><td>${money(r.meta)}</td><td class="mg-positive">${money(r.recovered)}</td><td>${money(Math.max(0,r.meta-r.recovered))}</td><td class="mg-progress-cell"><strong>${pct(r.recovered,r.meta)}</strong>${bar(r.recovered,r.meta)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="mg-section"><div class="mg-subhead"><h4>Recuperação por faixa de atraso</h4><select id="mgFilter" class="mg-select" aria-label="Empreendimento"><option value="all">Todos os empreendimentos</option>${data.rows.map(r=>`<option value="${escapeHtml(r.name)}" ${filter===r.name?'selected':''}>${escapeHtml(r.name)}</option>`).join('')}</select></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Faixa (dias)</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${detail.map(b=>`<tr><th>${escapeHtml(b.label)}</th><td>${b.meta===null?'—':money(b.meta)}</td><td>${b.recovered===null?'—':money(b.recovered)}</td><td class="mg-progress-cell">${b.meta===null?'—':pct(b.recovered,b.meta)+bar(b.recovered,b.meta)}</td></tr>`).join('')}</tbody></table></div><p class="mg-muted mg-note">As faixas exibidas podem não somar o total oficial do relatório. Traço indica faixa sem dados. Percentuais calculados sobre a meta da respectiva linha.</p></div>`:`<div class="mg-empty">${goalState.loading?'Consultando publicação…':'Nenhuma publicação disponível. Aguarde a atualização do responsável.'}</div>`}
+  ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4><i data-lucide="shield-check" class="w-4 h-4"></i> Gestão de metas</h4><p class="mg-muted">Acesso exclusivo de Douglas. Confira a prévia antes de publicar.</p></div><label for="mgFile" class="mg-button mg-primary ${goalState.busy?'mg-disabled':''}"><i data-lucide="upload" class="w-4 h-4"></i> Importar Excel</label><input id="mgFile" type="file" accept=".xlsx" class="mg-file" ${goalState.busy?'disabled':''}></div>
+    ${draft?`<div class="mg-preview"><strong>${escapeHtml(draft.filename)}</strong><label for="mgPeriod">Competência</label><input type="month" id="mgPeriod" class="mg-select" value="${escapeHtml(draft.month)}" ${draft.detected?'readonly':''} ${goalState.busy?'disabled':''}><div class="mg-preview-values"><span>${draft.payload.rows.length} empreendimentos</span><span>Meta: <b>${money(draft.payload.total.meta)}</b></span><span>Recuperado: <b>${money(draft.payload.total.recovered)}</b></span><span>Atingimento: <b>${pct(draft.payload.total.recovered,draft.payload.total.meta)}</b></span></div><p class="mg-muted">A publicação adiciona uma nova versão ao histórico. Não soma valores à versão anterior.</p><div class="mg-actions"><button id="mgCancel" type="button" class="mg-button" ${goalState.busy?'disabled':''}>Cancelar</button><button id="mgPublish" type="button" class="mg-button mg-primary" ${goalState.busy?'disabled':''}>${goalState.busy?'Publicando…':'Publicar para equipe'}</button></div></div>`:''}</div>`:''}`;
+}
+async function refreshGoals({silent=false}={}){
+  if(!state.authenticated || !sb || goalState.loading || goalState.busy) return;
+  const gen=goalState.generation;
+  goalState.loading=true; if(!silent){goalState.error='';paintGoals();}
+  try{
+    const {data:h,error}=await sb.from('a2m_goal_publications').select('id,period,created_at,source_name').order('period',{ascending:false}).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100);
+    if(error) throw error;
+    if(gen!==goalState.generation) return;
+    const latest=h[0];
+    let chosen=goalState.selected===null?latest:h.find(x=>String(x.id)===String(goalState.selected));
+    if(!chosen){goalState.selected=null;chosen=latest;}
+    let snapshot=goalState.snapshot;
+    if(chosen && String(snapshot?.id)!==String(chosen.id)){
+      const result=await sb.from('a2m_goal_publications').select('id,period,created_at,source_name,payload').eq('id',chosen.id).single();
+      if(result.error) throw result.error;
+      snapshot=result.data; validateGoalPayload(snapshot.payload);
+    }else if(!chosen) snapshot=null;
+    if(gen!==goalState.generation) return;
+    goalState.history=h;goalState.snapshot=snapshot;
+    if(goalState.filter!=='all'&&!snapshot?.payload.rows.some(r=>r.name===goalState.filter)) goalState.filter='all';
+    goalState.error='';
+  }catch(e){if(gen===goalState.generation)goalState.error='Não foi possível consultar as metas. '+String(e.message||'Verifique a conexão.');}
+  finally{if(gen===goalState.generation){goalState.loading=false;paintGoals();}}
+}
+function amount(value,blank=false){
+  if(value===null || value===undefined || value==='') {if(blank)return null;throw Error('Valor de meta ausente.');}
+  let n=typeof value==='number'?value:Number(String(value).trim().replace(/R\$\s*/g,'').replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
+  if(!Number.isFinite(n)||n<0||n>1e12)throw Error('Valor monetário inválido: '+String(value).slice(0,80));
+  return n;
+}
+function roundMoney(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function validateGoalPayload(p){
+  if(!p || !Array.isArray(p.rows)||p.rows.length<1||p.rows.length>100||!p.total)throw Error('Estrutura de metas inválida.');
+  const check=(x)=>{if(!x||typeof x.name!=='string'||x.name.length>150||typeof x.meta!=='number'||typeof x.recovered!=='number'||!Number.isFinite(x.meta)||!Number.isFinite(x.recovered)||x.meta<0||x.recovered<0||!Array.isArray(x.bands)||x.bands.length>30)throw Error('Linha inválida.');for(const b of x.bands){if(typeof b.label!=='string'||b.label.length>60||!['meta','recovered'].every(k=>b[k]===null||(typeof b[k]==='number'&&Number.isFinite(b[k])&&b[k]>=0))||(b.meta===null)!==(b.recovered===null))throw Error('Faixa inválida.');}};
+  p.rows.forEach(check);check(p.total);
+  if(new Set(p.rows.map(r=>normalizeText(r.name))).size!==p.rows.length)throw Error('Empreendimentos duplicados.');
+  for(const k of ['meta','recovered'])if(Math.abs(p.rows.reduce((a,r)=>a+r[k],0)-p.total[k])>Math.max(.02,p.rows.length*.01))throw Error('Total de '+k+' não confere com os empreendimentos.');
+  return p;
+}
+function parseGoalRows(rows){
+  const norm=x=>normalizeText(String(x??'')).trim().replace(/\s+/g,' ');
+  const head=rows.findIndex(r=>norm(r[0])==='condominio'&&r.some(x=>norm(x)==='meta (r$)')&&r.some(x=>norm(x)==='recuperado (r$)'));
+  if(head<1)throw Error('Modelo não reconhecido: cabeçalhos Condomínio, Meta (R$) e Recuperado (R$) são obrigatórios.');
+  const groups=[];for(let i=1;i<rows[head].length;i++){
+    if(norm(rows[head][i])!=='meta (r$)')continue;
+    if(norm(rows[head][i+1])!=='recuperado (r$)')throw Error('Coluna Recuperado ausente após Meta.');
+    let j=i;while(j>0&&!String(rows[head-1][j]??'').trim())j--;
+    const name=String(rows[head-1][j]??'').trim();if(!name||norm(name)==='faixa_atraso')throw Error('Faixa de atraso sem identificação.');
+    groups.push({label:name,meta:i,recovered:i+1});
+  }
+  const totalGroups=groups.filter(g=>norm(g.label)==='total');const bands=groups.filter(g=>norm(g.label)!=='total');
+  if(totalGroups.length!==1||!bands.length||new Set(bands.map(g=>norm(g.label))).size!==bands.length)throw Error('Faixas ou bloco Total inválidos.');
+  const totalGroup=totalGroups[0], entries=[];let total=null, footer='';
+  function readGroup(row,g,required){const m=amount(row[g.meta],!required),r=amount(row[g.recovered],true);if(m===null&&r!==null)throw Error('Recuperado sem meta em '+g.label);return {meta:m===null?null:roundMoney(m),recovered:m===null?null:roundMoney(r??0)};}
+  for(const row of rows.slice(head+1)){
+    const name=String(row[0]??'').trim();if(!name){if(row.slice(1).some(v=>v!==null&&v!==undefined&&v!==''))throw Error('Linha de dados sem condomínio.');continue;}
+    if(norm(name).startsWith('filtros aplicados')){footer=name;continue;}
+    if(total)throw Error('Linha inesperada após o total: '+name);
+    const item={name,...readGroup(row,totalGroup,true),bands:bands.map(g=>({label:g.label,...readGroup(row,g,false)}))};
+    if(norm(name)==='total')total=item;else entries.push(item);
+  }
+  if(!total)throw Error('Linha Total obrigatória não encontrada.');
+  const payload=validateGoalPayload({rows:entries,total});
+  for(const b of total.bands){for(const k of ['meta','recovered']){const values=entries.map(r=>r.bands.find(x=>x.label===b.label)?.[k]).filter(v=>v!==null&&v!==undefined);if(b[k]===null?values.length>0:Math.abs(values.reduce((a,v)=>a+v,0)-b[k])>Math.max(.02,entries.length*.01))throw Error('Total da faixa '+b.label+' não confere.');}}
+  let detected='';const start=footer.match(/depois de\s+01\/(\d{2})\/(\d{4})/i);const end=footer.match(/antes de\s+01\/(\d{2})\/(\d{4})/i);
+  if(start&&end){const m=Number(start[1]),y=Number(start[2]);if(m>=1&&m<=12&&Number(end[1])===(m===12?1:m+1)&&Number(end[2])===(m===12?y+1:y))detected=start[2]+'-'+start[1];}
+  return {payload,detected,month:detected||currentMonth()};
+}
+async function importGoal(file){
+  if(!isGoalAdmin()||!file||goalState.busy)return;
+  const gen=goalState.generation;goalState.draft=null;goalState.error='';goalState.notice='';goalState.busy=true;paintGoals();
+  try{
+    if(!/\.xlsx$/i.test(file.name)||file.size>10*1024*1024)throw Error('Selecione um XLSX de até 10 MB.');
+    if(!window.XLSX)throw Error('Leitor Excel indisponível. Recarregue a página.');
+    const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array'});
+    const candidates=wb.SheetNames.map(n=>({name:n,rows:window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null,raw:true,blankrows:false})})).filter(x=>x.rows.some(r=>normalizeText(String(r[0]??'')).trim()==='condominio'));
+    if(candidates.length!==1)throw Error('A planilha deve conter exatamente uma aba com o modelo de metas.');
+    const parsed=parseGoalRows(candidates[0].rows);
+    if(gen===goalState.generation&&isGoalAdmin())goalState.draft={...parsed,filename:file.name.slice(0,200)};
+  }catch(e){if(gen===goalState.generation)goalState.error=String(e.message||e);}
+  finally{if(gen===goalState.generation){goalState.busy=false;paintGoals();}}
+}
+async function publishGoal(){
+  if(!isGoalAdmin()||!goalState.draft||goalState.busy||!sb)return;
+  const draft=goalState.draft, month=draft.month;
+  if(!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)||(draft.detected&&draft.detected!==month)){goalState.error='Competência inválida.';paintGoals();return;}
+  if(!window.confirm('Publicar '+labelMonth(month+'-01')+' para toda a equipe?'))return;
+  const gen=goalState.generation;goalState.busy=true;goalState.error='';paintGoals();
+  try{
+    validateGoalPayload(draft.payload);
+    const {error}=await sb.from('a2m_goal_publications').insert({period:month+'-01',payload:draft.payload,source_name:draft.filename});
+    if(error)throw error;
+    if(gen!==goalState.generation)return;
+    goalState.draft=null;goalState.selected=null;goalState.notice='Metas de '+labelMonth(month+'-01')+' publicadas com sucesso. Consulte a competência no histórico.';
+  }catch(e){if(gen===goalState.generation)goalState.error='Publicação não concluída: '+String(e.message||e);}
+  finally{if(gen===goalState.generation){goalState.busy=false;paintGoals();if(!goalState.error)refreshGoals();}}
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='mgFile')importGoal(e.target.files[0]);
+  if(e.target.id==='mgPeriod'&&isGoalAdmin()&&goalState.draft&&!goalState.draft.detected)goalState.draft.month=e.target.value;
+  if(e.target.id==='mgFilter'){goalState.filter=e.target.value;paintGoals();}
+  if(e.target.id==='mgHistory'&&!goalState.loading){goalState.selected=e.target.value||null;refreshGoals();}
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#mgRefresh'))refreshGoals();
+  if(e.target.closest('#mgCancel')&&isGoalAdmin()&&!goalState.busy){goalState.draft=null;goalState.error='';paintGoals();}
+  if(e.target.closest('#mgPublish'))publishGoal();
+});
+setInterval(()=>{if(state.authenticated&&state.view==='home'&&!goalState.draft&&!goalState.busy)refreshGoals({silent:true});},60000);
+
 // Input & Change handlers
 document.addEventListener('input', e => {
   if (e.target.id === 'agentNameInput') {
@@ -3873,6 +4107,7 @@ document.addEventListener('input', e => {
     if (preview) preview.innerHTML = getResolvedScriptHtml(SCRIPTS[0]);
   } else if (e.target.id === 'globalSearchInput') {
     renderSearchResults(e.target.value);
+
   }
 });
 
@@ -3885,6 +4120,7 @@ document.addEventListener('change', e => {
     renderApp();
   }
 });
+
 
 // Static bindings
 document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
@@ -3986,47 +4222,22 @@ document.getElementById('togglePassVisBtn').addEventListener('click', () => {
   }
 });
 
-document.getElementById('loginForm').addEventListener('submit', e => {
+document.getElementById('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const userKey = normalizeText((document.getElementById('loginUser').value || '').trim());
-  const passVal = (document.getElementById('loginPass').value || '').trim();
-  const remember = document.getElementById('rememberLogin').checked;
-  const errEl = document.getElementById('loginError');
-  const cardEl = document.getElementById('loginCard');
-
-  const expEl = document.getElementById('sessionExpiredNotice');
-  if (expEl) {
-    expEl.classList.add('hidden');
-    expEl.classList.remove('flex');
-  }
-
-  if (Object.prototype.hasOwnProperty.call(AUTH_USERS, userKey) && passVal === AUTH_PASS) {
-    const displayName = AUTH_USERS[userKey];
-    errEl.classList.add('hidden');
-    errEl.classList.remove('flex');
-    state.authenticated = true;
-    state.loggedUser = displayName;
-    state.agentName = displayName;
-    state.readSections = loadUserReadSections();
-    state.lastActivity = Date.now();
-    saveStorage('a2m_auth_v2', remember);
-    saveStorage('a2m_loggedUser', remember ? displayName : '');
-    saveStorage('a2m_agentName', displayName);
-    saveStorage('a2m_lastActivity', state.lastActivity);
-    updateAuthUI();
-
-    const nowCheck = new Date();
-    const todayBdays = getBirthdaysOn(nowCheck.getMonth() + 1, nowCheck.getDate());
-    if (!todayBdays.length) {
-      setTimeout(() => showWelcomeGreeting(displayName), 180);
-    }
-  } else {
-    errEl.classList.remove('hidden');
-    errEl.classList.add('flex');
-    cardEl.classList.remove('shake');
-    void cardEl.offsetWidth;
-    cardEl.classList.add('shake');
-  }
+  const key=normalizeText(document.getElementById('loginUser').value.trim());
+  const password=document.getElementById('loginPass').value;
+  const btn=e.currentTarget.querySelector('button[type=submit]');
+  if(!sb){loginError('Configure primeiro o Supabase ou verifique a conexão.');return;}
+  if(!Object.prototype.hasOwnProperty.call(AUTH_USERS,key)||!password){loginError('Usuário ou senha incorretos.');return;}
+  btn.disabled=true;clearLoginError();rememberPreference=document.getElementById('rememberLogin').checked;
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email:key+'@'+LOGIN_DOMAIN,password});
+    if(error)throw error;
+    if(data.user?.app_metadata?.a2m_username!==key){await sb.auth.signOut({scope:'local'});throw Error('Acesso ainda não liberado.');}
+    activateUser(data.user);document.getElementById('loginPass').value='';document.getElementById('sessionExpiredNotice').classList.add('hidden');
+    const now=new Date();if(!getBirthdaysOn(now.getMonth()+1,now.getDate()).length)setTimeout(()=>{if(state.authenticated)showWelcomeGreeting(state.loggedUser);},180);
+  }catch(e){loginError('Não foi possível entrar. Confira usuário, senha e autorização.');const card=document.getElementById('loginCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');}
+  finally{btn.disabled=false;}
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => performLogout(false));
@@ -4056,12 +4267,9 @@ document.addEventListener('keydown', e => {
 // Init
 setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', false) === true);
 applyTheme();
-if (state.authenticated && isSessionExpired()) {
-  performLogout(true);
-} else {
-  if (state.authenticated && !state.lastActivity) recordActivity(true);
-  updateAuthUI();
-}
+localStorage.removeItem('a2m_auth_v2');
+localStorage.removeItem('a2m_loggedUser');
+initSecureAuth();
 </script>
 </body>
 </html>
