@@ -2499,8 +2499,6 @@ function renderHomeView() {
       </section>
 
 
-      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
-      <section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>
 
       <section class="dashboard-metrics" aria-labelledby="dashboardMetricsTitle">
         <h3 class="font-display text-base sm:text-lg font-bold" id="dashboardMetricsTitle">Rotina de atendimento</h3>
@@ -2572,6 +2570,9 @@ function renderHomeView() {
         </button>
         </div>
       </section>
+
+      <section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>
+      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
 
       ${pinnedList.length > 0 ? `
         <section class="dashboard-pinned">
@@ -4265,8 +4266,9 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// A2M - produtividade individual. Somente dados consolidados, sem comissoes.
+// A2M - produtividade individual por empreendimento, sem comissoes.
 const PRODUCTIVITY_NAMES = {'NYLRA':'nylramar.silva','NYLRAMAR':'nylramar.silva','RANIELE':'raniele.amorim','DOUGLAS':'douglas.silva','AMANDA':'amanda.soares','EDUARDA':'eduarda.caldeira','MAYKON':'maykon.dinis','PAULO':'paulo.neto','JESSICA FRANCO':'jessica.franco','JESSICA':'jessica.franco','ANA':'ana.pedreira','ANA PEDREIRA':'ana.pedreira'};
+const PROD_DEVELOPMENTS=["SPR","SER","SPM","PORTO ALTO","PYRENEUS","PORTO 2 LIFE","BEACH","GRAN VALLEY"];
 const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
 const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
 function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
@@ -4286,11 +4288,22 @@ function parseProductivity(workbook){
   if(found.has(username))throw Error('Operador repetido: '+label+'.');
   const target=roundMoney(amount(get(r+1,8))), recovered=roundMoney(amount(get(r+1,9)));
   const balance=get(r+1,10);if(typeof balance!=='number'||Math.abs(balance-(target-recovered))>.03)throw Error('Saldo inconsistente ou fórmula sem resultado salvo: '+label+'.');
-  if(r>=3&&prodKey(get(r-3,7))===label){const parts=Array.from({length:8},(_,i)=>get(r-3,i+8));if(parts.every(v=>typeof v==='number'&&Number.isFinite(v))&&Math.abs(parts.reduce((a,b)=>a+b,0)-target)>.03)warnings.push(AUTH_USERS[username]+': meta consolidada difere da soma por empreendimento.');}
-  found.set(username,{period,username,target,recovered});
+  if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
+  const byName=new Map();
+  for(let i=0;i<8;i++){
+   const c=i+8,name=prodKey(get(r-4,c));
+   if(!PROD_DEVELOPMENTS.includes(name)||byName.has(name))throw Error('Empreendimento inválido ou repetido: '+name+' ('+label+').');
+   const t=roundMoney(amount(get(r-3,c))),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
+   if(typeof b!=='number'||!Number.isFinite(b)||Math.abs(b-(t-v))>.03)throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Salve a planilha recalculada.');
+   byName.set(name,{name,target:t,recovered:v});
+  }
+  const developments=PROD_DEVELOPMENTS.map(name=>byName.get(name));
+  if(Math.abs(developments.reduce((a,b)=>a+b.target,0)-target)>.03)warnings.push(AUTH_USERS[username]+': meta consolidada difere da soma por empreendimento.');
+  if(Math.abs(developments.reduce((a,b)=>a+b.recovered,0)-recovered)>.03)warnings.push(AUTH_USERS[username]+': realizado consolidado difere da soma por empreendimento.');
+  found.set(username,{period,username,target,recovered,developments});
  }
  if(!found.size)throw Error('Nenhum bloco Meta Individual reconhecido.');
- const rows=Object.keys(AUTH_USERS).map(username=>found.get(username)||{period,username,target:null,recovered:null});
+ const rows=Object.keys(AUTH_USERS).map(username=>found.get(username)||{period,username,target:null,recovered:null,developments:null});
  return {period,rows,warnings,missing:rows.filter(x=>x.target===null).map(x=>AUTH_USERS[x.username])};
 }
 function prodCards(r){
@@ -4298,20 +4311,27 @@ function prodCards(r){
  const t=Number(r.target),v=Number(r.recovered),reached=t>0&&v>=t;
  return `<div class="mg-kpis"><div class="mg-kpi"><span>Meta individual</span><strong>${money(t)}</strong></div><div class="mg-kpi"><span>Recuperado</span><strong class="mg-positive">${money(v)}</strong></div><div class="mg-kpi"><span>Falta recuperar</span><strong>${money(Math.max(0,t-v))}</strong>${v>t&&t>0?`<small>Superado em ${money(v-t)}</small>`:''}</div><div class="mg-kpi"><span>Atingimento</span><strong>${pct(v,t)}</strong>${bar(v,t)}<small class="${reached?'mg-positive':''}">${t===0?'Sem meta definida':reached?'Meta atingida':'Em andamento'}</small></div></div>`;
 }
+function prodDevelopments(r){
+ if(!r||r.target===null||r.recovered===null)return '';
+ const d=r.developments;
+ if(!Array.isArray(d)||d.length!==PROD_DEVELOPMENTS.length||new Set(d.map(x=>x?.name)).size!==PROD_DEVELOPMENTS.length||!d.every(x=>x&&PROD_DEVELOPMENTS.includes(x.name)&&['target','recovered'].every(k=>typeof x[k]==='number'&&Number.isFinite(x[k])&&x[k]>=0)))return '<div class="mg-section"><h4>Produtividade por empreendimento</h4><p class="mg-muted">Detalhamento ainda não publicado para esta competência.</p></div>';
+ const diff=Math.abs(d.reduce((a,x)=>a+x.target,0)-Number(r.target))>.03||Math.abs(d.reduce((a,x)=>a+x.recovered,0)-Number(r.recovered))>.03;
+ return `<div class="mg-section"><div class="mg-subhead"><h4>Produtividade por empreendimento</h4><small class="mg-muted">${d.length} empreendimentos</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Excedente</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${d.map(x=>{const t=x.target,v=x.recovered,hit=t>0&&v>=t;return `<tr><th>${escapeHtml(x.name)}</th><td>${money(t)}</td><td class="mg-positive">${money(v)}</td><td>${t>0?money(Math.max(0,t-v)):'—'}</td><td class="mg-positive">${v>t?money(v-t):'—'}</td><td>${pct(v,t)}${t>0?bar(v,t):''}</td><td class="${hit?'mg-positive':''}">${t===0?'Sem meta definida':hit?'Meta atingida':'Em andamento'}</td></tr>`;}).join('')}</tbody></table></div>${diff?'<p class="mg-muted">Os totais consolidados são os valores oficiais da planilha e podem divergir da soma por empreendimento.</p>':''}</div>`;
+}
 function renderProductivity(){
  const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set(prodState.rows.map(r=>r.period))], month=prodState.month||months[0]||'';
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Minha produtividade</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
  ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
- ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':prodCards(row)}
- ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Apenas os totais individuais são publicados.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} metas identificadas</strong><p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(AUTH_USERS[r.username])}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
+ ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':prodCards(row)+prodDevelopments(row)}
+ ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} metas identificadas</strong><p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(AUTH_USERS[r.username])}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
 function paintProductivity(){const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
 async function refreshProductivity(){
  if(!state.authenticated||!sb||prodState.loading||prodState.busy)return;
  const gen=prodState.generation;prodState.loading=true;paintProductivity();
- try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(!prodState.rows.some(x=>x.period===prodState.month))prodState.month='';}
+ try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(!prodState.rows.some(x=>x.period===prodState.month))prodState.month='';}
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
 }
