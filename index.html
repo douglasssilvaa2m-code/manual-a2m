@@ -2500,6 +2500,7 @@ function renderHomeView() {
 
 
       <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
+      <section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>
 
       <section class="dashboard-metrics" aria-labelledby="dashboardMetricsTitle">
         <h3 class="font-display text-base sm:text-lg font-bold" id="dashboardMetricsTitle">Rotina de atendimento</h3>
@@ -3586,7 +3587,7 @@ function renderApp() {
   renderSidebar();
 
   const main = document.getElementById('mainContent');
-  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !goalState.history.length && !goalState.loading) refreshGoals(); }
+  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !goalState.history.length && !goalState.loading) refreshGoals(); if(state.authenticated && !prodState.loaded && !prodState.loading) refreshProductivity(); }
   else if (state.view === 'normas') main.innerHTML = renderNormasView();
   else if (state.view === 'juridico') main.innerHTML = renderJuridicoView();
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
@@ -3959,7 +3960,7 @@ const labelMonth = p => new Date(p+'T12:00:00').toLocaleDateString('pt-BR',{mont
 const dateLabel = d => new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const currentMonth = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
 const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
-function resetGoalState(){ Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
+function resetGoalState(){ resetProductivity(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
 function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
 function renderGoalPanel(){
   const d=goalState.snapshot, draft=goalState.draft, admin=isGoalAdmin();
@@ -4263,6 +4264,75 @@ document.addEventListener('keydown', e => {
     closeMobileSidebar();
   }
 });
+
+// A2M - produtividade individual. Somente dados consolidados, sem comissoes.
+const PRODUCTIVITY_NAMES = {'NYLRA':'nylramar.silva','NYLRAMAR':'nylramar.silva','RANIELE':'raniele.amorim','DOUGLAS':'douglas.silva','AMANDA':'amanda.soares','EDUARDA':'eduarda.caldeira','MAYKON':'maykon.dinis','PAULO':'paulo.neto','JESSICA FRANCO':'jessica.franco','JESSICA':'jessica.franco','ANA':'ana.pedreira','ANA PEDREIRA':'ana.pedreira'};
+const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
+const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
+function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
+function prodKey(x){return normalizeText(String(x??'')).trim().replace(/\s+/g,' ').toUpperCase();}
+function parseProductivity(workbook){
+ const options=workbook.SheetNames.map(n=>({n,m:n.match(/^\s*PRODUTIVIDADE\s+(0[1-9]|1[0-2])\.(20\d{2})\s*$/i)})).filter(x=>x.m);
+ if(!options.length)throw Error('Aba PRODUTIVIDADE MM.AAAA não encontrada.');
+ if(options.length!==1)throw Error('Mantenha apenas uma aba PRODUTIVIDADE MM.AAAA no arquivo de importação.');
+ const {n,m}=options[0], sheet=workbook.Sheets[n], period=m[2]+'-'+m[1]+'-01';
+ const get=(r,c)=>sheet[window.XLSX.utils.encode_cell({r,c})]?.v;
+ const range=window.XLSX.utils.decode_range(sheet['!ref']); if(range.e.r>20000)throw Error('Aba acima do limite de linhas.');
+ const found=new Map(), warnings=[];
+ for(let r=0;r<range.e.r;r++){
+  if(!/^META INDIVIDUAL\*?$/.test(prodKey(get(r,7)))||prodKey(get(r,8))!=='TOTAL'||prodKey(get(r,9))!=='REALIZADO'||prodKey(get(r,10))!=='NAO REALIZADO')continue;
+  const label=prodKey(get(r+1,7)), username=PRODUCTIVITY_NAMES[label];
+  if(!username)throw Error('Operador não identificado: '+label+'.');
+  if(found.has(username))throw Error('Operador repetido: '+label+'.');
+  const target=roundMoney(amount(get(r+1,8))), recovered=roundMoney(amount(get(r+1,9)));
+  const balance=get(r+1,10);if(typeof balance!=='number'||Math.abs(balance-(target-recovered))>.03)throw Error('Saldo inconsistente ou fórmula sem resultado salvo: '+label+'.');
+  if(r>=3&&prodKey(get(r-3,7))===label){const parts=Array.from({length:8},(_,i)=>get(r-3,i+8));if(parts.every(v=>typeof v==='number'&&Number.isFinite(v))&&Math.abs(parts.reduce((a,b)=>a+b,0)-target)>.03)warnings.push(AUTH_USERS[username]+': meta consolidada difere da soma por empreendimento.');}
+  found.set(username,{period,username,target,recovered});
+ }
+ if(!found.size)throw Error('Nenhum bloco Meta Individual reconhecido.');
+ const rows=Object.keys(AUTH_USERS).map(username=>found.get(username)||{period,username,target:null,recovered:null});
+ return {period,rows,warnings,missing:rows.filter(x=>x.target===null).map(x=>AUTH_USERS[x.username])};
+}
+function prodCards(r){
+ if(!r||r.target===null||r.recovered===null)return '<div class="mg-section"><p class="mg-muted">Sem meta individual consolidada para esta competência.</p></div>';
+ const t=Number(r.target),v=Number(r.recovered),reached=t>0&&v>=t;
+ return `<div class="mg-kpis"><div class="mg-kpi"><span>Meta individual</span><strong>${money(t)}</strong></div><div class="mg-kpi"><span>Recuperado</span><strong class="mg-positive">${money(v)}</strong></div><div class="mg-kpi"><span>Falta recuperar</span><strong>${money(Math.max(0,t-v))}</strong>${v>t&&t>0?`<small>Superado em ${money(v-t)}</small>`:''}</div><div class="mg-kpi"><span>Atingimento</span><strong>${pct(v,t)}</strong>${bar(v,t)}<small class="${reached?'mg-positive':''}">${t===0?'Sem meta definida':reached?'Meta atingida':'Em andamento'}</small></div></div>`;
+}
+function renderProductivity(){
+ const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set(prodState.rows.map(r=>r.period))], month=prodState.month||months[0]||'';
+ const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
+ return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Minha produtividade</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
+ ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
+ ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
+ ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':prodCards(row)}
+ ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Apenas os totais individuais são publicados.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} metas identificadas</strong><p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(AUTH_USERS[r.username])}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
+}
+function paintProductivity(){const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
+async function refreshProductivity(){
+ if(!state.authenticated||!sb||prodState.loading||prodState.busy)return;
+ const gen=prodState.generation;prodState.loading=true;paintProductivity();
+ try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(!prodState.rows.some(x=>x.period===prodState.month))prodState.month='';}
+ catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
+ finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
+}
+async function importProductivity(file){
+ if(!isGoalAdmin()||!file||prodState.busy||prodState.loading)return;
+ const gen=prodState.generation;prodState.busy=true;prodState.draft=null;prodState.error='';prodState.notice='';paintProductivity();
+ try{if(!/\.xlsx$/i.test(file.name)||file.size>20*1024*1024)throw Error('Selecione um XLSX de até 20 MB.');if(!window.XLSX)throw Error('Leitor Excel indisponível.');const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:false,cellStyles:false});const draft=parseProductivity(wb);if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
+ catch(e){if(gen===prodState.generation)prodState.error=String(e.message||e);}
+ finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();}}
+}
+async function publishProductivity(){
+ if(!isGoalAdmin()||!prodState.draft||prodState.busy||prodState.loading||!sb)return;
+ const draft=prodState.draft;if(!confirm('Publicar '+labelMonth(draft.period)+'? '+(draft.missing.length?'As contas sem dados ficarão sem meta nesta competência. ':'' )+'Valores anteriores deste mês serão substituídos.'))return;
+ const gen=prodState.generation;prodState.busy=true;prodState.error='';paintProductivity();
+ try{const timestamp=new Date().toISOString();const {error}=await sb.from('a2m_productivity').upsert(draft.rows.map(r=>({...r,updated_at:timestamp})),{onConflict:'period,username'});if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=draft.period;prodState.notice='Produtividade publicada com sucesso.';}
+ catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e);}
+ finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error)refreshProductivity();}}
+}
+document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;paintProductivity();}});
+document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refreshProductivity();if(e.target.closest('#prodCancel')&&isGoalAdmin()&&!prodState.busy){prodState.draft=null;paintProductivity();}if(e.target.closest('#prodPublish'))publishProductivity();});
+setInterval(()=>{if(state.authenticated&&state.view==='home'&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
 
 // Init
 setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', false) === true);
