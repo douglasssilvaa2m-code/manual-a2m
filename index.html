@@ -805,6 +805,18 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
 
 #floatingDock[hidden]{display:none!important}#floatingDock{bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}@media print{#floatingDock{display:none!important}}@media(prefers-reduced-motion:reduce){#searchModal>.m3-headsup{animation:none!important}}
 </style>
+<style id="access-design">
+#accessNav[hidden]{display:none!important}
+.access-hero{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:clamp(22px,4vw,38px);background:linear-gradient(115deg,#183e39,#28685e 70%,#60857a)!important;color:white;border:0!important;border-radius:28px!important;box-shadow:var(--pv-shadow)}
+.access-hero h2{font-size:clamp(1.45rem,3vw,2.25rem);letter-spacing:-.045em;font-weight:800;margin:10px 0 5px}.access-hero p{font-size:.86rem;color:#e1eeea}.access-kicker{display:flex;align-items:center;gap:7px;font-size:.67rem;font-weight:800;letter-spacing:.08em;color:#e1eeea}.access-kicker svg,.access-actions svg,.access-info svg{width:17px;height:17px;flex:none}.access-demo{font-size:.7rem;padding:7px 10px;border:1px solid #ffffff55;border-radius:99px;background:#ffffff16}.access-view .access-kpis{margin:0}.access-view .access-kpis>.mg-kpi:last-child{background:var(--pv-card);color:var(--pv-text);border-color:var(--pv-line)}.access-view .access-kpis>.mg-kpi:last-child :is(span,small,svg){color:var(--pv-muted)}.access-view .access-table{margin:0}.access-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:end;gap:12px;margin:20px 0 10px}.access-filters label{display:grid;gap:6px;font-size:.72rem;color:var(--pv-muted);font-weight:700;min-width:0}.access-filters :is(input,select){width:100%;min-width:0}.access-actions{display:flex;flex-wrap:wrap;gap:8px}.access-person{display:flex;align-items:center;gap:10px}.access-person small,.access-secondary{display:block;font-size:.66rem;color:var(--pv-muted);font-weight:400;margin-top:3px}.access-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--pv-bg);color:var(--pv-accent);font-weight:800;flex:none}.access-status{display:inline-flex;gap:6px;align-items:center;padding:6px 9px;border-radius:99px;background:var(--pv-bg);font-size:.68rem;font-weight:700;color:var(--pv-muted)}.access-status>span{height:7px;width:7px;border-radius:50%;background:currentColor}.access-status.online{color:#21694f;background:#e3f2e9}.dark .access-status.online{color:#a7e3c1;background:#254739}.access-status.idle{color:#946721;background:#fbf2dd}.dark .access-status.idle{color:#e9c984;background:#4a3b23}.access-history :is(td,th){text-align:left!important}.access-pages{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;font-size:.75rem}.access-pages>span:first-child{margin-right:auto}.access-pages label{display:flex;align-items:center;gap:7px}.access-info{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border:1px solid var(--pv-line);background:var(--pv-bg);color:var(--pv-muted);border-radius:16px;font-size:.75rem;line-height:1.5}
+</style>
+<style id="smart-dock">
+#floatingDock{transition:transform .32s cubic-bezier(.22,.8,.25,1),opacity .24s ease,visibility .32s;will-change:transform,opacity}
+#floatingDock.dock-scroll-hidden{transform:translate(-50%,calc(100% + 36px));opacity:0;pointer-events:none;visibility:hidden}
+#floatingDock.dock-scroll-hidden:focus-within,.a2m-search-open #floatingDock.dock-scroll-hidden{transform:translateX(-50%);opacity:1;pointer-events:auto;visibility:visible}
+#floatingDock button .hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){#floatingDock{transition:none!important}}
+</style>
 </head>
 <body>
 <noscript>
@@ -963,6 +975,7 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
           <span class="nav-label">Jornada & Prazos</span>
         </span>
       </button>
+      <button type="button" id="accessNav" hidden data-view="acessos" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Monitoramento de acessos"><span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="nav-label">Monitoramento de acessos</span></span></button>
     </nav>
 
     <!-- Direct Section Shortcuts -->
@@ -1022,10 +1035,6 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
             <span class="hidden sm:inline text-xs font-semibold">Buscar</span>
           </button>
 
-          <button type="button" id="themeToggleBtn" class="workspace-icon quick-theme hidden md:inline-flex" title="Alternar modo claro/noturno" aria-label="Modo escuro" aria-pressed="false">
-            <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
-            <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
-          </button>
 
           <div id="profileMenu" class="profile-menu">
             <button type="button" id="profileButton" class="profile-trigger" aria-controls="profilePanel" aria-expanded="false" aria-label="Menu do usuário" title="Menu do usuário">
@@ -1042,14 +1051,6 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
                 </div>
               </div>
               <div class="profile-actions">
-                <div class="profile-row">
-                  <i data-lucide="sun-moon" class="profile-icon" aria-hidden="true"></i>
-                  <span id="profileThemeLabel">Aparência</span>
-                  <div class="theme-options" role="group" aria-labelledby="profileThemeLabel">
-                    <button type="button" id="themeLightBtn" aria-pressed="true">Claro</button>
-                    <button type="button" id="themeDarkBtn" aria-pressed="false">Escuro</button>
-                  </div>
-                </div>
                 <button type="button" id="profileSearchBtn" class="profile-row profile-action">
                   <i data-lucide="search" class="profile-icon" aria-hidden="true"></i>
                   <span>Buscar no manual</span><kbd class="workspace-kbd">Ctrl K</kbd>
@@ -1100,7 +1101,7 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
 <span class="dock-divider"></span>
 <button type="button" data-dock="normas" title="Manual" aria-label="Manual"><i data-lucide="book-open"></i><span>Manual</span></button>
 <button type="button" id="dockSearch" title="Pesquisar (Ctrl+K)" aria-label="Pesquisar"><i data-lucide="search"></i><span>Pesquisar</span></button>
-<button type="button" id="dockTheme" title="Alternar tema" aria-label="Alternar tema"><i data-lucide="moon"></i><span>Tema</span></button>
+<button type="button" id="dockTheme" title="Alternar tema" aria-label="Alternar tema"><i data-lucide="moon" id="dockThemeMoon"></i><i data-lucide="sun" id="dockThemeSun" class="hidden"></i><span>Tema</span></button>
 </nav>
 <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-10 sm:pt-16 px-4 bg-slate-950/65 backdrop-blur-sm">
   <div class="m3-headsup w-full max-w-2xl rounded-[28px] overflow-hidden">
@@ -2023,7 +2024,7 @@ function activateUser(user){
   const key=user?.app_metadata?.a2m_username;
   if(!Object.prototype.hasOwnProperty.call(AUTH_USERS,key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
   verifiedUser=user;state.authenticated=true;state.loggedUser=AUTH_USERS[key];state.agentName=state.loggedUser;state.lastActivity=Date.now();
-  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();updateAuthUI();
+  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();updateAuthUI();startAccessTracking();
 }
 async function initSecureAuth(){
   updateAuthUI();
@@ -2309,9 +2310,17 @@ function isSessionExpired() {
   return (Date.now() - state.lastActivity) > SESSION_TIMEOUT_MS;
 }
 
-function performLogout(expired, alreadySignedOut=false) {
-  verifiedUser=null; resetGoalState();
-  if(sb && !alreadySignedOut) sb.auth.signOut({scope:'local'}).catch(()=>{});
+async function performLogout(expired, alreadySignedOut=false) {
+  if(accessLoggingOut)return;
+  accessLoggingOut=true;
+  stopAccessTracking();
+  try {
+    if(sb && !alreadySignedOut){
+      if(state.authenticated)await Promise.race([recordAccessEvent(expired?'timeout':'logout',false),new Promise(resolve=>setTimeout(resolve,2500))]);
+      try{await sb.auth.signOut({scope:'local'});}catch(e){console.warn('Encerramento da sessão',e);}
+    }
+  }finally{accessLoggingOut=false;}
+  verifiedUser=null; resetGoalState();resetAccessState();
   document.getElementById('mainContent').innerHTML='';
   state.authenticated = false;
   state.loggedUser = '';
@@ -2409,12 +2418,12 @@ function startLiveClock() {
 // ============================================================
 function applyTheme() {
   const root = document.documentElement;
-  const moons = [document.getElementById('themeIconMoon'), document.getElementById('loginThemeMoon')];
-  const suns = [document.getElementById('themeIconSun'), document.getElementById('loginThemeSun')];
-  document.getElementById('themeLightBtn').setAttribute('aria-pressed', String(!state.darkMode));
-  document.getElementById('themeDarkBtn').setAttribute('aria-pressed', String(state.darkMode));
-  document.getElementById('themeToggleBtn').setAttribute('aria-pressed', String(state.darkMode));
-  document.getElementById('dockTheme').setAttribute('aria-pressed',String(state.darkMode));
+  const dockTheme=document.getElementById('dockTheme');
+  dockTheme.setAttribute('aria-pressed',String(state.darkMode));
+  dockTheme.title=state.darkMode?'Ativar modo claro':'Ativar modo escuro';
+  dockTheme.setAttribute('aria-label',dockTheme.title);
+  const moons=[document.getElementById('dockThemeMoon'),document.getElementById('loginThemeMoon')];
+  const suns=[document.getElementById('dockThemeSun'),document.getElementById('loginThemeSun')];
   if (state.darkMode) {
     root.classList.add('dark');
     moons.forEach(el => el && el.classList.add('hidden'));
@@ -2430,6 +2439,8 @@ function updateAuthUI() {
   const loginEl = document.getElementById('loginScreen');
   const appEl = document.getElementById('appShell');
   document.getElementById('floatingDock').hidden = !state.authenticated;
+  document.getElementById('floatingDock').classList.remove('dock-scroll-hidden');
+  if(!state.authenticated)document.getElementById('accessNav').hidden=true;
   if (state.authenticated) {
     state.readSections = loadUserReadSections();
     updateProfile();
@@ -2466,6 +2477,7 @@ function closeMobileSidebar() {
 
 function updateHeaderTitle() {
   const titles = {
+    acessos: ['Monitoramento de acessos', 'Área administrativa · Histórico de sessões'],
     home: ['Painel Rápido', 'A2M Assessoria Jurídica Condominial · Goiânia-GO · Uso interno'],
     normas: ['Normas & Procedimentos', 'Leitura organizada por seção — sem cansaço visual'],
     juridico: ['Base Jurídica · Fundamentação Contratual e Condominial', 'Inadimplência, encargos, cláusulas contratuais e orientações ao agente'],
@@ -2479,6 +2491,7 @@ function updateHeaderTitle() {
 }
 
 function renderSidebar() {
+  document.getElementById('accessNav').hidden=!isGoalAdmin();
   document.querySelectorAll('.nav-view-btn').forEach(btn => {
     const active = btn.dataset.view === state.view;
     if (active) btn.setAttribute('aria-current', 'page');
@@ -3644,6 +3657,7 @@ function buildPrintContainer() {
 // MAIN RENDER LOOP
 // ============================================================
 function renderApp() {
+  if(state.view==='acessos'&&!isGoalAdmin())state.view='home';
   markFloatingDock(state.view==='home'?'home':state.view==='normas'?'normas':'');
   updateHeaderTitle();
   renderSidebar();
@@ -3655,6 +3669,7 @@ function renderApp() {
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
   else if (state.view === 'feriados') main.innerHTML = renderFeriadosView();
   else if (state.view === 'prazos') main.innerHTML = renderPrazosView();
+  else if (state.view === 'acessos') {main.innerHTML=renderAccessView();if(!accessState.loaded&&!accessState.loading)refreshAccess();}
 
   if (window.lucide && window.lucide.createIcons) {
     window.lucide.createIcons();
@@ -3677,6 +3692,7 @@ document.addEventListener('click', e => {
   // Normal full-page view navigation
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) {
+    if(viewBtn.dataset.view==='acessos'&&!isGoalAdmin())return;
     state.view = viewBtn.dataset.view;
     if (state.view === 'normas') markSectionReadAuto(state.activeSectionId);
     closeMobileSidebar();
@@ -4258,9 +4274,6 @@ document.getElementById('profileSearchBtn').addEventListener('click', () => {
   setProfileOpen(false, true);
   openSearchModal();
 });
-document.getElementById('themeToggleBtn').addEventListener('click', () => setTheme(!state.darkMode));
-document.getElementById('themeLightBtn').addEventListener('click', () => setTheme(false));
-document.getElementById('themeDarkBtn').addEventListener('click', () => setTheme(true));
 document.getElementById('printBtn').addEventListener('click', () => {
   setProfileOpen(false, true);
   buildPrintContainer();
@@ -4422,6 +4435,11 @@ function markFloatingDock(key){
 }
 function initFloatingDock(){
  const dock=document.getElementById('floatingDock');
+ let lastScroll=Math.max(0,window.scrollY),framePending=false;
+ function updateDockScroll(){framePending=false;const y=Math.max(0,window.scrollY),delta=y-lastScroll;if(y<=24||document.documentElement.classList.contains('a2m-search-open')){dock.classList.remove('dock-scroll-hidden');lastScroll=y;return;}if(Math.abs(delta)<7)return;dock.classList.toggle('dock-scroll-hidden',delta>0);lastScroll=y;}
+ window.addEventListener('scroll',()=>{if(!framePending){framePending=true;requestAnimationFrame(updateDockScroll);}},{passive:true});
+ document.addEventListener('keydown',e=>{if(e.key==='Tab')dock.classList.remove('dock-scroll-hidden');});
+ dock.addEventListener('focusin',()=>dock.classList.remove('dock-scroll-hidden'));
  dock.addEventListener('click',e=>{
   if(!state.authenticated)return;
   const b=e.target.closest('[data-dock]');if(!b)return;
@@ -4435,6 +4453,78 @@ function initFloatingDock(){
  document.getElementById('dockTheme').addEventListener('click',()=>{if(state.authenticated)setTheme(!state.darkMode);});
  markFloatingDock('home');
 }
+
+const accessTZ='America/Sao_Paulo';
+const accessDay=d=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:accessTZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(d));const v=k=>p.find(x=>x.type===k)?.value;return v('year')+'-'+v('month')+'-'+v('day');};
+const accessDate=d=>d?new Date(d).toLocaleString('pt-BR',{timeZone:accessTZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+const accessState={person:'all',status:'all',from:accessDay(Date.now()),to:accessDay(Date.now()),page:1,limit:10,loading:false,loaded:false,error:'',truncated:false,generation:0};
+let accessRows=[];
+function accessStatus(r){return r.logout_at?'Encerrada':Date.now()-Date.parse(r.last_seen_at)<=180000?'Online estimado':'Sem sinal';}
+function accessDuration(r){const mins=Math.max(0,Math.floor((Date.parse(r.logout_at||r.last_seen_at)-Date.parse(r.login_at))/60000));return `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}min`;}
+function accessFiltered(){return accessRows.filter(r=>(accessState.person==='all'||r.username===accessState.person)&&(accessState.status==='all'||accessStatus(r)===accessState.status)&&(!accessState.from||accessDay(r.login_at)>=accessState.from)&&(!accessState.to||accessDay(r.login_at)<=accessState.to)).sort((a,b)=>Date.parse(b.login_at)-Date.parse(a.login_at));}
+function renderAccessView(){
+ if(!isGoalAdmin())return '';
+ const rows=accessFiltered(),today=accessDay(Date.now()),online=new Set(accessRows.filter(r=>accessStatus(r)==='Online estimado').map(r=>r.username)).size;
+ const todayRows=accessRows.filter(r=>accessDay(r.login_at)===today),pages=Math.max(1,Math.ceil(rows.length/accessState.limit));accessState.page=Math.min(pages,Math.max(1,accessState.page));
+ const visible=rows.slice((accessState.page-1)*accessState.limit,accessState.page*accessState.limit);
+ return `<div class="dashboard-grid access-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="shield-check"></i> ADMINISTRAÇÃO · ACESSO RESTRITO</div><h2>Monitoramento de acessos</h2><p>Acompanhe os acessos ao manual, horários e sessões da equipe.</p></div><span class="access-demo">Registro de sessões · Supabase</span></section>
+ ${accessState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(accessState.error)}</p>`:accessState.loading?'<p class="mg-muted" role="status">Consultando sessões...</p>':accessState.truncated?'<p class="mg-message">Exibindo os 5.000 registros mais recentes. Indicadores e exportação limitados a esse histórico.</p>':''}
+ <div class="mg-kpis access-kpis">${[['radio','Online estimado',online,'Sinal nos últimos 3 minutos'],['log-in','Acessos hoje',todayRows.length,'Sessões iniciadas hoje'],['users','Usuários hoje',new Set(todayRows.map(r=>r.username)).size,'Usuários distintos'],['user-round-check','Contas cadastradas',Object.keys(AUTH_USERS).length,'Equipe autorizada']].map(([ic,l,v,h])=>`<div class="mg-kpi"><span><i data-lucide="${ic}"></i>${l}</span><strong>${accessState.loaded&&!accessState.error?v:"—"}</strong><small>${h}</small></div>`).join('')}</div>
+ <section class="mg-section access-table"><div class="mg-subhead"><div><h4>Histórico de sessões</h4><p class="mg-muted">Horários de Brasília · ${rows.length} registros no filtro</p></div><div class="access-actions"><button id="accessRefresh" class="mg-button" ${accessState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button><button id="accessExport" class="mg-button mg-primary" ${accessState.loading||!accessState.loaded||accessState.error?"disabled":""}><i data-lucide="download"></i> Exportar</button></div></div>
+ <div class="access-filters"><label>Colaborador<select id="accessPerson" class="mg-select"><option value="all">Todos</option>${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${accessState.person===k?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select></label><label>De<input id="accessFrom" type="date" class="mg-select" value="${escapeHtml(accessState.from)}"></label><label>Até<input id="accessTo" type="date" class="mg-select" value="${escapeHtml(accessState.to)}"></label><label>Status<select id="accessStatus" class="mg-select">${['all','Online estimado','Sem sinal','Encerrada'].map(s=>`<option value="${s}" ${accessState.status===s?'selected':''}>${s==='all'?'Todos':s}</option>`).join('')}</select></label><button id="accessClear" class="mg-button">Limpar filtros</button></div>
+ <div class="mg-scroll"><table class="mg-table access-history"><thead><tr><th>Usuário</th><th>Login</th><th>Última atividade</th><th>Último sinal</th><th>Logout</th><th>Duração estimada</th><th>Status</th></tr></thead><tbody>${visible.length?visible.map(r=>`<tr><th><div class="access-person"><span class="access-avatar">${escapeHtml((AUTH_USERS[r.username]||r.username).slice(0,2).toUpperCase())}</span><div>${escapeHtml(AUTH_USERS[r.username]||r.username)}<small>${escapeHtml(r.username)}</small></div></div></th><td>${accessDate(r.login_at)}</td><td>${accessDate(r.last_activity_at)}</td><td>${accessDate(r.last_seen_at)}</td><td>${accessDate(r.logout_at)}${r.logout_reason?`<small class="access-secondary">${r.logout_reason==='manual'?'Manual':'Inatividade'}</small>`:''}</td><td>${accessDuration(r)}</td><td><span class="access-status ${r.logout_at?'closed':accessStatus(r)==='Online estimado'?'online':'idle'}"><span></span>${accessStatus(r)}</span></td></tr>`).join(''):'<tr><td colspan="7" class="mg-muted" style="text-align:center;padding:32px">${accessState.loading?"Carregando registros...":accessState.error?"Consulta indisponível.":"Nenhum acesso encontrado."}</td></tr>'}</tbody></table></div>
+ <div class="access-pages"><span class="mg-muted">${rows.length?((accessState.page-1)*accessState.limit+1)+'–'+Math.min(rows.length,accessState.page*accessState.limit):'0'} de ${rows.length}</span><label>Por página <select id="accessLimit" class="mg-select"><option ${accessState.limit===10?'selected':''}>10</option><option ${accessState.limit===25?'selected':''}>25</option><option ${accessState.limit===50?'selected':''}>50</option></select></label><button id="accessPrev" class="mg-button" ${accessState.page<=1?'disabled':''} aria-label="Página anterior">‹</button><span>${accessState.page} / ${pages}</span><button id="accessNext" class="mg-button" ${accessState.page>=pages?'disabled':''} aria-label="Próxima página">›</button></div></section>
+ <div class="access-info"><i data-lucide="info"></i><p>Online estimado significa comunicação recente com o manual, não presença física. Fechar o navegador pode não registrar logout. A duração é estimada até o último sinal ou encerramento; não equivale a horas trabalhadas.</p></div></div>`;
+}
+function paintAccess(){if(state.view==='acessos'&&isGoalAdmin()){document.getElementById('mainContent').innerHTML=renderAccessView();if(window.lucide)window.lucide.createIcons();}}
+function exportAccess(){if(!isGoalAdmin()||accessState.loading||!accessState.loaded||accessState.error)return;const data=accessFiltered().map(r=>({'Usuário':AUTH_USERS[r.username]||r.username,'Login':accessDate(r.login_at),'Última atividade':accessDate(r.last_activity_at),'Último sinal':accessDate(r.last_seen_at),'Logout':accessDate(r.logout_at),'Motivo':r.logout_reason||'','Duração estimada':accessDuration(r),'Status':accessStatus(r)}));if(!data.length){showToast('Nenhum registro para exportar.');return;}if(window.XLSX){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Acessos');XLSX.writeFile(wb,'acessos_a2m.xlsx');}else{const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv='\ufeff'+[Object.keys(data[0]),...data.map(Object.values)].map(r=>r.map(quote).join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='acessos_a2m.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}
+document.addEventListener('change',e=>{if(!isGoalAdmin()||state.view!=='acessos')return;const fields={accessPerson:'person',accessFrom:'from',accessTo:'to',accessStatus:'status',accessLimit:'limit'};const k=fields[e.target.id];if(k){accessState[k]=k==='limit'?Number(e.target.value):e.target.value;accessState.page=1;paintAccess();}});
+document.addEventListener('click',e=>{if(!isGoalAdmin()||state.view!=='acessos')return;const b=e.target.closest('button');if(!b)return;switch(b.id){case 'accessRefresh':refreshAccess();break;case 'accessExport':exportAccess();break;case 'accessClear':Object.assign(accessState,{person:'all',status:'all',from:'',to:'',page:1});paintAccess();break;case 'accessPrev':accessState.page--;paintAccess();break;case 'accessNext':accessState.page++;paintAccess();break;}});
+
+
+
+let accessTimer=null, accessLoggingOut=false, accessLastReportedActivity=0, accessRecording=false, accessTrackingGeneration=0;
+function resetAccessState(){
+ accessRows=[];Object.assign(accessState,{person:'all',status:'all',from:accessDay(Date.now()),to:accessDay(Date.now()),page:1,loading:false,loaded:false,error:'',truncated:false,generation:accessState.generation+1});
+}
+async function recordAccessEvent(event,active){
+ if(!sb||!state.authenticated)return false;
+ try{const {error}=await sb.rpc('a2m_record_access',{p_event:event,p_active:!!active});if(error)throw error;return true;}
+ catch(e){console.warn('Registro de acesso indisponível:',e.message||e);return false;}
+}
+function stopAccessTracking(){
+ clearInterval(accessTimer);accessTimer=null;accessTrackingGeneration++;accessRecording=false;accessLastReportedActivity=0;
+}
+async function sendAccessHeartbeat(event='heartbeat'){
+ if(!state.authenticated||accessLoggingOut||accessRecording)return;
+ const gen=accessTrackingGeneration,activity=state.lastActivity,active=activity>accessLastReportedActivity;
+ accessRecording=true;
+ try{if(await recordAccessEvent(event,active)&&gen===accessTrackingGeneration)accessLastReportedActivity=activity;}
+ finally{if(gen===accessTrackingGeneration)accessRecording=false;}
+}
+function startAccessTracking(){
+ stopAccessTracking();sendAccessHeartbeat('start');
+ accessTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!isSessionExpired())sendAccessHeartbeat();},60000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!isSessionExpired())sendAccessHeartbeat();});
+async function refreshAccess(){
+ if(!isGoalAdmin()||!sb||accessState.loading)return;
+ const gen=accessState.generation;
+ accessState.loading=true;accessState.error='';paintAccess();
+ try{
+  let rows=[],truncated=false;
+  for(let offset=0;offset<5000;offset+=500){
+   const {data,error}=await sb.from('a2m_access_sessions').select('session_id,username,login_at,last_seen_at,last_activity_at,logout_at,logout_reason').order('login_at',{ascending:false}).order('session_id',{ascending:false}).range(offset,offset+499);
+   if(error)throw error;
+   if(gen!==accessState.generation||!isGoalAdmin())return;
+   rows.push(...(data||[]));if(!data||data.length<500)break;
+   if(offset===4500)truncated=true;
+  }
+  accessRows=rows;accessState.truncated=truncated;accessState.loaded=true;
+ }catch(e){if(gen===accessState.generation){accessRows=[];accessState.loaded=false;accessState.error='Não foi possível consultar os registros: '+String(e.message||e);}}
+ finally{if(gen===accessState.generation){accessState.loading=false;paintAccess();}}
+}
+setInterval(()=>{if(state.view==='acessos'&&isGoalAdmin()&&!document.activeElement?.closest('.access-filters'))refreshAccess();},60000);
 
 // Init
 initFloatingDock();
