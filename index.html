@@ -764,6 +764,61 @@ if (window.tailwind) {
 <noscript>
   <style>#loginScreen { display: none !important; }</style>
 </noscript>
+<style id="a2m-bento-design">
+/* A2M dashboard: restrained bento design */
+.dashboard-grid{--dash-bg:#eef0f1;--dash-card:#fff;--dash-ink:#172222;--dash-muted:#63716f;--dash-accent:#286b62;--dash-line:#e2e7e6;--dash-shadow:0 5px 18px #152b2510;gap:24px;container-type:inline-size}
+html.dark .dashboard-grid{--dash-bg:#202727;--dash-card:#293131;--dash-ink:#edf2f0;--dash-muted:#aebdb8;--dash-accent:#8cc6b6;--dash-line:#394543;--dash-shadow:0 5px 18px #0002}
+#mainContent .dashboard-grid .dashboard-intro{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:clamp(22px,4vw,42px);border:0;border-radius:28px;background:linear-gradient(118deg,#183e39,#28685e 68%,#527f75);color:#fff;box-shadow:var(--dash-shadow)}
+.dashboard-intro:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:radial-gradient(circle at 85% 20%,#b7d9cc66,transparent 45%),radial-gradient(#fff3 .7px,transparent .7px);background-size:auto,19px 19px;pointer-events:none}
+.dashboard-grid .dashboard-intro .dashboard-greeting,.dashboard-grid .dashboard-intro .dashboard-principle{color:#e1eeea}
+.dashboard-grid .dashboard-intro .dashboard-principle strong,.dashboard-grid .dashboard-intro h2{color:#fff}
+.dashboard-grid .dashboard-hero h2{font-size:clamp(1.5rem,3.1vw,2.5rem);letter-spacing:-.045em;line-height:1.12}
+.dashboard-grid .dashboard-shortcuts{justify-content:flex-start;gap:8px}
+.dashboard-grid .dashboard-shortcuts button{background:#ffffffeb;color:#183e39;padding:8px 14px 8px 9px;border:1px solid #fff5;min-height:42px;font-weight:700;transition:transform .22s,background .22s,box-shadow .22s}
+.dashboard-grid .dashboard-shortcuts button:hover{background:white;color:#183e39;transform:translateY(-2px);box-shadow:0 4px 12px #0002}
+.dashboard-grid .dashboard-shortcut-icon{background:#e5efeb;color:#28685e;border-radius:50%}
+.dashboard-grid .dashboard-metrics,#mainContent .dashboard-grid .recovery-goals{background:var(--dash-bg);border:1px solid var(--dash-line);border-radius:26px;padding:clamp(14px,2vw,23px);box-shadow:none;color:var(--dash-ink)}
+.dashboard-grid .dashboard-metrics h3,.dashboard-grid .mg-title{font-size:clamp(1.05rem,2vw,1.4rem);font-weight:800;letter-spacing:-.035em;color:var(--dash-ink)}
+.dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#mainContent .dashboard-grid .dashboard-metrics .m3-kpi,.dashboard-grid .mg-kpi{min-height:130px;padding:18px;border:1px solid var(--dash-line);border-radius:20px;background:var(--dash-card);box-shadow:var(--dash-shadow);color:var(--dash-ink);transition:transform .25s cubic-bezier(.2,.75,.25,1),box-shadow .25s,border-color .25s}
+.dashboard-grid .dashboard-metric-icon{width:36px;height:36px;border-radius:50%;background:var(--dash-bg);color:var(--dash-accent)}
+.dashboard-grid .dashboard-metric-icon svg{width:18px;height:18px}
+.dashboard-grid .dashboard-metrics .font-display{font-size:clamp(1rem,1.8vw,1.3rem);letter-spacing:-.035em}
+.dashboard-grid .dashboard-metric-tag,.dashboard-grid .mg-muted,.dashboard-grid .mg-kpi span,.dashboard-grid .mg-kpi small{color:var(--dash-muted)}
+.dashboard-grid .mg-kpis{gap:12px;margin-top:15px}
+.dashboard-grid .mg-kpi strong{font-size:clamp(1.1rem,2vw,1.6rem);letter-spacing:-.04em}
+.dashboard-grid .mg-kpi span svg{color:var(--dash-accent);width:17px;height:17px}
+.dashboard-grid .mg-kpis>.mg-kpi:last-child{background:#202b2a;color:#fff;border-color:#202b2a}
+.dashboard-grid .mg-kpis>.mg-kpi:last-child :is(span,small,svg){color:#c8ded5}
+.dashboard-grid .mg-bar{height:9px;background:var(--dash-line);border-radius:999px}
+.dashboard-grid .mg-bar>span{background:var(--dash-accent);transition:width .65s cubic-bezier(.2,.75,.25,1)}
+.dashboard-grid .mg-kpis>.mg-kpi:last-child .mg-bar{background:#ffffff25}
+.dashboard-grid .mg-kpis>.mg-kpi:last-child .mg-bar>span{background:#83c3b0}
+.dashboard-grid .mg-section,.dashboard-grid .mg-admin{border-radius:20px;border-color:var(--dash-line);background:var(--dash-card);padding:clamp(13px,2vw,20px);box-shadow:var(--dash-shadow);min-width:0}
+.dashboard-grid .mg-table{font-size:.77rem}
+.dashboard-grid .mg-table :is(td,th){border-color:var(--dash-line);padding:12px 9px}
+.dashboard-grid .mg-table thead th{background:var(--dash-bg);color:var(--dash-muted)}
+.dashboard-grid .mg-table tbody tr{transition:background .18s}
+.dashboard-grid .mg-table tbody tr:hover{background:var(--dash-bg)}
+.dashboard-grid .mg-button,.dashboard-grid .mg-select{border-radius:999px;min-height:38px;transition:background .2s,box-shadow .2s,transform .2s}
+.dashboard-grid .mg-primary{background:#28685e;color:white;border-color:#28685e}
+.dashboard-grid .mg-head{gap:12px}
+.dashboard-grid .recovery-goals-kicker{color:var(--dash-accent)}
+.dashboard-grid .dash-prod-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.dashboard-grid .dash-prod-layout>.mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.dashboard-grid .dash-prod-layout>.mg-section{margin:0}
+#searchModal .m3-card{border-radius:26px;box-shadow:0 20px 80px #0003}
+#globalSearchInput{min-height:38px}
+#sidebar .sidebar-search-button{border-radius:999px;transition:background .2s,transform .2s}
+@container (min-width:1100px){.dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.dashboard-grid .dash-prod-layout{grid-template-columns:minmax(300px, .8fr) minmax(0,1.6fr)}}
+@container (max-width:620px){.dashboard-grid .dashboard-metric-grid,.dashboard-grid .mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid .mg-kpi,#mainContent .dashboard-grid .dashboard-metrics .m3-kpi{padding:12px;min-height:115px}.dashboard-grid .mg-kpi strong{font-size:clamp(.9rem,3.5vw,1.2rem)}}
+@container (max-width:340px){.dashboard-grid .dashboard-metric-grid,.dashboard-grid .mg-kpis,.dashboard-grid .dash-prod-layout>.mg-kpis{grid-template-columns:1fr}}
+@media(hover:hover) and (pointer:fine){#mainContent .dashboard-grid .dashboard-metrics .m3-kpi:hover,.dashboard-grid .mg-kpi:hover{transform:translateY(-4px);box-shadow:0 12px 25px #142b2520;border-color:var(--dash-accent)}.dashboard-grid .mg-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--dash-shadow)}}
+.dashboard-grid :is(button,select):focus-visible{outline:2px solid var(--dash-accent);outline-offset:3px}
+@keyframes a2mBentoIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.dashboard-grid>.dashboard-intro,.dashboard-grid>.dashboard-metrics,.dashboard-grid>.recovery-goals{animation:a2mBentoIn .4s both}.dashboard-grid>.dashboard-metrics{animation-delay:.04s}.dashboard-grid>#productivityPanel{animation-delay:.08s}.dashboard-grid>#monthlyGoalPanel{animation-delay:.12s}}
+@media(prefers-reduced-motion:reduce){.dashboard-grid *,.dashboard-grid *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <noscript>
@@ -4309,7 +4364,7 @@ function parseProductivity(workbook){
 function prodCards(r){
  if(!r||r.target===null||r.recovered===null)return '<div class="mg-section"><p class="mg-muted">Sem meta individual consolidada para esta competência.</p></div>';
  const t=Number(r.target),v=Number(r.recovered),reached=t>0&&v>=t;
- return `<div class="mg-kpis"><div class="mg-kpi"><span>Meta individual</span><strong>${money(t)}</strong></div><div class="mg-kpi"><span>Recuperado</span><strong class="mg-positive">${money(v)}</strong></div><div class="mg-kpi"><span>Falta recuperar</span><strong>${money(Math.max(0,t-v))}</strong>${v>t&&t>0?`<small>Superado em ${money(v-t)}</small>`:''}</div><div class="mg-kpi"><span>Atingimento</span><strong>${pct(v,t)}</strong>${bar(v,t)}<small class="${reached?'mg-positive':''}">${t===0?'Sem meta definida':reached?'Meta atingida':'Em andamento'}</small></div></div>`;
+ return `<div class="mg-kpis"><div class="mg-kpi"><span><i data-lucide="target" class="w-4 h-4"></i> Meta individual</span><strong>${money(t)}</strong></div><div class="mg-kpi"><span><i data-lucide="wallet" class="w-4 h-4"></i> Recuperado</span><strong class="mg-positive">${money(v)}</strong></div><div class="mg-kpi"><span><i data-lucide="flag" class="w-4 h-4"></i> Falta recuperar</span><strong>${money(Math.max(0,t-v))}</strong>${v>t&&t>0?`<small>Superado em ${money(v-t)}</small>`:''}</div><div class="mg-kpi"><span><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i> Atingimento</span><strong>${pct(v,t)}</strong>${bar(v,t)}<small class="${reached?'mg-positive':''}">${t===0?'Sem meta definida':reached?'Meta atingida':'Em andamento'}</small></div></div>`;
 }
 function prodDevelopments(r){
  if(!r||r.target===null||r.recovered===null)return '';
@@ -4324,7 +4379,7 @@ function renderProductivity(){
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Minha produtividade</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
  ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
- ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':prodCards(row)+prodDevelopments(row)}
+ ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+prodCards(row)+prodDevelopments(row)+'</div>'}
  ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} metas identificadas</strong><p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(AUTH_USERS[r.username])}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
 function paintProductivity(){const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
