@@ -765,59 +765,45 @@ if (window.tailwind) {
   <style>#loginScreen { display: none !important; }</style>
 </noscript>
 <style id="a2m-bento-design">
-/* A2M dashboard: restrained bento design */
-.dashboard-grid{--dash-bg:#eef0f1;--dash-card:#fff;--dash-ink:#172222;--dash-muted:#63716f;--dash-accent:#286b62;--dash-line:#e2e7e6;--dash-shadow:0 5px 18px #152b2510;gap:24px;container-type:inline-size}
-html.dark .dashboard-grid{--dash-bg:#202727;--dash-card:#293131;--dash-ink:#edf2f0;--dash-muted:#aebdb8;--dash-accent:#8cc6b6;--dash-line:#394543;--dash-shadow:0 5px 18px #0002}
-#mainContent .dashboard-grid .dashboard-intro{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:clamp(22px,4vw,42px);border:0;border-radius:28px;background:linear-gradient(118deg,#183e39,#28685e 68%,#527f75);color:#fff;box-shadow:var(--dash-shadow)}
-.dashboard-intro:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:radial-gradient(circle at 85% 20%,#b7d9cc66,transparent 45%),radial-gradient(#fff3 .7px,transparent .7px);background-size:auto,19px 19px;pointer-events:none}
-.dashboard-grid .dashboard-intro .dashboard-greeting,.dashboard-grid .dashboard-intro .dashboard-principle{color:#e1eeea}
-.dashboard-grid .dashboard-intro .dashboard-principle strong,.dashboard-grid .dashboard-intro h2{color:#fff}
-.dashboard-grid .dashboard-hero h2{font-size:clamp(1.5rem,3.1vw,2.5rem);letter-spacing:-.045em;line-height:1.12}
-.dashboard-grid .dashboard-shortcuts{justify-content:flex-start;gap:8px}
-.dashboard-grid .dashboard-shortcuts button{background:#ffffffeb;color:#183e39;padding:8px 14px 8px 9px;border:1px solid #fff5;min-height:42px;font-weight:700;transition:transform .22s,background .22s,box-shadow .22s}
-.dashboard-grid .dashboard-shortcuts button:hover{background:white;color:#183e39;transform:translateY(-2px);box-shadow:0 4px 12px #0002}
-.dashboard-grid .dashboard-shortcut-icon{background:#e5efeb;color:#28685e;border-radius:50%}
-.dashboard-grid .dashboard-metrics,#mainContent .dashboard-grid .recovery-goals{background:var(--dash-bg);border:1px solid var(--dash-line);border-radius:26px;padding:clamp(14px,2vw,23px);box-shadow:none;color:var(--dash-ink)}
-.dashboard-grid .dashboard-metrics h3,.dashboard-grid .mg-title{font-size:clamp(1.05rem,2vw,1.4rem);font-weight:800;letter-spacing:-.035em;color:var(--dash-ink)}
+/* A2M - bento dashboard, neutral palette, floating navigation */
+:root{--pv-bg:#eef1f0;--pv-card:#fff;--pv-text:#182320;--pv-muted:#687571;--pv-accent:#28695f;--pv-line:#e0e6e3;--pv-shadow:0 5px 18px #152b2510;--pv-dock:#fffffff0}
+html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc;--pv-accent:#9cd1bd;--pv-line:#3c4944;--pv-shadow:0 5px 18px #0003;--pv-dock:#26312def}
+.dashboard-grid{gap:24px;container-type:inline-size;padding-bottom:32px}
+#mainContent .dashboard-grid .dashboard-intro{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1fr);gap:18px;padding:clamp(24px,4vw,42px);border:0;border-radius:30px;background:linear-gradient(115deg,#183e39,#28685e 70%,#60857a);color:#fff;box-shadow:var(--pv-shadow)}
+.dashboard-intro:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.4;background:radial-gradient(circle at 85% 20%,#b7d9cc66,transparent 45%),radial-gradient(#fff3 .7px,transparent .7px);background-size:auto,19px 19px;pointer-events:none}
+.dashboard-grid .dashboard-intro :is(.dashboard-greeting,.dashboard-principle){color:#e1eeea}.dashboard-grid .dashboard-intro :is(.dashboard-principle strong,h2){color:#fff}
+.dashboard-grid .dashboard-hero h2{font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:-.045em;line-height:1.12}
+.dashboard-grid .dashboard-shortcuts{justify-content:flex-start;gap:8px}.dashboard-grid .dashboard-shortcuts button{background:#fffffff0;color:#183e39;padding:8px 14px 8px 9px;min-height:42px;transition:transform .24s,box-shadow .24s}.dashboard-grid .dashboard-shortcut-icon{background:#e5efeb;color:#28685e;border-radius:50%}
+.dashboard-grid .dashboard-metrics,#mainContent .dashboard-grid .recovery-goals{background:var(--pv-bg);border:1px solid var(--pv-line);border-radius:26px;padding:clamp(14px,2vw,22px);box-shadow:none;color:var(--pv-text)}
+.dashboard-grid .dashboard-metrics h3,.dashboard-grid .mg-title{font-size:clamp(1.1rem,2vw,1.4rem);font-weight:800;letter-spacing:-.035em;color:var(--pv-text)}
 .dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#mainContent .dashboard-grid .dashboard-metrics .m3-kpi,.dashboard-grid .mg-kpi{min-height:130px;padding:18px;border:1px solid var(--dash-line);border-radius:20px;background:var(--dash-card);box-shadow:var(--dash-shadow);color:var(--dash-ink);transition:transform .25s cubic-bezier(.2,.75,.25,1),box-shadow .25s,border-color .25s}
-.dashboard-grid .dashboard-metric-icon{width:36px;height:36px;border-radius:50%;background:var(--dash-bg);color:var(--dash-accent)}
-.dashboard-grid .dashboard-metric-icon svg{width:18px;height:18px}
-.dashboard-grid .dashboard-metrics .font-display{font-size:clamp(1rem,1.8vw,1.3rem);letter-spacing:-.035em}
-.dashboard-grid .dashboard-metric-tag,.dashboard-grid .mg-muted,.dashboard-grid .mg-kpi span,.dashboard-grid .mg-kpi small{color:var(--dash-muted)}
-.dashboard-grid .mg-kpis{gap:12px;margin-top:15px}
-.dashboard-grid .mg-kpi strong{font-size:clamp(1.1rem,2vw,1.6rem);letter-spacing:-.04em}
-.dashboard-grid .mg-kpi span svg{color:var(--dash-accent);width:17px;height:17px}
-.dashboard-grid .mg-kpis>.mg-kpi:last-child{background:#202b2a;color:#fff;border-color:#202b2a}
-.dashboard-grid .mg-kpis>.mg-kpi:last-child :is(span,small,svg){color:#c8ded5}
-.dashboard-grid .mg-bar{height:9px;background:var(--dash-line);border-radius:999px}
-.dashboard-grid .mg-bar>span{background:var(--dash-accent);transition:width .65s cubic-bezier(.2,.75,.25,1)}
-.dashboard-grid .mg-kpis>.mg-kpi:last-child .mg-bar{background:#ffffff25}
-.dashboard-grid .mg-kpis>.mg-kpi:last-child .mg-bar>span{background:#83c3b0}
-.dashboard-grid .mg-section,.dashboard-grid .mg-admin{border-radius:20px;border-color:var(--dash-line);background:var(--dash-card);padding:clamp(13px,2vw,20px);box-shadow:var(--dash-shadow);min-width:0}
-.dashboard-grid .mg-table{font-size:.77rem}
-.dashboard-grid .mg-table :is(td,th){border-color:var(--dash-line);padding:12px 9px}
-.dashboard-grid .mg-table thead th{background:var(--dash-bg);color:var(--dash-muted)}
-.dashboard-grid .mg-table tbody tr{transition:background .18s}
-.dashboard-grid .mg-table tbody tr:hover{background:var(--dash-bg)}
-.dashboard-grid .mg-button,.dashboard-grid .mg-select{border-radius:999px;min-height:38px;transition:background .2s,box-shadow .2s,transform .2s}
-.dashboard-grid .mg-primary{background:#28685e;color:white;border-color:#28685e}
-.dashboard-grid .mg-head{gap:12px}
-.dashboard-grid .recovery-goals-kicker{color:var(--dash-accent)}
-.dashboard-grid .dash-prod-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
-.dashboard-grid .dash-prod-layout>.mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-.dashboard-grid .dash-prod-layout>.mg-section{margin:0}
-#searchModal .m3-card{border-radius:26px;box-shadow:0 20px 80px #0003}
-#globalSearchInput{min-height:38px}
-#sidebar .sidebar-search-button{border-radius:999px;transition:background .2s,transform .2s}
-@container (min-width:1100px){.dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.dashboard-grid .dash-prod-layout{grid-template-columns:minmax(300px, .8fr) minmax(0,1.6fr)}}
-@container (max-width:620px){.dashboard-grid .dashboard-metric-grid,.dashboard-grid .mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid .mg-kpi,#mainContent .dashboard-grid .dashboard-metrics .m3-kpi{padding:12px;min-height:115px}.dashboard-grid .mg-kpi strong{font-size:clamp(.9rem,3.5vw,1.2rem)}}
-@container (max-width:340px){.dashboard-grid .dashboard-metric-grid,.dashboard-grid .mg-kpis,.dashboard-grid .dash-prod-layout>.mg-kpis{grid-template-columns:1fr}}
-@media(hover:hover) and (pointer:fine){#mainContent .dashboard-grid .dashboard-metrics .m3-kpi:hover,.dashboard-grid .mg-kpi:hover{transform:translateY(-4px);box-shadow:0 12px 25px #142b2520;border-color:var(--dash-accent)}.dashboard-grid .mg-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--dash-shadow)}}
-.dashboard-grid :is(button,select):focus-visible{outline:2px solid var(--dash-accent);outline-offset:3px}
-@keyframes a2mBentoIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:no-preference){.dashboard-grid>.dashboard-intro,.dashboard-grid>.dashboard-metrics,.dashboard-grid>.recovery-goals{animation:a2mBentoIn .4s both}.dashboard-grid>.dashboard-metrics{animation-delay:.04s}.dashboard-grid>#productivityPanel{animation-delay:.08s}.dashboard-grid>#monthlyGoalPanel{animation-delay:.12s}}
-@media(prefers-reduced-motion:reduce){.dashboard-grid *,.dashboard-grid *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#mainContent .dashboard-grid .dashboard-metrics .m3-kpi,.dashboard-grid .mg-kpi{min-height:124px;padding:16px;border:1px solid var(--pv-line);border-radius:20px;background:var(--pv-card);box-shadow:var(--pv-shadow);color:var(--pv-text);transition:transform .26s cubic-bezier(.2,.75,.25,1),box-shadow .26s,border-color .26s}
+.dashboard-grid .dashboard-metric-icon{width:36px;height:36px;border-radius:50%;background:var(--pv-bg);color:var(--pv-accent)}.dashboard-grid .dashboard-metric-icon svg{width:18px;height:18px}
+.dashboard-grid .dashboard-metrics .font-display{font-size:clamp(1rem,1.7vw,1.25rem);letter-spacing:-.035em}.dashboard-grid :is(.dashboard-metric-tag,.mg-muted,.mg-kpi span,.mg-kpi small){color:var(--pv-muted)}
+.dashboard-grid .mg-kpis{gap:12px;margin-top:15px}.dashboard-grid .mg-kpi strong{font-size:clamp(1.1rem,2vw,1.55rem);letter-spacing:-.04em}.dashboard-grid .mg-kpi span svg{color:var(--pv-accent);width:17px;height:17px}
+.dashboard-grid .mg-kpis>.mg-kpi:last-child{background:#23302d;color:#fff;border-color:#23302d}.dashboard-grid .mg-kpis>.mg-kpi:last-child :is(span,small,svg){color:#c8ded5}
+.dashboard-grid .mg-bar{height:9px;background:var(--pv-line)}.dashboard-grid .mg-bar>span{background:var(--pv-accent);transition:width .65s cubic-bezier(.2,.75,.25,1)}.dashboard-grid .mg-kpis>.mg-kpi:last-child .mg-bar{background:#ffffff25}.dashboard-grid .mg-kpis>.mg-kpi:last-child .mg-bar>span{background:#83c3b0}
+.dashboard-grid :is(.mg-section,.mg-admin){border-radius:20px;border-color:var(--pv-line);background:var(--pv-card);padding:clamp(13px,2vw,20px);box-shadow:var(--pv-shadow);min-width:0}.dashboard-grid .mg-table{font-size:.76rem}.dashboard-grid .mg-table :is(td,th){border-color:var(--pv-line);padding:10px 8px}.dashboard-grid .mg-table thead th{background:var(--pv-bg);color:var(--pv-muted)}.dashboard-grid .mg-table tbody tr:hover{background:var(--pv-bg)}
+.dashboard-grid :is(.mg-button,.mg-select){border-radius:999px;min-height:38px;transition:transform .2s,box-shadow .2s}.dashboard-grid .mg-primary{background:#28685e;color:#fff;border-color:#28685e}.dashboard-grid .recovery-goals-kicker{color:var(--pv-accent)}
+.dash-prod-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}.dashboard-grid .dash-prod-layout>.mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.dashboard-grid .dash-prod-layout>.mg-section{margin:0}
+@container(min-width:1100px){.dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.dash-prod-layout{grid-template-columns:minmax(280px,.8fr) minmax(0,1.6fr)}}
+@container(max-width:650px){.dashboard-grid .dashboard-metric-grid,.dashboard-grid .mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid .mg-kpi,#mainContent .dashboard-grid .dashboard-metrics .m3-kpi{padding:12px;min-height:110px}.dashboard-grid .mg-kpi strong{font-size:clamp(.9rem,3.5vw,1.2rem)}}
+@container(max-width:330px){.dashboard-grid .dashboard-metric-grid,.dashboard-grid .mg-kpis,.dashboard-grid .dash-prod-layout>.mg-kpis{grid-template-columns:1fr}}
+@media(hover:hover) and (pointer:fine){#mainContent .dashboard-grid .dashboard-metrics .m3-kpi:hover,.dashboard-grid .mg-kpi:hover{transform:translateY(-4px);box-shadow:0 12px 26px #142b2520;border-color:var(--pv-accent)}.dashboard-grid :is(.mg-button,.dashboard-shortcuts button):hover{transform:translateY(-2px);box-shadow:var(--pv-shadow)}}
+#mainContent{padding-bottom:94px!important}
+#floatingDock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;padding:6px;background:var(--pv-dock);border:1px solid var(--pv-line);border-radius:999px;z-index:45;box-shadow:0 12px 36px #0a201b24;backdrop-filter:blur(18px)}
+#floatingDock button{display:flex;align-items:center;justify-content:center;gap:7px;width:43px;height:43px;border-radius:999px;color:var(--pv-text);background:transparent;border:0;cursor:pointer;white-space:nowrap;overflow:hidden;transition:width .42s cubic-bezier(.2,.9,.25,1.18),background .25s,transform .25s;flex:none}#floatingDock button svg{width:19px;height:19px;flex:none}#floatingDock button span{max-width:0;opacity:0;overflow:hidden;transition:max-width .3s,opacity .2s;font-size:11px;font-weight:700}#floatingDock button.active{background:#264f46;color:white}#floatingDock button:focus-visible{outline:2px solid var(--pv-accent);outline-offset:3px}#floatingDock .dock-divider{height:24px;width:1px;background:var(--pv-line);margin:0 2px}
+@media(hover:hover) and (min-width:740px){#floatingDock button:hover,#floatingDock button:focus-visible{width:130px;background:var(--pv-bg);color:var(--pv-text);transform:translateY(-3px)}#floatingDock button:hover span,#floatingDock button:focus-visible span{max-width:95px;opacity:1}}
+#searchModal.flex{display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:16px 12px 86px!important;background:#0e1e1b55!important;backdrop-filter:blur(4px);z-index:60}
+#searchModal>.m3-headsup{border-radius:26px!important;max-width:min(640px,96vw)!important;background:var(--pv-card);border:1px solid var(--pv-line);box-shadow:0 20px 70px #0003;transform-origin:50% 100%;display:flex;flex-direction:column;overflow:hidden;animation:searchGrow .42s cubic-bezier(.18,.85,.25,1.12) both}
+#searchModal>.m3-headsup>div:first-child{order:2;border-top:1px solid var(--pv-line);border-bottom:0;border-radius:999px;min-height:54px;margin:8px;padding:8px 16px;background:var(--pv-bg)}#globalSearchResults{max-height:min(48vh,420px)!important}#globalSearchInput{min-width:0}#searchModal.search-closing>.m3-headsup{animation:searchShrink .18s ease both}
+@keyframes searchGrow{from{opacity:0;transform:translateY(35px) scale(.18,.25);border-radius:999px}to{opacity:1;transform:translateY(0) scale(1);border-radius:26px}}
+@keyframes searchShrink{to{opacity:0;transform:translateY(32px) scale(.2,.25);border-radius:999px}}
+.a2m-search-open #dockSearch{background:#28685e;color:white}
+@keyframes pvEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.dashboard-grid>.dashboard-intro,.dashboard-grid>.dashboard-metrics,.dashboard-grid>.recovery-goals{animation:pvEnter .38s both}.dashboard-grid>.dashboard-metrics{animation-delay:.04s}.dashboard-grid>#productivityPanel{animation-delay:.08s}.dashboard-grid>#monthlyGoalPanel{animation-delay:.12s}
+@media(max-width:1024px){#floatingDock{bottom:12px}}@media(max-width:450px){#floatingDock{gap:3px;padding:5px}#floatingDock button{width:39px;height:39px}}@media(prefers-reduced-motion:reduce){.dashboard-grid *,#floatingDock *,#searchModal *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+#floatingDock[hidden]{display:none!important}#floatingDock{bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}@media print{#floatingDock{display:none!important}}@media(prefers-reduced-motion:reduce){#searchModal>.m3-headsup{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1107,6 +1093,15 @@ html.dark .dashboard-grid{--dash-bg:#202727;--dash-card:#293131;--dash-ink:#edf2
 <!-- ============================================================
      GLOBAL SEARCH MODAL (Ctrl+K)
      ============================================================ -->
+<nav id="floatingDock" hidden aria-label="Atalhos flutuantes">
+<button type="button" data-dock="home" title="Painel rápido" aria-label="Painel rápido"><i data-lucide="layout-grid"></i><span>Início</span></button>
+<button type="button" data-dock="productivityPanel" title="Minha produtividade" aria-label="Minha produtividade"><i data-lucide="chart-no-axes-column-increasing"></i><span>Produtividade</span></button>
+<button type="button" data-dock="monthlyGoalPanel" title="Metas de recuperação" aria-label="Metas de recuperação"><i data-lucide="target"></i><span>Metas</span></button>
+<span class="dock-divider"></span>
+<button type="button" data-dock="normas" title="Manual" aria-label="Manual"><i data-lucide="book-open"></i><span>Manual</span></button>
+<button type="button" id="dockSearch" title="Pesquisar (Ctrl+K)" aria-label="Pesquisar"><i data-lucide="search"></i><span>Pesquisar</span></button>
+<button type="button" id="dockTheme" title="Alternar tema" aria-label="Alternar tema"><i data-lucide="moon"></i><span>Tema</span></button>
+</nav>
 <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-10 sm:pt-16 px-4 bg-slate-950/65 backdrop-blur-sm">
   <div class="m3-headsup w-full max-w-2xl rounded-[28px] overflow-hidden">
     <div style="border-color: var(--md-outline-variant);" class="flex items-center gap-3 px-5 py-4 border-b">
@@ -1991,7 +1986,7 @@ const state = {
   calMonth: defaultCalMonth,
   calScopeFilter: 'all',
   selectedHolidayDate: null,
-  darkMode: loadStorage('a2m_darkMode', false),
+  darkMode: false,
   authenticated: false,
   loggedUser: '',
   lastActivity: loadStorage('a2m_lastActivity', 0)
@@ -2419,6 +2414,7 @@ function applyTheme() {
   document.getElementById('themeLightBtn').setAttribute('aria-pressed', String(!state.darkMode));
   document.getElementById('themeDarkBtn').setAttribute('aria-pressed', String(state.darkMode));
   document.getElementById('themeToggleBtn').setAttribute('aria-pressed', String(state.darkMode));
+  document.getElementById('dockTheme').setAttribute('aria-pressed',String(state.darkMode));
   if (state.darkMode) {
     root.classList.add('dark');
     moons.forEach(el => el && el.classList.add('hidden'));
@@ -2433,6 +2429,7 @@ function applyTheme() {
 function updateAuthUI() {
   const loginEl = document.getElementById('loginScreen');
   const appEl = document.getElementById('appShell');
+  document.getElementById('floatingDock').hidden = !state.authenticated;
   if (state.authenticated) {
     state.readSections = loadUserReadSections();
     updateProfile();
@@ -3474,18 +3471,26 @@ function renderPrazosView() {
 // GLOBAL SEARCH MODAL
 // ============================================================
 function openSearchModal() {
+  if(!state.authenticated)return;
+  clearTimeout(dockSearchTimer);
   const modal = document.getElementById('searchModal');
   const input = document.getElementById('globalSearchInput');
-  modal.classList.remove('hidden');
+  modal.classList.remove('hidden','search-closing');
   modal.classList.add('flex');
+  document.documentElement.classList.add('a2m-search-open');
   renderSearchResults(input.value);
   setTimeout(() => input.focus(), 30);
 }
 
+let dockSearchTimer;
 function closeSearchModal() {
   const modal = document.getElementById('searchModal');
-  modal.classList.add('hidden');
-  modal.classList.remove('flex');
+  document.documentElement.classList.remove('a2m-search-open');
+  clearTimeout(dockSearchTimer);
+  if(modal.classList.contains('hidden'))return;
+  if(!state.authenticated || matchMedia('(prefers-reduced-motion: reduce)').matches){modal.classList.add('hidden');modal.classList.remove('flex','search-closing');return;}
+  modal.classList.add('search-closing');
+  dockSearchTimer=setTimeout(()=>{modal.classList.add('hidden');modal.classList.remove('flex','search-closing');},180);
 }
 
 function renderSearchResults(rawQuery) {
@@ -3639,6 +3644,7 @@ function buildPrintContainer() {
 // MAIN RENDER LOOP
 // ============================================================
 function renderApp() {
+  markFloatingDock(state.view==='home'?'home':state.view==='normas'?'normas':'');
   updateHeaderTitle();
   renderSidebar();
 
@@ -4037,7 +4043,7 @@ function renderGoalPanel(){
     <div class="mg-kpi"><span><i data-lucide="flag" class="w-4 h-4"></i> Falta recuperar</span><strong>${money(Math.max(0,summary.meta-summary.recovered))}</strong><small>Desvio: ${money(summary.recovered-summary.meta)}</small></div>
     <div class="mg-kpi"><span><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i> Meta atingida</span><strong>${pct(summary.recovered,summary.meta)}</strong>${bar(summary.recovered,summary.meta)}<small>Referência individual (÷4): ${money(summary.meta/4)}</small></div>
   </div><div class="mg-section"><div class="mg-subhead"><h4>Desempenho por empreendimento</h4><small class="mg-muted">${data.rows.length} empreendimentos · totais oficiais</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Recuperado</th><th>Restante</th><th>Atingimento</th></tr></thead><tbody>${[...data.rows].sort((a,b)=>((b.meta?b.recovered/b.meta:0)-(a.meta?a.recovered/a.meta:0))).map(r=>`<tr><th>${escapeHtml(r.name)}</th><td>${money(r.meta)}</td><td class="mg-positive">${money(r.recovered)}</td><td>${money(Math.max(0,r.meta-r.recovered))}</td><td class="mg-progress-cell"><strong>${pct(r.recovered,r.meta)}</strong>${bar(r.recovered,r.meta)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="mg-section"><div class="mg-subhead"><h4>Recuperação por faixa de atraso</h4><select id="mgFilter" class="mg-select" aria-label="Empreendimento"><option value="all">Todos os empreendimentos</option>${data.rows.map(r=>`<option value="${escapeHtml(r.name)}" ${filter===r.name?'selected':''}>${escapeHtml(r.name)}</option>`).join('')}</select></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Faixa (dias)</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${detail.map(b=>`<tr><th>${escapeHtml(b.label)}</th><td>${b.meta===null?'—':money(b.meta)}</td><td>${b.recovered===null?'—':money(b.recovered)}</td><td class="mg-progress-cell">${b.meta===null?'—':pct(b.recovered,b.meta)+bar(b.recovered,b.meta)}</td></tr>`).join('')}</tbody></table></div><p class="mg-muted mg-note">As faixas exibidas podem não somar o total oficial do relatório. Traço indica faixa sem dados. Percentuais calculados sobre a meta da respectiva linha.</p></div>`:`<div class="mg-empty">${goalState.loading?'Consultando publicação…':'Nenhuma publicação disponível. Aguarde a atualização do responsável.'}</div>`}
+`:`<div class="mg-empty">${goalState.loading?'Consultando publicação…':'Nenhuma publicação disponível. Aguarde a atualização do responsável.'}</div>`}
   ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4><i data-lucide="shield-check" class="w-4 h-4"></i> Gestão de metas</h4><p class="mg-muted">Acesso exclusivo de Douglas. Confira a prévia antes de publicar.</p></div><label for="mgFile" class="mg-button mg-primary ${goalState.busy?'mg-disabled':''}"><i data-lucide="upload" class="w-4 h-4"></i> Importar Excel</label><input id="mgFile" type="file" accept=".xlsx" class="mg-file" ${goalState.busy?'disabled':''}></div>
     ${draft?`<div class="mg-preview"><strong>${escapeHtml(draft.filename)}</strong><label for="mgPeriod">Competência</label><input type="month" id="mgPeriod" class="mg-select" value="${escapeHtml(draft.month)}" ${draft.detected?'readonly':''} ${goalState.busy?'disabled':''}><div class="mg-preview-values"><span>${draft.payload.rows.length} empreendimentos</span><span>Meta: <b>${money(draft.payload.total.meta)}</b></span><span>Recuperado: <b>${money(draft.payload.total.recovered)}</b></span><span>Atingimento: <b>${pct(draft.payload.total.recovered,draft.payload.total.meta)}</b></span></div><p class="mg-muted">A publicação adiciona uma nova versão ao histórico. Não soma valores à versão anterior.</p><div class="mg-actions"><button id="mgCancel" type="button" class="mg-button" ${goalState.busy?'disabled':''}>Cancelar</button><button id="mgPublish" type="button" class="mg-button mg-primary" ${goalState.busy?'disabled':''}>${goalState.busy?'Publicando…':'Publicar para equipe'}</button></div></div>`:''}</div>`:''}`;
 }
@@ -4409,7 +4415,29 @@ document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProduct
 document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refreshProductivity();if(e.target.closest('#prodCancel')&&isGoalAdmin()&&!prodState.busy){prodState.draft=null;paintProductivity();}if(e.target.closest('#prodPublish'))publishProductivity();});
 setInterval(()=>{if(state.authenticated&&state.view==='home'&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
 
+
+function markFloatingDock(key){
+ const dock=document.getElementById('floatingDock');
+ dock.querySelectorAll('[data-dock]').forEach(b=>{const active=b.dataset.dock===key;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');});
+}
+function initFloatingDock(){
+ const dock=document.getElementById('floatingDock');
+ dock.addEventListener('click',e=>{
+  if(!state.authenticated)return;
+  const b=e.target.closest('[data-dock]');if(!b)return;
+  const k=b.dataset.dock,view=k==='normas'?'normas':'home';
+  if(state.view!==view){state.view=view;if(view==='normas')markSectionReadAuto(state.activeSectionId);closeMobileSidebar();renderApp();}
+  markFloatingDock(k);
+  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  if(k==='home'||k==='normas')window.scrollTo({top:0,behavior});else document.getElementById(k)?.scrollIntoView({behavior,block:'start'});
+ });
+ document.getElementById('dockSearch').addEventListener('click',openSearchModal);
+ document.getElementById('dockTheme').addEventListener('click',()=>{if(state.authenticated)setTheme(!state.darkMode);});
+ markFloatingDock('home');
+}
+
 // Init
+initFloatingDock();
 setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', false) === true);
 applyTheme();
 localStorage.removeItem('a2m_auth_v2');
