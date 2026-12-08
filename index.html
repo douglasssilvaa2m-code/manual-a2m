@@ -817,6 +817,9 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
 #floatingDock button .hidden{display:none!important}
 @media(prefers-reduced-motion:reduce){#floatingDock{transition:none!important}}
 </style>
+<style id="supervision-design">
+#supervisionNav[hidden]{display:none!important}.sup-view .mg-section{margin:0}.sup-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.sup-filters label{display:grid;gap:6px;flex:1;min-width:150px;font-size:.75rem;color:var(--pv-muted);font-weight:700}.sup-filters select{width:100%}.sup-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.sup-chart{min-width:0}.sup-bars{display:grid;gap:12px;margin-top:18px}.sup-bar-row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:.75rem}.sup-bar-row strong{font-size:.75rem;font-variant-numeric:tabular-nums}.sup-track{height:12px;border-radius:999px;background:var(--pv-bg);overflow:hidden}.sup-fill{height:100%;border-radius:999px;background:var(--pv-accent);transition:width .45s ease}.sup-fill.hit{background:#39835e}.sup-legend{font-size:.7rem;color:var(--pv-muted);margin-top:12px}.sup-row-button{font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--pv-text)}.sup-trend-row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.75rem}.sup-dual{display:grid;gap:4px}.sup-dual .sup-track{height:8px}.sup-dual .target{background:#94a4a0}.sup-dual .actual{background:var(--pv-accent)}.sup-view .mg-table th:first-child{text-align:left}.sup-view .mg-table td:first-child{text-align:left}.sup-view .mg-kpis{margin:0}.sup-view .access-hero .mg-button{color:var(--pv-text);background:var(--pv-card)}@media(max-width:900px){.sup-charts{grid-template-columns:1fr}}@media(max-width:450px){.sup-bar-row{grid-template-columns:64px minmax(0,1fr);gap:6px}.sup-bar-row strong{grid-column:2;text-align:right}.sup-filters label{min-width:100%}}@media(prefers-reduced-motion:reduce){.sup-fill{transition:none}}
+</style>
 </head>
 <body>
 <noscript>
@@ -976,6 +979,7 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
         </span>
       </button>
       <button type="button" id="accessNav" hidden data-view="acessos" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Monitoramento de acessos"><span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="nav-label">Monitoramento de acessos</span></span></button>
+      <button type="button" id="supervisionNav" hidden data-view="supervisao" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Acompanhamento dos agentes"><span class="flex items-center gap-3"><i data-lucide="chart-no-axes-column-increasing" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="nav-label">Acompanhamento dos agentes</span></span></button>
     </nav>
 
     <!-- Direct Section Shortcuts -->
@@ -2024,7 +2028,7 @@ function activateUser(user){
   const key=user?.app_metadata?.a2m_username;
   if(!Object.prototype.hasOwnProperty.call(AUTH_USERS,key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
   verifiedUser=user;state.authenticated=true;state.loggedUser=AUTH_USERS[key];state.agentName=state.loggedUser;state.lastActivity=Date.now();
-  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();updateAuthUI();startAccessTracking();
+  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();startAccessTracking();
 }
 async function initSecureAuth(){
   updateAuthUI();
@@ -2320,7 +2324,7 @@ async function performLogout(expired, alreadySignedOut=false) {
       try{await sb.auth.signOut({scope:'local'});}catch(e){console.warn('Encerramento da sessão',e);}
     }
   }finally{accessLoggingOut=false;}
-  verifiedUser=null; resetGoalState();resetAccessState();
+  verifiedUser=null; resetGoalState();resetAccessState();clearSupervision();
   document.getElementById('mainContent').innerHTML='';
   state.authenticated = false;
   state.loggedUser = '';
@@ -2440,7 +2444,7 @@ function updateAuthUI() {
   const appEl = document.getElementById('appShell');
   document.getElementById('floatingDock').hidden = !state.authenticated;
   document.getElementById('floatingDock').classList.remove('dock-scroll-hidden');
-  if(!state.authenticated)document.getElementById('accessNav').hidden=true;
+  if(!state.authenticated){document.getElementById('accessNav').hidden=true;document.getElementById('supervisionNav').hidden=true;}
   if (state.authenticated) {
     state.readSections = loadUserReadSections();
     updateProfile();
@@ -2477,6 +2481,7 @@ function closeMobileSidebar() {
 
 function updateHeaderTitle() {
   const titles = {
+    supervisao: ['Acompanhamento dos agentes', 'Supervisão · Indicadores individuais'],
     acessos: ['Monitoramento de acessos', 'Área administrativa · Histórico de sessões'],
     home: ['Painel Rápido', 'A2M Assessoria Jurídica Condominial · Goiânia-GO · Uso interno'],
     normas: ['Normas & Procedimentos', 'Leitura organizada por seção — sem cansaço visual'],
@@ -2491,6 +2496,7 @@ function updateHeaderTitle() {
 }
 
 function renderSidebar() {
+  document.getElementById('supervisionNav').hidden=!isSupervisor();
   document.getElementById('accessNav').hidden=!isGoalAdmin();
   document.querySelectorAll('.nav-view-btn').forEach(btn => {
     const active = btn.dataset.view === state.view;
@@ -3657,6 +3663,7 @@ function buildPrintContainer() {
 // MAIN RENDER LOOP
 // ============================================================
 function renderApp() {
+  if(state.view==='supervisao'&&!isSupervisor())state.view='home';
   if(state.view==='acessos'&&!isGoalAdmin())state.view='home';
   markFloatingDock(state.view==='home'?'home':state.view==='normas'?'normas':'');
   updateHeaderTitle();
@@ -3669,6 +3676,7 @@ function renderApp() {
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
   else if (state.view === 'feriados') main.innerHTML = renderFeriadosView();
   else if (state.view === 'prazos') main.innerHTML = renderPrazosView();
+  else if (state.view === 'supervisao') {main.innerHTML=renderSupervision();if(!supState.loaded&&!supState.loading)refreshSupervision();}
   else if (state.view === 'acessos') {main.innerHTML=renderAccessView();if(!accessState.loaded&&!accessState.loading)refreshAccess();}
 
   if (window.lucide && window.lucide.createIcons) {
@@ -3692,6 +3700,7 @@ document.addEventListener('click', e => {
   // Normal full-page view navigation
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) {
+    if(viewBtn.dataset.view==='supervisao'&&!isSupervisor())return;
     if(viewBtn.dataset.view==='acessos'&&!isGoalAdmin())return;
     state.view = viewBtn.dataset.view;
     if (state.view === 'normas') markSectionReadAuto(state.activeSectionId);
@@ -4525,6 +4534,60 @@ async function refreshAccess(){
  finally{if(gen===accessState.generation){accessState.loading=false;paintAccess();}}
 }
 setInterval(()=>{if(state.view==='acessos'&&isGoalAdmin()&&!document.activeElement?.closest('.access-filters'))refreshAccess();},60000);
+
+const isSupervisor=()=>state.authenticated&&['douglas.silva','jessica.franco'].includes(verifiedUser?.app_metadata?.a2m_username)&&verifiedUser?.email?.toLowerCase()===verifiedUser.app_metadata.a2m_username+'@'+LOGIN_DOMAIN;
+const supState={month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:0};
+let supervisionRows=[];
+function resetSupervision(){Object.assign(supState,{month:'',person:'all',development:'all'});}
+function supSource(){return isSupervisor()?supervisionRows:[];}
+function supValue(row,development){if(!row)return null;if(development==='all')return row.target==null||row.recovered==null?null:{target:Number(row.target),recovered:Number(row.recovered)};const d=(Array.isArray(row.developments)?row.developments:[]).find(x=>x?.name===development);return d&&d.target!=null&&d.recovered!=null?{target:Number(d.target),recovered:Number(d.recovered)}:null;}
+function supRows(month,person,development){return supSource().filter(r=>r.period===month&&(person==='all'||person===r.username)).map(r=>({...r,metric:supValue(r,development)}));}
+function supSum(rows){return rows.reduce((a,r)=>{if(r.metric){a.target+=r.metric.target;a.recovered+=r.metric.recovered;a.count++;}return a;},{target:0,recovered:0,count:0});}
+const supPct=(v,t)=>t>0?pct(v,t):'—';
+const supWidth=(v,max)=>Math.max(0,Math.min(100,max>0?v/max*100:0)).toFixed(2);
+function renderSupervision(){
+ if(!isSupervisor())return '';
+ const source=supSource(),months=[...new Set(source.map(r=>r.period))].sort().reverse(),month=months.includes(supState.month)?supState.month:months[0]||'';
+ supState.month=month;const person=supState.person,development=supState.development,rows=supRows(month,person,development),valid=rows.filter(r=>r.metric),total=supSum(rows),withGoal=valid.filter(r=>r.metric.target>0),hit=withGoal.filter(r=>r.metric.recovered>=r.metric.target).length;
+ const ranking=[...valid].sort((a,b)=>b.metric.recovered-a.metric.recovered||a.username.localeCompare(b.username));
+ const max=Math.max(1,...ranking.map(r=>r.metric.recovered));const rateRows=[...withGoal].sort((a,b)=>b.metric.recovered/b.metric.target-a.metric.recovered/a.metric.target);const maxRate=Math.max(100,...rateRows.map(r=>r.metric.recovered/r.metric.target*100));
+ const trend=months.filter(m=>m<=month).slice(0,6).reverse().map(m=>({month:m,...supSum(supRows(m,person,development))}));const maxTrend=Math.max(1,...trend.flatMap(r=>[r.target,r.recovered]));
+ const opts=(items,selected)=>items.map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===selected?'selected':''}>${escapeHtml(v)}</option>`).join('');
+ const metric=(icon,label,value,sub)=>`<div class="mg-kpi"><span><i data-lucide="${icon}"></i>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
+ const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(AUTH_USERS[r.username]||r.username)}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
+ const status=m=>!m?'Sem dados':m.target<=0?'Sem meta':m.recovered>=m.target?'Meta atingida':'Em andamento';
+ return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento dos agentes</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
+ <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...Object.entries(AUTH_USERS)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
+ ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
+ <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',total.count+' colaboradores com dados')}${metric('wallet','Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
+ <div class="sup-charts"><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Recebimentos por agente</h4></div><div class="sup-bars">${bars(ranking,r=>r.metric.recovered,money,max,()=>false)}</div><p class="sup-legend">Valores acumulados na competência selecionada.</p></section><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Atingimento por agente</h4></div><div class="sup-bars">${bars(rateRows,r=>r.metric.recovered/r.metric.target*100,v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',maxRate,r=>r.metric.recovered>=r.metric.target)}</div><p class="sup-legend">Meta atingida: 100% ou mais. Contas sem meta não entram neste gráfico.</p></section></div>
+ <section class="mg-section"><div class="mg-subhead"><h4>Evolução mensal</h4><small class="mg-muted">Até 6 competências publicadas</small></div><div class="sup-bars">${trend.map(r=>`<div class="sup-trend-row"><span>${escapeHtml(labelMonth(r.month))}</span><div class="sup-dual"><div class="sup-track"><div class="sup-fill target" style="width:${supWidth(r.target,maxTrend)}%"></div></div><div class="sup-track"><div class="sup-fill actual" style="width:${supWidth(r.recovered,maxTrend)}%"></div></div></div><strong>${r.count?money(r.recovered):'—'}</strong></div>`).join('')}</div><p class="sup-legend">Cinza: meta · Verde-petróleo: recebido. Comparação de valores acumulados publicados, não de dias equivalentes.</p></section>
+ <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(r=>{const m=r.metric;return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(AUTH_USERS[r.username]||r.username)}</button></th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td><td>${status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
+ ${person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(AUTH_USERS[person])}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
+ <div class="access-info"><i data-lucide="info"></i><p>Fonte: aba PRODUTIVIDADE MM.AAAA. Os totais gerais usam os consolidados da planilha, que podem divergir da soma por empreendimento. Sem dados não equivale a zero. O painel não contém comissões nem registros de transações individuais.</p></div></div>`;
+}
+function paintSupervision(){if(isSupervisor()&&state.view==='supervisao'){document.getElementById('mainContent').innerHTML=renderSupervision();if(window.lucide)window.lucide.createIcons();}}
+document.addEventListener('change',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const key={supMonth:'month',supPerson:'person',supDevelopment:'development'}[e.target.id];if(key){supState[key]=e.target.value;paintSupervision();}});
+document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).map(r=>({Competência:month,Colaborador:AUTH_USERS[r.username],Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':r.metric?Math.max(0,r.metric.target-r.metric.recovered):null}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
+
+function clearSupervision(){supervisionRows=[];Object.assign(supState,{month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:supState.generation+1});}
+async function refreshSupervision(){
+ if(!isSupervisor()||!sb||supState.loading)return;
+ const gen=supState.generation;
+ supState.loading=true;supState.error='';paintSupervision();
+ try{
+  let rows=[],truncated=false;
+  for(let offset=0;offset<5000;offset+=500){
+   const {data,error}=await sb.from('a2m_productivity').select('period,username,target,recovered,developments,updated_at').order('period',{ascending:false}).order('username',{ascending:true}).range(offset,offset+499);
+   if(error)throw error;
+   if(gen!==supState.generation||!isSupervisor())return;
+   rows.push(...(data||[]));if(!data||data.length<500)break;if(offset===4500)truncated=true;
+  }
+  supervisionRows=rows;supState.loaded=true;supState.truncated=truncated;
+ }catch(e){if(gen===supState.generation){supervisionRows=[];supState.loaded=false;supState.error='Não foi possível consultar a produtividade: '+String(e.message||e);}}
+ finally{if(gen===supState.generation){supState.loading=false;paintSupervision();}}
+}
+setInterval(()=>{if(state.view==='supervisao'&&isSupervisor()&&!document.activeElement?.closest('.sup-filters'))refreshSupervision();},60000);
 
 // Init
 initFloatingDock();
