@@ -820,6 +820,107 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
 <style id="supervision-design">
 #supervisionNav[hidden]{display:none!important}.sup-view .mg-section{margin:0}.sup-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.sup-filters label{display:grid;gap:6px;flex:1;min-width:150px;font-size:.75rem;color:var(--pv-muted);font-weight:700}.sup-filters select{width:100%}.sup-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.sup-chart{min-width:0}.sup-bars{display:grid;gap:12px;margin-top:18px}.sup-bar-row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:.75rem}.sup-bar-row strong{font-size:.75rem;font-variant-numeric:tabular-nums}.sup-track{height:12px;border-radius:999px;background:var(--pv-bg);overflow:hidden}.sup-fill{height:100%;border-radius:999px;background:var(--pv-accent);transition:width .45s ease}.sup-fill.hit{background:#39835e}.sup-legend{font-size:.7rem;color:var(--pv-muted);margin-top:12px}.sup-row-button{font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--pv-text)}.sup-trend-row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.75rem}.sup-dual{display:grid;gap:4px}.sup-dual .sup-track{height:8px}.sup-dual .target{background:#94a4a0}.sup-dual .actual{background:var(--pv-accent)}.sup-view .mg-table th:first-child{text-align:left}.sup-view .mg-table td:first-child{text-align:left}.sup-view .mg-kpis{margin:0}.sup-view .access-hero .mg-button{color:var(--pv-text);background:var(--pv-card)}@media(max-width:900px){.sup-charts{grid-template-columns:1fr}}@media(max-width:450px){.sup-bar-row{grid-template-columns:64px minmax(0,1fr);gap:6px}.sup-bar-row strong{grid-column:2;text-align:right}.sup-filters label{min-width:100%}}@media(prefers-reduced-motion:reduce){.sup-fill{transition:none}}
 </style>
+<style id="a2m-glass-studio">
+/* Visual design: frosted surfaces, floating header and pill navigation. */
+:root{--pv-bg:#e4ebe7;--pv-card:#f7faf8d9;--pv-text:#1d2b28;--pv-muted:#52635e;--pv-accent:#146c61;--pv-line:#b9c9c35c;--pv-shadow:0 10px 30px #243c2d0c,0 1px 0 #ffffffa6 inset;--glass-panel:#f2f6f1b5;--glass-header:#f7faf5e8;--glass-edge:#ffffffb0;--glass-rail:#344540;--glass-rail-text:#f3f7f4;--glass-rail-muted:#bfcec7;--glass-dark:#40554e;--glass-elev:0 20px 50px #23362d21,0 1px 1px #ffffffa3 inset;--md-surface:#e9eeeb;--md-surface-container-low:#f7faf8;--md-surface-container:#e5ede8;--md-surface-container-high:#dce6e0;--md-surface-container-highest:#cedbd4;--md-on-surface:#1d2b28;--md-on-surface-variant:#53635d;--md-outline-variant:#c7d3cc;--md-primary:#176b60;--md-on-primary:#fff;--md-primary-container:#d7ece4;--md-on-primary-container:#1c574c;--md-secondary-container:#e1e9e4;--md-on-secondary-container:#30453c;--md-tertiary:#48675b;--md-tertiary-container:#e1ece6;--md-on-tertiary-container:#29463d;--md-rail-bg:#344540;--md-rail-text:#f3f7f4;--md-rail-muted:#bfcec7}
+html.dark{--pv-bg:#222d2a;--pv-card:#2f3d38ed;--pv-text:#edf4ef;--pv-muted:#b6c8be;--pv-accent:#8ed2bd;--pv-line:#61786c73;--pv-shadow:0 10px 25px #0002,0 1px 0 #ffffff0a inset;--glass-panel:#26332ede;--glass-header:#303e37ef;--glass-edge:#82968b42;--glass-rail:#19241f;--glass-rail-text:#e6f2ea;--glass-rail-muted:#b7c9c0;--glass-dark:#172e26;--glass-elev:0 20px 45px #0005,0 1px 0 #ffffff10 inset;--md-surface:#1b2822;--md-surface-container-low:#2b3b33;--md-surface-container:#34443c;--md-surface-container-high:#3b4f45;--md-surface-container-highest:#465b4f;--md-on-surface:#edf4ef;--md-on-surface-variant:#b6c8be;--md-outline-variant:#4d6257;--md-primary:#94d9c0;--md-on-primary:#163e30;--md-primary-container:#324f41;--md-on-primary-container:#d1f2e3;--md-secondary-container:#35483d;--md-on-secondary-container:#e2eee6;--md-tertiary:#c3dbbf;--md-tertiary-container:#354a38;--md-on-tertiary-container:#e2f0da;--md-rail-bg:#19241f;--md-rail-text:#e6f2ea;--md-rail-muted:#b7c9c0}
+body{background:radial-gradient(ellipse at 16% 0%,#f8fbf8 0%,transparent 42%),radial-gradient(ellipse at 83% 10%,#b8c9be 0%,transparent 44%),linear-gradient(145deg,#d5dfd9 0%,#bfcfc5 48%,#e7eee7 100%);background-attachment:fixed;color:var(--pv-text);font-family:Inter,system-ui,sans-serif}
+html.dark body{background:radial-gradient(ellipse at 15% 0%,#34483d,transparent 45%),radial-gradient(ellipse at 95% 15%,#35473e,transparent 42%),linear-gradient(145deg,#1b2520,#101b16 70%,#26332b);background-attachment:fixed}
+#appShell .workspace-content{min-width:0;padding:16px 22px 94px 0}
+#appShell .workspace-header{top:12px;margin:0 auto -16px;width:calc(100% - 72px);max-width:1320px;border:1px solid var(--glass-edge);background:var(--glass-header);border-radius:34px;padding:20px 24px;box-shadow:var(--glass-elev);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#appShell .workspace-header>.workspace-width{max-width:none;display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.7fr) minmax(0,1.15fr);align-items:center;gap:14px}
+.glass-header-brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:15px;font-weight:750;letter-spacing:-.04em;color:var(--pv-text)}.glass-brand-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:#176b60;color:#fff;font-size:11px;font-weight:850;letter-spacing:-.04em;box-shadow:0 3px 9px #1b5c4930}.glass-header-center{min-width:0;text-align:center}.glass-header-center #pageTitle{font-size:clamp(1.25rem,2.7vw,2.65rem);font-weight:550;letter-spacing:-.065em;line-height:1.06;white-space:normal}.glass-header-center #pageSubtitle{font-size:10px;max-width:100%;margin-top:6px;color:var(--pv-muted)}.glass-header-actions{justify-content:flex-end;min-width:0}
+#appShell .workspace-search,#appShell .profile-trigger,#appShell .workspace-icon{background:var(--pv-card);border:1px solid var(--glass-edge);border-radius:999px;box-shadow:0 3px 9px #14251d0b}#appShell .workspace-search{width:40px;height:40px;padding:0;display:grid;place-items:center}#appShell .workspace-search span{display:none}#appShell .profile-avatar{background:#176b60;color:#fff}#liveClockPill{padding:7px 10px;border-radius:999px;background:var(--pv-card);font-size:10px;white-space:nowrap}#shiftStatusText{display:none!important}
+#mainContent{max-width:none;margin:0;width:100%;background:var(--glass-panel);border:1px solid var(--glass-edge);border-radius:38px;padding:48px 24px 28px!important;box-shadow:var(--glass-elev);min-height:calc(100vh - 155px)}
+#appShell footer{margin:14px 0 0;border:0!important;background:none;color:var(--pv-muted)}
+#sidebar{background:var(--glass-rail)!important;color:var(--glass-rail-text)!important;border:1px solid #ffffff18;border-radius:28px;box-shadow:0 14px 30px #10221b28}#sidebar .sidebar-brand,#sidebar .sidebar-index,#sidebar .sidebar-progress{border-color:#ffffff1c}#sidebar :is(.m3-text,.sidebar-section,.nav-view-btn){color:var(--glass-rail-text)}#sidebar :is(.m3-muted,.sidebar-accent,.sidebar-nav-label,.sidebar-search-label,.workspace-kbd){color:var(--glass-rail-muted)}#sidebar .sidebar-control{background:#ffffff0c;border-color:#ffffff15;color:var(--glass-rail-text)}#sidebar .sidebar-control:hover,#sidebar .nav-view-btn:hover,#sidebar .sidebar-section:hover{background:#ffffff16}#sidebar .nav-view-btn[aria-current],#sidebar .sidebar-section[aria-current]{background:#e5f2e9;color:#263d32}#sidebar .sidebar-section-number{background:#ffffff15;color:var(--glass-rail-muted)}#sidebar .sidebar-section[aria-current] .sidebar-section-number{background:#c6ddce;color:#26483a}#sidebar .sidebar-progress-fill{background:#96cab1}#sidebar .workspace-icon{color:#eaf3ec}
+@media(min-width:1024px){#appShell{padding-left:12px;gap:14px;align-items:flex-start}#sidebar{position:sticky;top:16px;margin:16px 0 0;height:calc(100vh - 32px);width:260px;z-index:41;transition:width .25s ease}#appShell.sidebar-collapsed #sidebar{width:76px;top:calc((100vh - min(580px,calc(100vh - 32px)))/2);height:min(580px,calc(100vh - 32px));border-radius:38px}#appShell.sidebar-collapsed #sidebar .sidebar-brand{padding:10px 0 6px}#appShell.sidebar-collapsed #sidebar .sidebar-identity{display:none}#appShell.sidebar-collapsed #sidebar .sidebar-search{padding-top:6px}#appShell.sidebar-collapsed #sidebar .sidebar-control,#appShell.sidebar-collapsed #sidebar .nav-view-btn{border-radius:50%;width:42px;min-height:42px;margin:auto}#appShell.sidebar-collapsed #sidebar .nav-view-btn[aria-current]{background:#b8e4d4;color:#163c31}#appShell.sidebar-collapsed #sidebar .sidebar-nav{padding-inline:8px}#appShell.sidebar-collapsed #sidebar .sidebar-brand{border:0}#appShell.sidebar-collapsed #sidebar .sidebar-nav{overflow:visible}#appShell.sidebar-collapsed #sidebar :is(.sidebar-index,.sidebar-progress){display:none}#appShell.sidebar-collapsed #sidebar > div:last-child{display:none}}
+@media(max-width:1023px){#appShell .workspace-content{padding:10px 10px 95px}#appShell .workspace-header{width:calc(100% - 14px);padding:12px;border-radius:25px;top:8px;margin-bottom:-12px}#appShell .workspace-header>.workspace-width{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.glass-header-brand .glass-brand-name,.glass-header-brand .glass-brand-mark{display:none}#mainContent{border-radius:27px;padding:35px 13px 24px!important}#sidebar{border-radius:0 25px 25px 0}}
+@media(max-width:480px){.glass-header-center #pageTitle{font-size:1.14rem;letter-spacing:-.045em}.glass-header-center #pageSubtitle{display:none!important}#appShell .workspace-header{padding:9px}#appShell .workspace-search{width:34px;height:34px}#appShell .profile-trigger{padding:2px}.glass-header-actions{gap:4px!important}}
+/* Rounded translucent content surfaces; one major blur, not on every card. */
+#mainContent .m3-card,#mainContent .m3-kpi,#mainContent .mg-section,#mainContent .mg-admin,#mainContent .mg-kpi{background:var(--pv-card);border:1px solid var(--glass-edge);border-radius:26px;box-shadow:var(--pv-shadow);color:var(--pv-text)}
+#mainContent .dashboard-grid{gap:18px;padding-bottom:0}#mainContent .dashboard-grid .dashboard-intro{background:linear-gradient(115deg,#183e39,#28685e 75%,#34796d);border:1px solid #ffffff26;border-radius:30px;color:#fff;padding:24px;box-shadow:var(--pv-shadow);gap:18px}#mainContent .dashboard-intro:before{display:none}#mainContent .dashboard-intro :is(h2,.dashboard-principle strong){color:#fff;font-weight:650;letter-spacing:-.05em}#mainContent .dashboard-intro :is(.dashboard-greeting,.dashboard-principle){color:#e4f1ed}#mainContent .dashboard-intro .dashboard-shortcuts button{background:#f2faf7;color:#183e39;box-shadow:none;border:1px solid #ffffff50}#mainContent .dashboard-intro .dashboard-shortcut-icon{background:#dceee8;color:#18574b}
+#mainContent .dashboard-grid :is(.dashboard-metrics,.recovery-goals){background:var(--pv-card);border:1px solid var(--glass-edge);box-shadow:var(--pv-shadow);border-radius:28px;padding:18px}#mainContent .dashboard-metrics .m3-kpi{background:var(--md-surface-container-low);border-radius:22px;min-height:122px}
+#mainContent .dashboard-grid .mg-kpi{background:var(--md-surface-container-low);border-radius:22px;border-color:var(--glass-edge)}#mainContent .dashboard-grid .mg-kpis>.mg-kpi:last-child{background:var(--glass-dark);color:#f5fbf6;border-color:transparent}#mainContent .dashboard-grid .mg-kpis>.mg-kpi:last-child :is(span,small,svg){color:#d7e9dc}#mainContent .access-view .access-kpis>.mg-kpi:last-child{background:var(--glass-dark);color:#f5fbf6}#mainContent .dashboard-grid :is(.mg-section,.mg-admin){border-radius:24px;background:var(--pv-card)}#mainContent .mg-table thead th{background:var(--md-surface-container);color:var(--pv-text)}#mainContent .mg-table :is(td,th){border-color:var(--pv-line)}#mainContent .mg-table tbody tr:hover{background:var(--md-surface-container)}#mainContent :is(.mg-button,.mg-select){background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:999px}#mainContent .mg-primary{background:#176b60;color:#fff;border-color:#176b60}#mainContent .access-hero{background:var(--glass-dark)!important;border-radius:30px!important;box-shadow:var(--pv-shadow);color:#f5fbf6!important}#mainContent .access-hero h2{font-weight:600;letter-spacing:-.055em}#mainContent .access-kicker,#mainContent .access-hero p{color:#d9e9df}#mainContent .access-demo{color:#e8f4eb}
+#floatingDock{background:#344540f5;border:1px solid #ffffff3b;box-shadow:0 12px 32px #10221b45;backdrop-filter:blur(12px);bottom:18px;padding:5px;gap:3px}#floatingDock button{color:#e5f2e9;width:44px;height:44px}#floatingDock button.active{background:#3eb19f;color:#102d25}#floatingDock .dock-divider{background:#ffffff30}#floatingDock button svg{width:18px;height:18px}#floatingDock[hidden]{display:none!important}@media(hover:hover) and (min-width:900px){#floatingDock button[data-dock]{width:auto;min-width:80px;padding:0 12px}#floatingDock button[data-dock] span{max-width:110px;opacity:1;font-size:11px;font-weight:600}#floatingDock button[data-dock]:hover{width:auto;transform:translateY(-2px);background:#ffffff20;color:#fff}#floatingDock button[data-dock].active:hover{background:#3eb19f;color:#102d25}#floatingDock button:not([data-dock]):hover{background:#ffffff20;color:#fff;width:108px}}@media(max-width:450px){#floatingDock button{width:39px;height:39px}}
+#previewBadge{background:var(--glass-header);border:1px solid var(--glass-edge);box-shadow:var(--pv-shadow);bottom:12px}#previewBadge select{background:var(--md-surface-container);color:var(--pv-text)}
+#loginScreen{background:transparent!important}#loginScreen #loginCard{background:var(--glass-header);border:1px solid var(--glass-edge);border-radius:36px;box-shadow:var(--glass-elev);backdrop-filter:blur(12px);padding:32px}#loginScreen input:not([type=checkbox]){background:var(--md-surface-container-low);border-radius:999px;border-color:var(--md-outline-variant)}.glass-login-demo{margin-top:16px;padding:12px;border-radius:18px;background:var(--md-surface-container);font-size:12px;color:var(--pv-muted)}
+@media(prefers-reduced-motion:reduce){#appShell *,#floatingDock *{animation:none!important;transition:none!important}}
+@media print{body{background:white!important}#appShell .workspace-content{padding:0}#mainContent{padding:10px!important;box-shadow:none}#appShell .workspace-header{margin:0;width:100%;box-shadow:none}#floatingDock,#previewBadge{display:none!important}}
+</style>
+<style id="a2m-sidebar-badge-contrast">
+/* Keep badges readable on the dark navigation rail in both themes. */
+#sidebar .nav-view-btn .nav-badge{background:#52675e;color:#f4faf6;border:1px solid #72867d;font-weight:700;line-height:1.4;padding:3px 7px;min-width:21px;text-align:center}
+#sidebar .nav-view-btn[aria-current] .nav-badge{background:#c8dfd1;color:#23473a;border-color:#a7c6b6}
+html.dark #sidebar .nav-view-btn .nav-badge{background:#354b40;color:#e4f4eb;border-color:#536c5f}
+html.dark #sidebar .nav-view-btn[aria-current] .nav-badge{background:#c8dfd1;color:#23473a;border-color:#a7c6b6}
+</style>
+<style id="a2m-restored-palette">
+/* Restore the original white/light surfaces and original night theme; retain teal accents and glass geometry. */
+:root{
+ --pv-bg:#f5f5f6;--pv-card:#ffffffed;--pv-text:#1b1b23;--pv-muted:#555561;--pv-accent:#28695f;--pv-line:#dedee5;
+ --pv-shadow:0 8px 24px #1a1a280b,0 1px 0 #ffffffb8 inset;
+ --glass-panel:#fbfbfcd9;--glass-header:#fffffff0;--glass-edge:#dedee5b8;
+ --glass-rail:#fbfbfcee;--glass-rail-text:#292933;--glass-rail-muted:#555561;--glass-dark:#28685e;
+ --glass-elev:0 16px 40px #1a1a2814,0 1px 1px #ffffffc0 inset;
+ --md-surface:#f5f5f6;--md-surface-container-low:#fff;--md-surface-container:#f0f0f2;--md-surface-container-high:#e8e8ec;--md-surface-container-highest:#e0e0e6;
+ --md-on-surface:#1b1b23;--md-on-surface-variant:#555561;--md-outline:#777784;--md-outline-variant:#dedee5;
+ --md-primary:#28695f;--md-on-primary:#fff;--md-primary-container:#dceee8;--md-on-primary-container:#18574b;
+ --md-secondary-container:#eaeaf0;--md-on-secondary-container:#33333f;--md-tertiary:#28695f;--md-on-tertiary:#fff;--md-tertiary-container:#e3f1eb;--md-on-tertiary-container:#245e50;
+ --md-rail-bg:#fbfbfc;--md-rail-text:#292933;--md-rail-muted:#555561;
+ --rail-border:#dedee5;--rail-hover:#edf5f1;--rail-current:#dceee8;--rail-current-text:#18574b;--rail-chip:#e4eee9;--rail-chip-text:#245b50;--rail-control:#f0f0f2;
+ --dock-bg:#fffffff2;--dock-text:#292933;--dock-border:#dedee5;--dock-hover:#e6f1ed;--dock-active:#28685e;--dock-active-text:#fff;
+}
+html.dark{
+ --pv-bg:#131317;--pv-card:#1d1d23ed;--pv-text:#f3f3f6;--pv-muted:#c2c2ce;--pv-accent:#9cd1bd;--pv-line:#383844;
+ --pv-shadow:0 8px 25px #0004,0 1px 0 #ffffff08 inset;
+ --glass-panel:#19191fe6;--glass-header:#25252df0;--glass-edge:#383844;--glass-rail:#19191ff2;--glass-rail-text:#edecf3;--glass-rail-muted:#bdbdc9;--glass-dark:#24574d;
+ --glass-elev:0 16px 48px #0006,0 1px 0 #ffffff0d inset;
+ --md-surface:#131317;--md-surface-container-low:#1d1d23;--md-surface-container:#25252d;--md-surface-container-high:#2f2f39;--md-surface-container-highest:#373745;
+ --md-on-surface:#f3f3f6;--md-on-surface-variant:#c2c2ce;--md-outline:#8d8d9e;--md-outline-variant:#383844;
+ --md-primary:#9cd1bd;--md-on-primary:#163e30;--md-primary-container:#28483e;--md-on-primary-container:#d1f2e3;
+ --md-secondary-container:#33333e;--md-on-secondary-container:#e5e5ee;--md-tertiary:#9cd1bd;--md-on-tertiary:#163e30;--md-tertiary-container:#28483e;--md-on-tertiary-container:#d1f2e3;
+ --md-rail-bg:#19191f;--md-rail-text:#edecf3;--md-rail-muted:#bdbdc9;
+ --rail-border:#383844;--rail-hover:#25252d;--rail-current:#28483e;--rail-current-text:#d1f2e3;--rail-chip:#303b38;--rail-chip-text:#cde9df;--rail-control:#25252d;
+ --dock-bg:#25252df2;--dock-text:#edecf3;--dock-border:#383844;--dock-hover:#34443d;--dock-active:#9cd1bd;--dock-active-text:#183e39;
+}
+body{background:radial-gradient(ellipse at 12% 0%,#fff 0%,transparent 48%),linear-gradient(145deg,#f5f5f6,#eeeff2 65%,#f8faf9);background-attachment:fixed}
+html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 48%),linear-gradient(145deg,#131317,#19191f 65%,#1d1d23);background-attachment:fixed}
+#sidebar{border-color:var(--rail-border);box-shadow:var(--glass-elev)}
+#sidebar .sidebar-brand,#sidebar .sidebar-index,#sidebar .sidebar-progress{border-color:var(--rail-border)}
+#sidebar .sidebar-control{background:var(--rail-control);border-color:var(--rail-border);color:var(--glass-rail-text)}
+#sidebar .sidebar-control:hover,#sidebar .nav-view-btn:hover,#sidebar .sidebar-section:hover{background:var(--rail-hover)}
+#sidebar .nav-view-btn[aria-current],#sidebar .sidebar-section[aria-current],#appShell.sidebar-collapsed #sidebar .nav-view-btn[aria-current]{background:var(--rail-current);color:var(--rail-current-text)}
+#sidebar .sidebar-section-number{background:var(--rail-control);color:var(--glass-rail-muted)}
+#sidebar .sidebar-section[aria-current] .sidebar-section-number{background:var(--rail-chip);color:var(--rail-chip-text)}
+#sidebar .sidebar-progress-fill{background:var(--pv-accent)}
+#sidebar .workspace-icon{color:var(--glass-rail-text)}
+#sidebar .nav-view-btn .nav-badge,html.dark #sidebar .nav-view-btn .nav-badge{background:var(--rail-chip);color:var(--rail-chip-text);border-color:var(--rail-border)}
+#sidebar .nav-view-btn[aria-current] .nav-badge,html.dark #sidebar .nav-view-btn[aria-current] .nav-badge{background:var(--rail-current);color:var(--rail-current-text);border-color:var(--rail-border)}
+#floatingDock{background:var(--dock-bg);border-color:var(--dock-border);box-shadow:var(--glass-elev)}
+#floatingDock button{color:var(--dock-text)}#floatingDock .dock-divider{background:var(--dock-border)}
+#floatingDock button.active,#floatingDock button[data-dock].active:hover{background:var(--dock-active);color:var(--dock-active-text)}
+@media(hover:hover) and (min-width:900px){#floatingDock button[data-dock]:hover,#floatingDock button:not([data-dock]):hover{background:var(--dock-hover);color:var(--dock-text)}#floatingDock button[data-dock].active:hover{background:var(--dock-active);color:var(--dock-active-text)}}
+</style>
+<style id="visitor-design">
+#floatingDock [hidden]{display:none!important}
+.visitor-study{display:flex;align-items:center;gap:16px;padding:22px 24px;flex-wrap:wrap}.visitor-study>svg{width:24px;height:24px;color:var(--pv-accent);flex:none}.visitor-study>div{flex:1;min-width:180px}.visitor-study strong{font-size:1rem;color:var(--pv-text)}.visitor-study p{font-size:.8rem;color:var(--pv-muted);margin-top:5px}.visitor-study button{padding:10px 18px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+</style>
+<style id="a2m-final-polish">
+/* Hide the floating dock while scrolling down; reveal on upward movement. */
+#floatingDock,#appShell .workspace-header{transition:transform .32s cubic-bezier(.22,.8,.25,1),opacity .24s ease,visibility 0s;will-change:transform,opacity}
+#floatingDock.dock-scroll-hidden,#appShell .workspace-header.dock-scroll-hidden{opacity:0;pointer-events:none;visibility:hidden;transition:transform .32s cubic-bezier(.22,.8,.25,1),opacity .24s ease,visibility 0s .32s}
+#floatingDock.dock-scroll-hidden{transform:translate(-50%,calc(100% + 48px))}
+#appShell .workspace-header.dock-scroll-hidden{transform:translateY(calc(-100% - 48px))}
+#floatingDock button .hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){#floatingDock,#appShell .workspace-header{transition:none!important}}
+#floatingDock[hidden],#floatingDock [hidden],#accessNav[hidden],#supervisionNav[hidden]{display:none!important}
+#mainContent .dashboard-grid .dashboard-intro{background:linear-gradient(115deg,#183e39,#28685e 75%,#34796d)!important;color:#fff!important}
+#mainContent .dashboard-metrics .m3-kpi[data-kpi-headsup="csat"]{background:var(--md-surface-container-low)!important;color:var(--pv-text)!important;border-color:var(--glass-edge)!important}
+#mainContent .dashboard-metrics .m3-kpi[data-kpi-headsup="csat"] :is(.m3-text,strong){color:var(--pv-text)!important}
+#mainContent .dashboard-metrics .m3-kpi[data-kpi-headsup="csat"] :is(.m3-muted,small,p){color:var(--pv-muted)!important}
+#mainContent .routine-csat{background:var(--md-surface-container-low)!important;color:var(--pv-text)!important;border:1px solid var(--md-outline-variant)}
+</style>
 </head>
 <body>
 <noscript>
@@ -1015,17 +1116,18 @@ html.dark{--pv-bg:#202826;--pv-card:#2a3431;--pv-text:#eef4f0;--pv-muted:#b3c2bc
     <!-- Workspace header -->
     <header class="workspace-header sticky top-0 z-30 px-3 sm:px-6 py-2.5">
       <div class="workspace-width mx-auto flex items-center justify-between gap-2 sm:gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="glass-header-brand">
           <button type="button" id="openSidebarBtn" class="lg:hidden workspace-icon" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
-          <div class="min-w-0">
+          <span class="glass-brand-mark" aria-hidden="true">A2M</span><span class="glass-brand-name">Manual A2M</span>
+        </div>
+        <div class="glass-header-center">
             <h1 id="pageTitle" class="workspace-title font-display text-sm sm:text-lg font-bold m3-text">Painel Rápido</h1>
             <p id="pageSubtitle" class="text-xs m3-muted truncate hidden sm:block">A2M Assessoria Jurídica Condominial · Goiânia-GO · Uso interno</p>
-          </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="glass-header-actions flex items-center gap-1.5 sm:gap-2">
           <!-- Live Clock & Shift Status Pill -->
           <div id="liveClockPill" class="hidden lg:flex items-center gap-2 px-3.5 py-2 rounded-full m3-tonal border m3-border text-xs font-bold m3-text select-none" title="Horário ao vivo e status do expediente A2M">
             <span id="shiftStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -2024,11 +2126,14 @@ const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE
 let verifiedUser=null;
 function loginError(message){const el=document.getElementById('loginError');el.querySelector('span').textContent=message;el.classList.remove('hidden');el.classList.add('flex');}
 function clearLoginError(){const el=document.getElementById('loginError');el.classList.add('hidden');el.classList.remove('flex');}
+const isVisitor=()=>state.authenticated&&verifiedUser?.app_metadata?.a2m_username==='visitante'&&verifiedUser?.email?.toLowerCase()==='visitante@'+LOGIN_DOMAIN;
+const isAuthorizedLogin=key=>key==='visitante'||Object.prototype.hasOwnProperty.call(AUTH_USERS,key);
+const displayUser=key=>key==='visitante'?'Visitante':AUTH_USERS[key];
 function activateUser(user){
   const key=user?.app_metadata?.a2m_username;
-  if(!Object.prototype.hasOwnProperty.call(AUTH_USERS,key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
-  verifiedUser=user;state.authenticated=true;state.loggedUser=AUTH_USERS[key];state.agentName=state.loggedUser;state.lastActivity=Date.now();
-  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();startAccessTracking();
+  if(!isAuthorizedLogin(key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
+  verifiedUser=user;state.authenticated=true;state.loggedUser=displayUser(key);state.agentName=state.loggedUser;state.lastActivity=Date.now();
+  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();if(!isVisitor())startAccessTracking();
 }
 async function initSecureAuth(){
   updateAuthUI();
@@ -2320,7 +2425,7 @@ async function performLogout(expired, alreadySignedOut=false) {
   stopAccessTracking();
   try {
     if(sb && !alreadySignedOut){
-      if(state.authenticated)await Promise.race([recordAccessEvent(expired?'timeout':'logout',false),new Promise(resolve=>setTimeout(resolve,2500))]);
+      if(state.authenticated&&!isVisitor())await Promise.race([recordAccessEvent(expired?'timeout':'logout',false),new Promise(resolve=>setTimeout(resolve,2500))]);
       try{await sb.auth.signOut({scope:'local'});}catch(e){console.warn('Encerramento da sessão',e);}
     }
   }finally{accessLoggingOut=false;}
@@ -2443,7 +2548,7 @@ function updateAuthUI() {
   const loginEl = document.getElementById('loginScreen');
   const appEl = document.getElementById('appShell');
   document.getElementById('floatingDock').hidden = !state.authenticated;
-  document.getElementById('floatingDock').classList.remove('dock-scroll-hidden');
+  [document.getElementById('floatingDock'),document.querySelector('#appShell .workspace-header')].forEach(el=>{el.classList.remove('dock-scroll-hidden');el.inert=false;});
   if(!state.authenticated){document.getElementById('accessNav').hidden=true;document.getElementById('supervisionNav').hidden=true;}
   if (state.authenticated) {
     state.readSections = loadUserReadSections();
@@ -2453,7 +2558,7 @@ function updateAuthUI() {
     appEl.classList.add('flex');
     renderApp();
     startLiveClock();
-    checkTodayBirthdays();
+    if(!isVisitor())checkTodayBirthdays();
   } else {
     setProfileOpen(false);
     appEl.classList.add('hidden');
@@ -2496,6 +2601,7 @@ function updateHeaderTitle() {
 }
 
 function renderSidebar() {
+  document.querySelectorAll('#floatingDock [data-dock="productivityPanel"],#floatingDock [data-dock="monthlyGoalPanel"],#floatingDock .dock-divider').forEach(el=>el.hidden=isVisitor());
   document.getElementById('supervisionNav').hidden=!isSupervisor();
   document.getElementById('accessNav').hidden=!isGoalAdmin();
   document.querySelectorAll('.nav-view-btn').forEach(btn => {
@@ -2545,7 +2651,7 @@ function renderHomeView() {
     <div class="dashboard-grid fade-in">
       <section class="dashboard-intro m3-card" aria-labelledby="dashboardTitle">
         <div class="dashboard-hero">
-          <p class="dashboard-greeting">${state.loggedUser ? `${getAutoGreeting()}, ${escapeHtml(state.loggedUser)} · Equipe A2M` : 'Equipe de Atendimento A2M'}</p>
+          <p class="dashboard-greeting">${isVisitor()?'Modo de estudo · Visitante':state.loggedUser ? `${getAutoGreeting()}, ${escapeHtml(state.loggedUser)} · Equipe A2M` : 'Equipe de Atendimento A2M'}</p>
           <h2 id="dashboardTitle" class="font-display font-bold">
             Manual de Atendimento e Conduta
           </h2>
@@ -2642,8 +2748,8 @@ function renderHomeView() {
         </div>
       </section>
 
-      <section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>
-      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
+      ${isVisitor()?`<section class="m3-card visitor-study"><i data-lucide="book-open" aria-hidden="true"></i><div><strong>Modo de estudo · Somente leitura</strong><p>Consulte o manual, normas, scripts e ferramentas de apoio. Indicadores internos e gestão de dados não estão disponíveis neste perfil.</p></div><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>`:`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>
+      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>`}
 
       ${pinnedList.length > 0 ? `
         <section class="dashboard-pinned">
@@ -3438,7 +3544,7 @@ function renderPrazosView() {
           <div class="font-display text-base font-extrabold mt-1.5">Avisar sempre</div>
           <div class="text-xs opacity-90 mt-0.5">Ausências, atrasos longos e demandas internas</div>
         </div>
-        <div style="background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);" class="p-5 rounded-[24px]">
+        <div style="background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);" class="routine-csat p-5 rounded-[24px]">
           <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Meta Mensal CSAT</div>
           <div class="font-display text-3xl font-extrabold mt-1">84,5%</div>
           <div class="text-xs opacity-90">Resultado geral da equipe</div>
@@ -3670,7 +3776,7 @@ function renderApp() {
   renderSidebar();
 
   const main = document.getElementById('mainContent');
-  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !goalState.history.length && !goalState.loading) refreshGoals(); if(state.authenticated && !prodState.loaded && !prodState.loading) refreshProductivity(); }
+  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(state.authenticated && !isVisitor() && !prodState.loaded && !prodState.loading) refreshProductivity(); }
   else if (state.view === 'normas') main.innerHTML = renderNormasView();
   else if (state.view === 'juridico') main.innerHTML = renderJuridicoView();
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
@@ -4050,6 +4156,7 @@ const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percent
 function resetGoalState(){ resetProductivity(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
 function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
 function renderGoalPanel(){
+  if(isVisitor())return '';
   const d=goalState.snapshot, draft=goalState.draft, admin=isGoalAdmin();
   const history=goalState.history;
   const list=history.map(h=>`<option value="${h.id}" ${String(goalState.selected||'')===String(h.id)?'selected':''}>${escapeHtml(labelMonth(h.period))} · ${escapeHtml(dateLabel(h.created_at))}</option>`).join('');
@@ -4073,7 +4180,7 @@ function renderGoalPanel(){
     ${draft?`<div class="mg-preview"><strong>${escapeHtml(draft.filename)}</strong><label for="mgPeriod">Competência</label><input type="month" id="mgPeriod" class="mg-select" value="${escapeHtml(draft.month)}" ${draft.detected?'readonly':''} ${goalState.busy?'disabled':''}><div class="mg-preview-values"><span>${draft.payload.rows.length} empreendimentos</span><span>Meta: <b>${money(draft.payload.total.meta)}</b></span><span>Recuperado: <b>${money(draft.payload.total.recovered)}</b></span><span>Atingimento: <b>${pct(draft.payload.total.recovered,draft.payload.total.meta)}</b></span></div><p class="mg-muted">A publicação adiciona uma nova versão ao histórico. Não soma valores à versão anterior.</p><div class="mg-actions"><button id="mgCancel" type="button" class="mg-button" ${goalState.busy?'disabled':''}>Cancelar</button><button id="mgPublish" type="button" class="mg-button mg-primary" ${goalState.busy?'disabled':''}>${goalState.busy?'Publicando…':'Publicar para equipe'}</button></div></div>`:''}</div>`:''}`;
 }
 async function refreshGoals({silent=false}={}){
-  if(!state.authenticated || !sb || goalState.loading || goalState.busy) return;
+  if(!state.authenticated || isVisitor() || !sb || goalState.loading || goalState.busy) return;
   const gen=goalState.generation;
   goalState.loading=true; if(!silent){goalState.error='';paintGoals();}
   try{
@@ -4243,7 +4350,7 @@ function updateProfile() {
   const name = state.loggedUser || 'Usuário A2M';
   const names = name.trim().split(/\s+/);
   const initials = names.length > 1 ? names[0][0] + names[names.length - 1][0] : names[0].slice(0, 2);
-  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileName').textContent = isVisitor()?'Visitante · Somente leitura':name;
   document.getElementById('profileButton').setAttribute('aria-label', 'Menu do usuário: ' + name);
   document.querySelectorAll('[data-profile-initials]').forEach(avatar => {
     avatar.textContent = initials.toLocaleUpperCase('pt-BR');
@@ -4313,7 +4420,7 @@ document.getElementById('loginForm').addEventListener('submit', async e => {
   const password=document.getElementById('loginPass').value;
   const btn=e.currentTarget.querySelector('button[type=submit]');
   if(!sb){loginError('Configure primeiro o Supabase ou verifique a conexão.');return;}
-  if(!Object.prototype.hasOwnProperty.call(AUTH_USERS,key)||!password){loginError('Usuário ou senha incorretos.');return;}
+  if(!isAuthorizedLogin(key)||!password){loginError('Usuário ou senha incorretos.');return;}
   btn.disabled=true;clearLoginError();rememberPreference=document.getElementById('rememberLogin').checked;
   try{
     const {data,error}=await sb.auth.signInWithPassword({email:key+'@'+LOGIN_DOMAIN,password});
@@ -4402,6 +4509,7 @@ function prodDevelopments(r){
  return `<div class="mg-section"><div class="mg-subhead"><h4>Produtividade por empreendimento</h4><small class="mg-muted">${d.length} empreendimentos</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Excedente</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${d.map(x=>{const t=x.target,v=x.recovered,hit=t>0&&v>=t;return `<tr><th>${escapeHtml(x.name)}</th><td>${money(t)}</td><td class="mg-positive">${money(v)}</td><td>${t>0?money(Math.max(0,t-v)):'—'}</td><td class="mg-positive">${v>t?money(v-t):'—'}</td><td>${pct(v,t)}${t>0?bar(v,t):''}</td><td class="${hit?'mg-positive':''}">${t===0?'Sem meta definida':hit?'Meta atingida':'Em andamento'}</td></tr>`;}).join('')}</tbody></table></div>${diff?'<p class="mg-muted">Os totais consolidados são os valores oficiais da planilha e podem divergir da soma por empreendimento.</p>':''}</div>`;
 }
 function renderProductivity(){
+ if(isVisitor())return '';
  const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set(prodState.rows.map(r=>r.period))], month=prodState.month||months[0]||'';
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Minha produtividade</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
@@ -4412,7 +4520,7 @@ function renderProductivity(){
 }
 function paintProductivity(){const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
 async function refreshProductivity(){
- if(!state.authenticated||!sb||prodState.loading||prodState.busy)return;
+ if(!state.authenticated||isVisitor()||!sb||prodState.loading||prodState.busy)return;
  const gen=prodState.generation;prodState.loading=true;paintProductivity();
  try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(!prodState.rows.some(x=>x.period===prodState.month))prodState.month='';}
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
@@ -4444,15 +4552,22 @@ function markFloatingDock(key){
 }
 function initFloatingDock(){
  const dock=document.getElementById('floatingDock');
+ const floatingHeader=document.querySelector('#appShell .workspace-header');
  let lastScroll=Math.max(0,window.scrollY),framePending=false;
- function updateDockScroll(){framePending=false;const y=Math.max(0,window.scrollY),delta=y-lastScroll;if(y<=24||document.documentElement.classList.contains('a2m-search-open')){dock.classList.remove('dock-scroll-hidden');lastScroll=y;return;}if(Math.abs(delta)<7)return;dock.classList.toggle('dock-scroll-hidden',delta>0);lastScroll=y;}
+ function setFloatingHidden(hidden){
+  if(hidden&&document.getElementById('profileButton').getAttribute('aria-expanded')==='true')setProfileOpen(false);
+  [floatingHeader,dock].forEach(el=>{el.classList.toggle('dock-scroll-hidden',hidden);el.inert=hidden;});
+ }
+ function revealFloating(){setFloatingHidden(false);lastScroll=Math.max(0,window.scrollY);}
+ function updateDockScroll(){framePending=false;const y=Math.max(0,window.scrollY),delta=y-lastScroll;if(!state.authenticated||y<=8||document.documentElement.classList.contains('a2m-search-open')){revealFloating();return;}if(Math.abs(delta)<4)return;setFloatingHidden(delta>0);lastScroll=y;}
  window.addEventListener('scroll',()=>{if(!framePending){framePending=true;requestAnimationFrame(updateDockScroll);}},{passive:true});
- document.addEventListener('keydown',e=>{if(e.key==='Tab')dock.classList.remove('dock-scroll-hidden');});
- dock.addEventListener('focusin',()=>dock.classList.remove('dock-scroll-hidden'));
+ document.addEventListener('keydown',e=>{if(e.key==='Tab')revealFloating();});
+ dock.addEventListener('focusin',revealFloating);
+ floatingHeader.addEventListener('focusin',revealFloating);
  dock.addEventListener('click',e=>{
   if(!state.authenticated)return;
   const b=e.target.closest('[data-dock]');if(!b)return;
-  const k=b.dataset.dock,view=k==='normas'?'normas':'home';
+  const k=b.dataset.dock;if(isVisitor()&&['productivityPanel','monthlyGoalPanel'].includes(k))return;const view=k==='normas'?'normas':'home';
   if(state.view!==view){state.view=view;if(view==='normas')markSectionReadAuto(state.activeSectionId);closeMobileSidebar();renderApp();}
   markFloatingDock(k);
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
@@ -4497,6 +4612,7 @@ function resetAccessState(){
  accessRows=[];Object.assign(accessState,{person:'all',status:'all',from:accessDay(Date.now()),to:accessDay(Date.now()),page:1,loading:false,loaded:false,error:'',truncated:false,generation:accessState.generation+1});
 }
 async function recordAccessEvent(event,active){
+ if(isVisitor())return false;
  if(!sb||!state.authenticated)return false;
  try{const {error}=await sb.rpc('a2m_record_access',{p_event:event,p_active:!!active});if(error)throw error;return true;}
  catch(e){console.warn('Registro de acesso indisponível:',e.message||e);return false;}
@@ -4505,6 +4621,7 @@ function stopAccessTracking(){
  clearInterval(accessTimer);accessTimer=null;accessTrackingGeneration++;accessRecording=false;accessLastReportedActivity=0;
 }
 async function sendAccessHeartbeat(event='heartbeat'){
+ if(isVisitor())return;
  if(!state.authenticated||accessLoggingOut||accessRecording)return;
  const gen=accessTrackingGeneration,activity=state.lastActivity,active=activity>accessLastReportedActivity;
  accessRecording=true;
@@ -4512,6 +4629,7 @@ async function sendAccessHeartbeat(event='heartbeat'){
  finally{if(gen===accessTrackingGeneration)accessRecording=false;}
 }
 function startAccessTracking(){
+ if(isVisitor())return;
  stopAccessTracking();sendAccessHeartbeat('start');
  accessTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!isSessionExpired())sendAccessHeartbeat();},60000);
 }
@@ -4591,7 +4709,7 @@ setInterval(()=>{if(state.view==='supervisao'&&isSupervisor()&&!document.activeE
 
 // Init
 initFloatingDock();
-setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', false) === true);
+setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', true) === true);
 applyTheme();
 localStorage.removeItem('a2m_auth_v2');
 localStorage.removeItem('a2m_loggedUser');
