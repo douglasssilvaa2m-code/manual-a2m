@@ -1,0 +1,21 @@
+name: A2M - Avisos de conteúdo
+on:
+  push:
+    branches: [main]
+    paths: ['index.html']
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Detectar alterações editoriais e publicar notificações
+        run: node scripts/notify-content.cjs
+        env:
+          A2M_NOTICE_TOKEN: ${{ secrets.A2M_NOTICE_TOKEN }}
