@@ -921,6 +921,14 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
 #mainContent .dashboard-metrics .m3-kpi[data-kpi-headsup="csat"] :is(.m3-muted,small,p){color:var(--pv-muted)!important}
 #mainContent .routine-csat{background:var(--md-surface-container-low)!important;color:var(--pv-text)!important;border:1px solid var(--md-outline-variant)}
 </style>
+<style id="judicial-procedure-style">
+#mainContent .judicial-procedure .judicial-step-title{display:block;font-size:.95rem;color:var(--md-on-surface);margin-bottom:7px;font-weight:750}
+#mainContent .judicial-procedure .judicial-step-body{display:block;line-height:1.65;color:var(--md-on-surface-variant)}
+#mainContent .judicial-procedure ul.space-y-2\.5{display:grid;gap:12px}
+#mainContent .judicial-procedure ul.space-y-2\.5>li{margin:0;padding:18px;border:1px solid var(--md-outline-variant);border-radius:20px;background:var(--md-surface-container-low);box-shadow:var(--pv-shadow)}
+#mainContent .judicial-procedure ul.space-y-2\.5>li>span{display:block;min-width:0;width:100%}
+#mainContent .judicial-tag{display:block;width:fit-content;margin-top:12px;padding:8px 12px;border-radius:12px;background:var(--md-primary-container);color:var(--md-on-primary-container);font-size:.72rem;font-weight:800;overflow-wrap:anywhere;letter-spacing:.025em}
+</style>
 </head>
 <body>
 <noscript>
@@ -2000,7 +2008,27 @@ const LEGAL_TOPICS = [
     ],
     outro: '',
     guidance: 'Conferir sempre o valor mensal vigente da taxa condominial antes de simular parcelas, garantindo a entrada de 30% e que nenhuma parcela fique abaixo da cota mensal. A condução e apresentação das propostas (administrativas ou judiciais) cabe ao assistente de negociação.'
-  }
+  },
+  {
+  "id": "leg_jud",
+  "num": "08",
+  "title": "Tratativa de Débitos Judicializados",
+  "shortTitle": "Débitos Judicializados",
+  "basis": "Procedimento operacional interno A2M",
+  "icon": "scale",
+  "intro": "Fluxo de atendimento e formalização de acordos para clientes com cobrança condominial judicializada.",
+  "listHeading": "Etapas do procedimento",
+  "items": [
+    "<strong class=\"judicial-step-title\">1. Identificação da judicialização</strong><span class=\"judicial-step-body\">Os clientes com cobrança condominial judicializada serão identificados no CobMais pela TAG:<span class=\"judicial-tag\">COBRANÇA DE CONDOMÍNIO JUDICIALIZADA</span></span>",
+    "<strong class=\"judicial-step-title\">2. Atendimento e negociação</strong><span class=\"judicial-step-body\">Independentemente de o contato ser ativo ou receptivo, caso o cliente manifeste interesse em formalizar um acordo, o agente poderá dar continuidade à tratativa, encaminhando os dados do cliente ao setor jurídico para análise processual.</span>",
+    "<strong class=\"judicial-step-title\">3. Análise processual</strong><span class=\"judicial-step-body\">O setor jurídico poderá realizar, <strong>no decorrer do dia</strong>, a análise do processo, verificando seu andamento, movimentações processuais e eventuais particularidades que possam impactar a negociação.</span>",
+    "<strong class=\"judicial-step-title\">4. Formalização da proposta</strong><span class=\"judicial-step-body\">Após o retorno da análise jurídica, o agente deverá formalizar a proposta de acordo, parcelado ou à vista, e encaminhá-la ao setor jurídico, juntamente com o telefone e o e-mail atualizados do cliente.<br><br>O setor jurídico terá até <strong>48 horas</strong> para apresentar a devolutiva e confeccionar a documentação necessária à formalização do acordo.</span>",
+    "<strong class=\"judicial-step-title\">5. Assinatura das partes</strong><span class=\"judicial-step-body\">A documentação será encaminhada ao e-mail do cliente para assinatura eletrônica, sendo obrigatória a assinatura do titular da unidade.<br><br>O agente deverá acompanhar a tratativa até a conclusão das assinaturas de todas as partes envolvidas.</span>",
+    "<strong class=\"judicial-step-title\">6. Conclusão do acordo</strong><span class=\"judicial-step-body\">Após a conclusão de todas as assinaturas, deverão ser encaminhados ao cliente:<br><br><strong>Agente de cobrança:</strong> boleto de entrada e demais parcelas, em caso de parcelamento, ou boleto para pagamento à vista.<br><br><strong>Analista jurídico:</strong> protocolo do acordo formalizado.</span>"
+  ],
+  "outro": "",
+  "guidance": "A emissão dos boletos deverá ocorrer somente após a conclusão das assinaturas de todas as partes envolvidas."
+}
 ];
 
 const LEGAL_SUMMARY_TABLE = [
@@ -2009,7 +2037,8 @@ const LEGAL_SUMMARY_TABLE = [
   { topicId: 'leg3', assunto: 'Suspensão de utilização', fundamentacao: 'Convenção 7.3.1', previsao: 'Inadimplência superior a 90 dias' },
   { topicId: 'leg4', assunto: 'Encargos contratuais', fundamentacao: 'Contrato 6.1', previsao: 'Atualização, juros e multa de 2%' },
   { topicId: 'leg4', assunto: 'Hipóteses de inadimplemento', fundamentacao: 'Contrato 6.2', previsao: 'Atrasos e descumprimento das obrigações previstas' },
-  { topicId: 'leg_neg', assunto: 'Termos de negociação', fundamentacao: 'Critérios A2M', previsao: 'À vista ou parcelado: entrada de 30%, parcela ≥ taxa mensal do condomínio; propostas pelo assistente de negociação (judiciais ou administrativos)' }
+  { topicId: 'leg_neg', assunto: 'Termos de negociação', fundamentacao: 'Critérios A2M', previsao: 'À vista ou parcelado: entrada de 30%, parcela ≥ taxa mensal do condomínio; propostas pelo assistente de negociação (judiciais ou administrativos)' },
+  {"topicId": "leg_jud", "assunto": "Tratativa de débitos judicializados", "fundamentacao": "Procedimento interno A2M", "previsao": "Análise no decorrer do dia; devolutiva jurídica em até 48 horas; boletos após todas as assinaturas."}
 ];
 
 const LEGAL_GUIDELINES = [
@@ -3198,7 +3227,7 @@ function renderJuridicoView() {
         </div>
       ` : `
         <!-- Focused Legal Topic Detail Card -->
-        <article class="m3-card rounded-[28px] overflow-hidden">
+        <article class="m3-card rounded-[28px] overflow-hidden ${activeTopic.id==='leg_jud'?'judicial-procedure':''}">
           <div style="border-color: var(--md-outline-variant);" class="p-5 sm:p-6 border-b flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div class="flex items-start gap-3.5">
               <div style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);" class="w-12 h-12 rounded-[18px] flex items-center justify-center shrink-0">
@@ -3209,7 +3238,7 @@ function renderJuridicoView() {
                 <h2 class="font-display text-xl sm:text-2xl font-extrabold m3-text mt-0.5">${activeTopic.title}</h2>
                 <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full m3-tonal text-xs font-bold m3-muted">
                   <i data-lucide="book-marked" class="w-3.5 h-3.5 shrink-0" style="color: var(--md-tertiary);"></i>
-                  <span>Fundamentação: ${activeTopic.basis}</span>
+                  <span>${activeTopic.id==='leg_jud'?'Referência:':'Fundamentação:'} ${activeTopic.basis}</span>
                 </div>
               </div>
             </div>
@@ -3242,7 +3271,7 @@ function renderJuridicoView() {
             <div style="background-color: var(--md-warning-bg); color: var(--md-warning-text);" class="p-4 sm:p-5 rounded-[22px] flex items-start gap-3">
               <i data-lucide="shield-alert" class="w-5 h-5 shrink-0 mt-0.5"></i>
               <div class="text-sm leading-relaxed">
-                <strong class="font-display block mb-0.5">Orientação ao agente</strong>
+                <strong class="font-display block mb-0.5">${activeTopic.id==='leg_jud'?'Atenção':'Orientação ao agente'}</strong>
                 <span>${activeTopic.guidance}</span>
               </div>
             </div>
