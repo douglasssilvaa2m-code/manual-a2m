@@ -2157,6 +2157,7 @@ let verifiedUser=null;
 function loginError(message){const el=document.getElementById('loginError');el.querySelector('span').textContent=message;el.classList.remove('hidden');el.classList.add('flex');}
 function clearLoginError(){const el=document.getElementById('loginError');el.classList.add('hidden');el.classList.remove('flex');}
 const isVisitor=()=>state.authenticated&&verifiedUser?.app_metadata?.a2m_username==='visitante'&&verifiedUser?.email?.toLowerCase()==='visitante@'+LOGIN_DOMAIN;
+const canViewPersonalProductivity=()=>state.authenticated&&!isVisitor()&&!['paulo.neto','ana.pedreira','jessica.franco'].includes(verifiedUser?.app_metadata?.a2m_username);
 const isAuthorizedLogin=key=>key==='visitante'||Object.prototype.hasOwnProperty.call(AUTH_USERS,key);
 const displayUser=key=>key==='visitante'?'Visitante':AUTH_USERS[key];
 function activateUser(user){
@@ -2631,7 +2632,8 @@ function updateHeaderTitle() {
 }
 
 function renderSidebar() {
-  document.querySelectorAll('#floatingDock [data-dock="productivityPanel"],#floatingDock [data-dock="monthlyGoalPanel"],#floatingDock .dock-divider').forEach(el=>el.hidden=isVisitor());
+  document.querySelectorAll('#floatingDock [data-dock="monthlyGoalPanel"],#floatingDock .dock-divider').forEach(el=>el.hidden=isVisitor());
+  document.querySelector('#floatingDock [data-dock="productivityPanel"]').hidden=!canViewPersonalProductivity();
   document.getElementById('supervisionNav').hidden=!isSupervisor();
   document.getElementById('accessNav').hidden=!isGoalAdmin();
   document.querySelectorAll('.nav-view-btn').forEach(btn => {
@@ -2778,7 +2780,7 @@ function renderHomeView() {
         </div>
       </section>
 
-      ${isVisitor()?`<section class="m3-card visitor-study"><i data-lucide="book-open" aria-hidden="true"></i><div><strong>Modo de estudo · Somente leitura</strong><p>Consulte o manual, normas, scripts e ferramentas de apoio. Indicadores internos e gestão de dados não estão disponíveis neste perfil.</p></div><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>`:`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>
+      ${isVisitor()?`<section class="m3-card visitor-study"><i data-lucide="book-open" aria-hidden="true"></i><div><strong>Modo de estudo · Somente leitura</strong><p>Consulte o manual, normas, scripts e ferramentas de apoio. Indicadores internos e gestão de dados não estão disponíveis neste perfil.</p></div><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>`:`${canViewPersonalProductivity()?`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>`:''}
       <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>`}
 
       ${pinnedList.length > 0 ? `
@@ -3806,7 +3808,7 @@ function renderApp() {
   renderSidebar();
 
   const main = document.getElementById('mainContent');
-  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(state.authenticated && !isVisitor() && !prodState.loaded && !prodState.loading) refreshProductivity(); }
+  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(canViewPersonalProductivity() && !prodState.loaded && !prodState.loading) refreshProductivity(); }
   else if (state.view === 'normas') main.innerHTML = renderNormasView();
   else if (state.view === 'juridico') main.innerHTML = renderJuridicoView();
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
@@ -4539,7 +4541,7 @@ function prodDevelopments(r){
  return `<div class="mg-section"><div class="mg-subhead"><h4>Produtividade por empreendimento</h4><small class="mg-muted">${d.length} empreendimentos</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Excedente</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${d.map(x=>{const t=x.target,v=x.recovered,hit=t>0&&v>=t;return `<tr><th>${escapeHtml(x.name)}</th><td>${money(t)}</td><td class="mg-positive">${money(v)}</td><td>${t>0?money(Math.max(0,t-v)):'—'}</td><td class="mg-positive">${v>t?money(v-t):'—'}</td><td>${pct(v,t)}${t>0?bar(v,t):''}</td><td class="${hit?'mg-positive':''}">${t===0?'Sem meta definida':hit?'Meta atingida':'Em andamento'}</td></tr>`;}).join('')}</tbody></table></div>${diff?'<p class="mg-muted">Os totais consolidados são os valores oficiais da planilha e podem divergir da soma por empreendimento.</p>':''}</div>`;
 }
 function renderProductivity(){
- if(isVisitor())return '';
+ if(!canViewPersonalProductivity())return '';
  const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set(prodState.rows.map(r=>r.period))], month=prodState.month||months[0]||'';
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Minha produtividade</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
@@ -4550,7 +4552,7 @@ function renderProductivity(){
 }
 function paintProductivity(){const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
 async function refreshProductivity(){
- if(!state.authenticated||isVisitor()||!sb||prodState.loading||prodState.busy)return;
+ if(!canViewPersonalProductivity()||!sb||prodState.loading||prodState.busy)return;
  const gen=prodState.generation;prodState.loading=true;paintProductivity();
  try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(!prodState.rows.some(x=>x.period===prodState.month))prodState.month='';}
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
@@ -4573,7 +4575,7 @@ async function publishProductivity(){
 }
 document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;paintProductivity();}});
 document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refreshProductivity();if(e.target.closest('#prodCancel')&&isGoalAdmin()&&!prodState.busy){prodState.draft=null;paintProductivity();}if(e.target.closest('#prodPublish'))publishProductivity();});
-setInterval(()=>{if(state.authenticated&&state.view==='home'&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
+setInterval(()=>{if(canViewPersonalProductivity()&&state.view==='home'&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
 
 
 function markFloatingDock(key){
@@ -4597,7 +4599,7 @@ function initFloatingDock(){
  dock.addEventListener('click',e=>{
   if(!state.authenticated)return;
   const b=e.target.closest('[data-dock]');if(!b)return;
-  const k=b.dataset.dock;if(isVisitor()&&['productivityPanel','monthlyGoalPanel'].includes(k))return;const view=k==='normas'?'normas':'home';
+  const k=b.dataset.dock;if((k==='productivityPanel'&&!canViewPersonalProductivity())||(k==='monthlyGoalPanel'&&isVisitor()))return;const view=k==='normas'?'normas':'home';
   if(state.view!==view){state.view=view;if(view==='normas')markSectionReadAuto(state.activeSectionId);closeMobileSidebar();renderApp();}
   markFloatingDock(k);
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
