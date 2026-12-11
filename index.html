@@ -931,6 +931,9 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
 </style>
 <style id="notification-style">
 .notice-menu{position:relative;flex:none}.notice-bell,.notice-close{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--glass-edge);background:var(--pv-card);color:var(--pv-text);cursor:pointer}.notice-bell svg{width:19px;height:19px}.notice-bell:hover,.notice-close:hover{background:var(--md-primary-container)}.notice-bell[aria-expanded=true]{background:var(--md-primary-container);color:var(--md-on-primary-container)}#noticeCount{position:absolute;top:-3px;right:-4px;background:#bd4141;color:#fff;min-width:18px;height:18px;border-radius:12px;padding:0 4px;border:2px solid var(--glass-header);font-size:10px;font-weight:750;line-height:14px;display:grid;place-items:center}#noticeCount[hidden],#noticePanel[hidden]{display:none!important}.notice-panel{position:absolute;z-index:120;right:0;top:calc(100% + 12px);width:min(420px,calc(100vw - 30px));background:var(--pv-card);color:var(--pv-text);border:1px solid var(--glass-edge);box-shadow:0 24px 65px #0003;border-radius:25px;overflow:hidden;backdrop-filter:blur(20px);text-align:left}.notice-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:21px 20px 15px}.notice-kicker{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--pv-accent)}.notice-heading h2{font-size:25px;font-weight:750;letter-spacing:-.045em;margin:3px 0}.notice-heading p{font-size:12px;color:var(--pv-muted)}.notice-close{width:30px;height:30px}.notice-close svg{width:16px}.notice-toolbar{display:flex;gap:5px;align-items:center;padding:0 15px 12px;border-bottom:1px solid var(--pv-line);flex-wrap:wrap}.notice-toolbar button{border-radius:99px;padding:7px 10px;font-size:11px;font-weight:650;color:var(--pv-muted)}.notice-toolbar button[aria-pressed=true]{background:var(--md-primary-container);color:var(--md-on-primary-container)}#noticeReadAll{margin-left:auto;color:var(--pv-accent)}.notice-list{max-height:min(420px,48vh);overflow:auto;padding:8px}.notice-item{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:14px 11px;border-radius:16px;color:var(--pv-text);border:1px solid transparent}.notice-item.unread{background:var(--md-surface-container-low);border-color:var(--pv-line)}.notice-item:hover{background:var(--md-primary-container)}.notice-item+.notice-item{margin-top:5px}.notice-icon{display:grid;place-items:center;background:var(--md-primary-container);color:var(--md-on-primary-container);width:38px;height:38px;border-radius:13px;flex:none}.notice-icon svg{width:19px;height:19px}.notice-copy{flex:1;min-width:0}.notice-copy strong{display:block;font-size:13px;line-height:1.4}.notice-copy p{font-size:12px;line-height:1.45;color:var(--pv-muted);margin-top:4px}.notice-copy time{display:block;color:var(--pv-muted);font-size:10px;margin-top:7px}.notice-dot{width:8px;height:8px;background:var(--pv-accent);border-radius:50%;flex:none;margin-top:5px}.notice-footer{border-top:1px solid var(--pv-line);padding:13px;text-align:center;font-size:10px;color:var(--pv-muted)}.notice-empty{text-align:center;padding:30px 12px;color:var(--pv-muted);font-size:13px}#mainContent [id=productivityPanel],#mainContent [id=monthlyGoalPanel]{scroll-margin-top:155px}@media(max-width:600px){.notice-panel{position:fixed;top:75px;right:12px}.notice-bell{width:34px;height:34px}.notice-heading h2{font-size:22px}.notice-toolbar button{font-size:10px;padding:6px 8px}#liveClockPill{display:none!important}}</style>
+<style>
+#editorOverlay{position:fixed;inset:0;z-index:9999;background:#0007;padding:24px;display:grid;place-items:center;backdrop-filter:blur(8px)}#editorOverlay[hidden]{display:none!important}.ed-shell{width:min(1240px,100%);height:min(860px,94vh);background:var(--pv-card);color:var(--pv-text);border:1px solid var(--pv-line);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 90px #0005}.ed-head,.ed-foot{padding:18px 24px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--pv-line)}.ed-head h2{font-size:25px;font-weight:750;letter-spacing:-.035em}.ed-kicker{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--pv-accent)}.ed-muted{font-size:12px;color:var(--pv-muted)}.ed-grid{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;min-height:0;flex:1}.ed-nav,.ed-main,.ed-preview{padding:18px;overflow:auto}.ed-nav,.ed-main{border-right:1px solid var(--pv-line)}.ed-nav button,.ed-doc{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;font-size:13px}.ed-nav button.active,.ed-doc.active{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight:700}.ed-doc{margin-top:5px;border:1px solid var(--pv-line)}.ed-nav h3,.ed-preview h3{font-size:12px;font-weight:800;margin:14px 0 8px}.ed-main h3{font-size:20px;font-weight:750;margin-bottom:12px}.ed-field{margin-bottom:13px}.ed-field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.ed-field textarea,.ed-field input,.ed-main select{width:100%;padding:10px;border:1px solid var(--pv-line);border-radius:11px;background:var(--md-surface-container-low);color:var(--pv-text);font-size:13px;resize:vertical}.ed-btn{padding:9px 13px;border-radius:999px;border:1px solid var(--pv-line);font-size:12px;font-weight:700;white-space:nowrap}.ed-primary{background:var(--md-primary);color:var(--md-on-primary);border-color:transparent}.ed-foot{border-top:1px solid var(--pv-line);border-bottom:0;flex-wrap:wrap}.ed-actions{display:flex;gap:7px;flex-wrap:wrap}.ed-group{border:1px solid var(--pv-line);border-radius:16px;padding:12px;margin:10px 0}.ed-preview article{font-size:13px;line-height:1.65;overflow-wrap:anywhere}.ed-preview article h4{font-size:17px;font-weight:750;margin:8px 0}.ed-preview article p{margin:7px 0}.ed-preview article li{list-style:disc;margin-left:19px}.ed-history{margin:12px 0;padding:12px;border:1px solid var(--pv-line);border-radius:14px}.ed-danger{color:#be4141}.ed-toolbar{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.ed-toolbar button{padding:5px 10px;border:1px solid var(--pv-line);border-radius:8px;font-size:12px}.ed-status{font-size:12px;color:var(--pv-accent)}@media(max-width:850px){#editorOverlay{padding:8px}.ed-grid{grid-template-columns:160px minmax(0,1fr)}.ed-preview{display:none}.ed-nav,.ed-main{padding:10px}.ed-head,.ed-foot{padding:12px}.ed-shell{height:96vh}.ed-head h2{font-size:19px}}@media(max-width:520px){.ed-grid{display:flex;flex-direction:column}.ed-nav{max-height:155px;border-bottom:1px solid var(--pv-line)}.ed-main{flex:1}.ed-nav button{padding:6px}.ed-head .ed-muted{display:none}}
+</style>
 </head>
 <body>
 <noscript>
@@ -1175,7 +1178,7 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
                   <p class="m3-muted">Equipe A2M</p>
                 </div>
               </div>
-              <div class="profile-actions">
+              <div class="profile-actions"><button type="button" id="editorOpen" class="profile-row profile-action" hidden><i data-lucide="file-pen-line" class="profile-icon"></i><span>Gerenciar conteúdo</span></button>
                 <button type="button" id="profileSearchBtn" class="profile-row profile-action">
                   <i data-lucide="search" class="profile-icon" aria-hidden="true"></i>
                   <span>Buscar no manual</span><kbd class="workspace-kbd">Ctrl K</kbd>
@@ -1219,6 +1222,7 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
 <!-- ============================================================
      GLOBAL SEARCH MODAL (Ctrl+K)
      ============================================================ -->
+<div id="editorOverlay" hidden><section class="ed-shell" role="dialog" aria-modal="true" aria-labelledby="edTitle"><header class="ed-head"><div><div class="ed-kicker">ADMINISTRAÇÃO · DOUGLAS</div><h2 id="edTitle">Gerenciar conteúdo</h2><p class="ed-muted">Editor do Manual A2M</p></div><button class="ed-btn" id="edClose">Fechar ×</button></header><div class="ed-grid"><aside class="ed-nav" id="edNav"></aside><main class="ed-main" id="edMain"></main><aside class="ed-preview"><h3>PRÉ-VISUALIZAÇÃO</h3><div class="ed-muted">Como o conteúdo ficará após a publicação.</div><article id="edPreview"></article></aside></div><footer class="ed-foot"><span id="edStatus" class="ed-status">Nenhuma alteração publicada</span><div class="ed-actions"><button class="ed-btn" id="edDraft">Salvar rascunho</button><button class="ed-btn" id="edHistory">Histórico</button><button class="ed-btn ed-primary" id="edPublish">Publicar atualização</button></div></footer></section></div>
 <nav id="floatingDock" hidden aria-label="Atalhos flutuantes">
 <button type="button" data-dock="home" title="Painel rápido" aria-label="Painel rápido"><i data-lucide="layout-grid"></i><span>Início</span></button>
 <button type="button" data-dock="productivityPanel" title="Minha produtividade" aria-label="Minha produtividade"><i data-lucide="chart-no-axes-column-increasing"></i><span>Produtividade</span></button>
@@ -2175,7 +2179,7 @@ function activateUser(user){
   const key=user?.app_metadata?.a2m_username;
   if(!isAuthorizedLogin(key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
   verifiedUser=user;state.authenticated=true;state.loggedUser=displayUser(key);state.agentName=state.loggedUser;state.lastActivity=Date.now();
-  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();if(!isVisitor())startAccessTracking();startNotices();
+  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();if(!isVisitor())startAccessTracking();startNotices();void edStart();
 }
 async function initSecureAuth(){
   updateAuthUI();
@@ -2466,6 +2470,7 @@ async function performLogout(expired, alreadySignedOut=false) {
   accessLoggingOut=true;
   stopAccessTracking();
   stopNotices();
+  edReset();
   try {
     if(sb && !alreadySignedOut){
       if(state.authenticated&&!isVisitor())await Promise.race([recordAccessEvent(expired?'timeout':'logout',false),new Promise(resolve=>setTimeout(resolve,2500))]);
@@ -2588,6 +2593,7 @@ function applyTheme() {
 }
 
 function updateAuthUI() {
+  document.getElementById("editorOpen").hidden=!isGoalAdmin();if(!isGoalAdmin())document.getElementById("editorOverlay").hidden=true;
   const loginEl = document.getElementById('loginScreen');
   const appEl = document.getElementById('appShell');
   document.getElementById('floatingDock').hidden = !state.authenticated;
@@ -2684,8 +2690,18 @@ function renderSidebar() {
 // ============================================================
 // VIEW 1: PAINEL RÁPIDO (Clean, Focused, Zero Clutter)
 // ============================================================
+function linkedPlain(v){const el=document.createElement('div');el.innerHTML=String(v??'');return (el.textContent||'').replace(/\s+/g,' ').trim();}
+function linkedBlock(id,index){return SECTIONS.find(x=>x.id===id)?.blocks?.[index];}
+function linkedLines(id,index,indices){const b=linkedBlock(id,index);if(!b)return [];const items=b.items||[];return (indices?indices.map(i=>items[i]):[b.intro,b.text,...items,b.outro]).filter(Boolean).map(linkedPlain);}
+function linkedRule(id,index,indices){return linkedLines(id,index,indices).join(' ')||'Orientação removida ou não disponível. Consulte as normas vigentes.';}
+function linkedDays(id,unit){const text=linkedLines(id,0,[0])[0]||'';const m=text.match(/\b(\d+)\s*(?:\([^)]*\)\s*)?dias?\s+(úteis|útil|corridos?|corrido)/i);return m&&m[2].toLowerCase().startsWith(unit)&&Number(m[1])<=365?Number(m[1]):null;}
+function linkedKpi(key){const cfg=KPI_HEADSUPS[key];const map={expediente:['s9',0],pausas:['s9',1],csat:['s11',0],acionamentos:['s5',0],acordos:['s6',0]};const [id,idx]=map[key];const lines=linkedLines(id,idx);const body=linkedRule(id,idx);const n=key==='acionamentos'?linkedDays(id,'ú'):key==='acordos'?linkedDays(id,'corr'):null;let title={expediente:'Horário de expediente',pausas:'Intervalos e pausas',csat:'Meta mensal de CSAT',acionamentos:'Validade dos acionamentos',acordos:'Prazo dos acordos'}[key];if(key==='csat'){const pct=body.match(/\d+(?:[,.]\d+)?\s*%/);if(pct)title=pct[0]+' CSAT';}if(n!==null)title=n+(key==='acionamentos'?' dias úteis':' dias corridos');return {...cfg,title:escapeHtml(title),body:escapeHtml(body),card:escapeHtml(lines.slice(0,key==='expediente'?2:1).join(' ')||body)};}
+function linkedScenario(q){const m={q1:['s8',0,[0,1,5]],q2:['s3',3],q3:['s4',0,[4]],q4:['s6',1],q5:['s6',3],q6:['s3',4],q7:['s3',1],q8:['s7',0,[2,3]],q9:['s9',0],q10:['s9',3]};const a=m[q.id];return a?{...q,answer:escapeHtml(linkedRule(...a))}:q;}
+function linkedSummary(sec){return escapeHtml((sec.blocks||[]).map(b=>[b.heading,b.label,b.intro,b.text,...(b.items||[]),...(b.steps||[]).map(st=>st.desc),b.outro].filter(Boolean).map(linkedPlain).join(' ')).filter(Boolean).join(' ')||'Consulte o conteúdo da seção.');}
+function linkedLegalSummary(){return LEGAL_TOPICS.map(t=>({topicId:t.id,assunto:escapeHtml(linkedPlain(t.title)),fundamentacao:escapeHtml(linkedPlain(t.basis)),previsao:escapeHtml([t.intro,t.outro,t.guidance].filter(Boolean).map(linkedPlain).join(' '))}));}
+
 function renderHomeView() {
-  const activeScenario = QUICK_SCENARIOS.find(q => q.id === state.selectedScenarioId) || QUICK_SCENARIOS[0];
+  const activeScenario = linkedScenario(QUICK_SCENARIOS.find(q => q.id === state.selectedScenarioId) || QUICK_SCENARIOS[0]);
   const linkedScript = activeScenario.scriptId ? SCRIPTS.find(s => s.id === activeScenario.scriptId) : null;
   const pinnedList = SECTIONS.filter(s => state.pinnedSections.includes(s.id));
   const nextHol = getNextHoliday();
@@ -2731,8 +2747,8 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Resumo</span>
           </div>
-          <div class="font-display text-xl font-extrabold m3-text">08h–18h <span class="text-sm font-semibold m3-muted">· Sex 16h</span></div>
-          <div class="text-xs m3-muted mt-1">Login às 08h · Sem atendimentos fora do expediente</div>
+          <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('expediente').title}</div>
+          <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('expediente').card}</div>
         </button>
 
         <button type="button" data-kpi-headsup="pausas" class="m3-kpi text-left p-5">
@@ -2742,8 +2758,8 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Resumo</span>
           </div>
-          <div class="font-display text-xl font-extrabold m3-text">1h12min de almoço <span class="text-sm font-semibold m3-muted">· 2×15min</span></div>
-          <div class="text-xs m3-muted mt-1">Almoço diário obrigatório + lanche manhã e tarde</div>
+          <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('pausas').title}</div>
+          <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('pausas').card}</div>
         </button>
 
         <button type="button" data-kpi-headsup="csat" class="m3-kpi text-left p-5">
@@ -2753,8 +2769,8 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Meta Oficial</span>
           </div>
-          <div class="font-display text-2xl font-extrabold m3-text">84,5% CSAT</div>
-          <div class="text-xs m3-muted mt-1">Meta mensal geral de satisfação da equipe</div>
+          <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('csat').title}</div>
+          <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('csat').card}</div>
         </button>
 
         <button type="button" data-kpi-headsup="acionamentos" class="m3-kpi text-left p-5">
@@ -2764,8 +2780,8 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Resumo</span>
           </div>
-          <div class="font-display text-xl font-extrabold m3-text">3 dias úteis</div>
-          <div class="text-xs m3-muted mt-1">Validade dos acionamentos (E-mail, SMS, Lig., ASC)</div>
+          <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('acionamentos').title}</div>
+          <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('acionamentos').card}</div>
         </button>
 
         <button type="button" data-kpi-headsup="acordos" class="m3-kpi text-left p-5">
@@ -2775,8 +2791,8 @@ function renderHomeView() {
             </span>
             <span class="dashboard-metric-tag">Resumo</span>
           </div>
-          <div class="font-display text-xl font-extrabold m3-text">10 dias corridos</div>
-          <div class="text-xs m3-muted mt-1">Prazo padrão de vencimento do acordo</div>
+          <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('acordos').title}</div>
+          <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('acordos').card}</div>
         </button>
 
         <button type="button" data-holiday-headsup="${nextHol.date}" class="m3-kpi text-left p-5">
@@ -2809,7 +2825,7 @@ function renderHomeView() {
                   <i data-lucide="${sec.icon}" class="w-4 h-4 m3-muted"></i>
                 </div>
                 <div class="font-display text-sm font-bold m3-text">${sec.title}</div>
-                <p class="text-xs m3-muted mt-1 line-clamp-2">${sec.summary}</p>
+                <p class="text-xs m3-muted mt-1 line-clamp-2">${linkedSummary(sec)}</p>
               </button>
             `).join('')}
           </div>
@@ -3049,7 +3065,7 @@ function renderNormasView() {
               <div>
                 <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--md-tertiary);">Seção ${activeSec.num}</div>
                 <h2 class="font-display text-xl sm:text-2xl font-extrabold m3-text mt-0.5">${activeSec.title}</h2>
-                <p class="text-xs sm:text-sm m3-muted mt-1">${activeSec.summary}</p>
+                <p class="text-xs sm:text-sm m3-muted mt-1">${linkedSummary(activeSec)}</p>
               </div>
             </div>
 
@@ -3212,7 +3228,7 @@ function renderJuridicoView() {
                   </tr>
                 </thead>
                 <tbody class="divide-y m3-border text-sm">
-                  ${LEGAL_SUMMARY_TABLE.map(row => `
+                  ${linkedLegalSummary().map(row => `
                     <tr data-legal-tab="${row.topicId}" style="border-color: var(--md-outline-variant);" class="cursor-pointer hover:opacity-85 transition-opacity">
                       <td class="px-5 py-3.5 font-display font-bold m3-text whitespace-nowrap">${row.assunto}</td>
                       <td class="px-5 py-3.5 whitespace-nowrap">
@@ -3565,8 +3581,9 @@ function renderFeriadosView() {
 // VIEW 5: JORNADA & PRAZOS (Normal Page)
 // ============================================================
 function renderPrazosView() {
-  const bizRes = addBusinessDays(state.calcDate, 3, state.skipHolidaysInCalc);
-  const calDate = addCalendarDays(state.calcDate, 10);
+  const bd=linkedDays('s5','ú'), cd=linkedDays('s6','corr');
+  const bizRes=bd===null?null:addBusinessDays(state.calcDate,bd,state.skipHolidaysInCalc);
+  const calDate=cd===null?null:addCalendarDays(state.calcDate,cd);
 
   return `
     <div class="space-y-6 fade-in">
@@ -3574,23 +3591,23 @@ function renderPrazosView() {
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);" class="p-5 rounded-[24px]">
           <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-80">Expediente</div>
-          <div class="font-display text-base font-extrabold mt-1.5">Seg–Qui: 08h às 18h</div>
-          <div class="text-xs font-bold mt-0.5">Sexta: 08h às 16h</div>
-          <div class="text-[11px] mt-2 font-medium opacity-90">Sem atendimento fora do horário</div>
+          <div class="font-display text-base font-extrabold mt-1.5">${linkedKpi('expediente').card}</div>
+          <div class="text-xs font-bold mt-0.5"></div>
+          <div class="text-[11px] mt-2 font-medium opacity-90">${escapeHtml(linkedLines('s9',0).slice(2).join(' '))}</div>
         </div>
         <div class="p-5 rounded-[24px] m3-card">
           <div class="text-[11px] font-extrabold uppercase tracking-wider m3-muted">Intervalos & Pausas</div>
-          <div class="font-display text-base font-extrabold m3-text mt-1.5">Almoço diário: 1h12min</div>
-          <div class="text-xs m3-muted mt-0.5">Lanche: 15 min (manhã) + 15 min (tarde)</div>
+          <div class="font-display text-base font-extrabold m3-text mt-1.5">${linkedKpi('pausas').card}</div>
+          <div class="text-xs m3-muted mt-0.5">${escapeHtml(linkedLines('s9',1).slice(1).join(' '))}</div>
         </div>
         <div style="background-color: var(--md-warning-bg); color: var(--md-warning-text);" class="p-5 rounded-[24px]">
           <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Comunicação à Liderança</div>
           <div class="font-display text-base font-extrabold mt-1.5">Avisar sempre</div>
-          <div class="text-xs opacity-90 mt-0.5">Ausências, atrasos longos e demandas internas</div>
+          <div class="text-xs opacity-90 mt-0.5">${escapeHtml(linkedRule('s9',3))}</div>
         </div>
-        <div style="background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);" class="routine-csat p-5 rounded-[24px]">
+        <div style="background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);" class="p-5 rounded-[24px]">
           <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Meta Mensal CSAT</div>
-          <div class="font-display text-3xl font-extrabold mt-1">84,5%</div>
+          <div class="font-display text-3xl font-extrabold mt-1">${linkedKpi('csat').title}</div>
           <div class="text-xs opacity-90">Resultado geral da equipe</div>
         </div>
       </section>
@@ -3603,7 +3620,7 @@ function renderPrazosView() {
               <i data-lucide="calculator" class="w-5 h-5" style="color: var(--md-tertiary);"></i>
               <span>Calculadora Rápida de Prazos do Manual</span>
             </h2>
-            <p class="text-xs m3-muted mt-0.5">Simule a validade de acionamento (3 dias úteis) e o vencimento padrão do acordo (10 dias corridos).</p>
+            <p class="text-xs m3-muted mt-0.5">${linkedKpi('acionamentos').title} · ${linkedKpi('acordos').title}</p>
           </div>
           <label class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full m3-tonal text-xs font-bold m3-text cursor-pointer border m3-border">
             <input type="checkbox" id="skipHolidaysToggle" ${state.skipHolidaysInCalc ? 'checked' : ''} class="w-4 h-4 accent-[#b99655] cursor-pointer">
@@ -3621,14 +3638,14 @@ function renderPrazosView() {
             <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Validade do Acionamento (Seção 5.1)</div>
             <div class="font-display text-2xl font-extrabold my-2">${bizRes ? formatDateBR(bizRes.date) : '—'}</div>
             <div class="text-xs opacity-90">
-              +3 dias úteis.${bizRes && bizRes.skippedNames.length ? ` Pulou feriado: ${bizRes.skippedNames.join(', ')}.` : ''}
+              ${bd===null?'Prazo não identificado na norma.':'+'+bd+' dias úteis.'}${bizRes && bizRes.skippedNames.length ? ` Pulou feriado: ${bizRes.skippedNames.join(', ')}.` : ''}
             </div>
           </div>
 
           <div style="background-color: var(--md-success-bg); color: var(--md-success-text);" class="p-5 rounded-[22px] flex flex-col justify-between">
             <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Prazo Padrão de Acordo (Seção 6.1)</div>
-            <div class="font-display text-2xl font-extrabold my-2">${formatDateBR(calDate)}</div>
-            <div class="text-xs opacity-90">+10 dias corridos a partir da geração do acordo.</div>
+            <div class="font-display text-2xl font-extrabold my-2">${calDate?formatDateBR(calDate):'—'}</div>
+            <div class="text-xs opacity-90">${cd===null?'Prazo não identificado na norma.':'+'+cd+' dias corridos a partir da geração do acordo.'}</div>
           </div>
         </div>
       </section>
@@ -3877,7 +3894,7 @@ document.addEventListener('click', e => {
   // Simple Heads-Up for KPI click
   const kpiBtn = e.target.closest('[data-kpi-headsup]');
   if (kpiBtn) {
-    const cfg = KPI_HEADSUPS[kpiBtn.dataset.kpiHeadsup];
+    const cfg = linkedKpi(kpiBtn.dataset.kpiHeadsup);
     if (cfg) openHeadsup(cfg);
     return;
   }
@@ -4847,7 +4864,124 @@ function initNotices(){
  paintNotices();
 }
 
+// Editor administrativo conectado ao Supabase.
+const ED_GROUPS={normas:{label:'Normas, rotinas e prazos',rows:SECTIONS},juridico:{label:'Base Jurídica',rows:LEGAL_TOPICS},scripts:{label:'Scripts de atendimento',rows:SCRIPTS}};
+const edClone=x=>JSON.parse(JSON.stringify(x));
+const edOriginal=Object.fromEntries(Object.entries(ED_GROUPS).map(([k,v])=>[k,edClone(v.rows)]));
+const ed={group:'normas',id:SECTIONS[0].id,work:null,mode:'edit',drafts:{},versions:[],selected:null,dirty:false};
+const edLabels={title:'Título',shortTitle:'Título curto',summary:'Resumo',heading:'Subtítulo',intro:'Introdução',outro:'Texto complementar',body:'Texto',basis:'Fundamentação',listHeading:'Título da lista',guidance:'Orientação',template:'Texto personalizado do script',raw:'Texto do script',desc:'Descrição',answer:'Resposta',items:'Itens',blocks:'Bloco',steps:'Etapa',note:'Observação',text:'Texto',content:'Conteúdo',message:'Mensagem',badge:'Identificação',ctaLabel:'Texto do botão'};
+const edSkip=new Set(['id','num','code','icon','categories','type','tag','hasVars','sectionId','scriptId','topicId','ctaSection','color','className','summary']);
+const edKey=()=>ed.group+':'+ed.id;
+const edFind=()=>ED_GROUPS[ed.group]?.rows.find(x=>x.id===ed.id);
+const edText=v=>String(v??'').replace(/<\/?(?:strong|b)>/gi,'**').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');
+const edSafe=v=>escapeHtml(String(v)).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+const edId=()=> 'ed-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+function edStatus(t){document.getElementById('edStatus').textContent=t;}
+
+const edRevision={normas:0,juridico:0,scripts:0};
+let edReady=false,edGeneration=0,edBusy=false;
+let edTimer=null;
+const edSafeData=v=>{
+ if(typeof v==='string'){
+  const el=document.createElement('textarea');
+  // Decode stored entities then encode all text; only formatting tags survive.
+  const parts=v.split(/(<\/?strong>|<br\s*\/?>)/gi);
+  return parts.map(t=>/^<\/?strong>$|^<br\s*\/?>$/i.test(t)?t.toLowerCase():escapeHtml(t.replace(/&(?:amp|lt|gt|quot|#39);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[x]))).replace(/'/g,'&#39;')).join('');
+ }
+ if(Array.isArray(v))return v.map(edSafeData);
+ if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>!['__proto__','constructor','prototype'].includes(k)).map(([k,x])=>[k,edSafeData(x)]));
+ return v;
+};
+function edValidate(group,rows){
+ if(!Array.isArray(rows)||!rows.length||rows.length>200)throw Error('Conteúdo inválido.');
+ const ids=new Set();
+ for(const x of rows){
+  if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-zA-Z0-9_-]+$/.test(x.id)||ids.has(x.id)||typeof x.title!=='string')throw Error('Identificador ou título inválido.');
+  ids.add(x.id);
+  if(group==='normas'&&(!Array.isArray(x.blocks)||!Array.isArray(x.categories)))throw Error('Estrutura de norma inválida.');
+  if(group==='juridico'&&(!Array.isArray(x.items)||typeof x.intro!=='string'))throw Error('Estrutura jurídica inválida.');
+  if(group==='scripts'&&typeof (x.raw??x.template)!=='string')throw Error('Script inválido.');
+ }
+ if(group==='normas'&&['s3','s4','s5','s6','s7','s8','s9','s11'].some(id=>!ids.has(id)))throw Error('Uma norma vinculada ao painel está ausente.');
+ return edSafeData(rows);
+}
+async function edLoad(){
+ if(!state.authenticated||!sb)return;
+ const gen=edGeneration;
+ try{
+  const {data,error}=await sb.from('a2m_manual_content').select('id,content,version');
+  if(error)throw error;if(gen!==edGeneration||!state.authenticated)return;
+  let changed=false;
+  for(const row of data||[]){
+   const g=ED_GROUPS[row.id];if(!g||Number(row.version)===edRevision[row.id])continue;
+   const rows=edValidate(row.id,row.content);g.rows.splice(0,g.rows.length,...rows);edRevision[row.id]=Number(row.version);changed=true;
+  }
+  edReady=true;
+  if(changed)renderApp();
+ }catch(e){edReady=false;console.warn('Editor: conteúdo publicado indisponível.',e);}
+}
+function edReset(){
+ edGeneration++;clearInterval(edTimer);edTimer=null;edReady=false;edBusy=false;
+ for(const [k,g] of Object.entries(ED_GROUPS)){g.rows.splice(0,g.rows.length,...edClone(edOriginal[k]));edRevision[k]=0;}
+ Object.assign(ed,{group:'normas',id:SECTIONS[0].id,work:null,mode:'edit',drafts:{},versions:[],dirty:false});
+ document.getElementById('editorOverlay').hidden=true;
+}
+async function edStart(){edReset();await edLoad();if(state.authenticated)edTimer=setInterval(()=>{if(!document.hidden&&!edBusy)void edLoad();},30000);}
+async function edSaveDraft(){
+ if(!isGoalAdmin()||!edReady||edBusy||ed.group==='communication')return;
+ const gen=edGeneration;edBusy=true;
+ try{
+  const {error}=await sb.from('a2m_manual_drafts').upsert({id:ed.group,content:{id:ed.id,work:edClone(ed.work),base:edRevision[ed.group]},updated_by:verifiedUser.id,updated_at:new Date().toISOString()});
+  if(error)throw error;if(gen!==edGeneration)return;
+  ed.drafts[edKey()]=edClone(ed.work);ed.dirty=false;edStatus('Rascunho salvo no Supabase');
+ }catch(e){edStatus('Erro ao salvar: '+e.message);}finally{if(gen===edGeneration)edBusy=false;}
+}
+async function edCommit(group,rows){
+ if(!isGoalAdmin()||!edReady||edBusy)return false;
+ const gen=edGeneration;edBusy=true;
+ try{
+  const clean=edValidate(group,rows);
+  const {data,error}=await sb.rpc('a2m_publish_manual',{p_id:group,p_content:clean,p_expected_version:edRevision[group]});
+  if(error)throw error;if(gen!==edGeneration)return false;
+  ED_GROUPS[group].rows.splice(0,ED_GROUPS[group].rows.length,...clean);edRevision[group]=Number(data);
+  ed.dirty=false;ed.drafts={};renderApp();void refreshNotices();return true;
+ }catch(e){edStatus('Não publicado: '+e.message);return false;}finally{if(gen===edGeneration)edBusy=false;}
+}
+async function edHistory(){
+ if(!isGoalAdmin()||edBusy)return;
+ const gen=edGeneration;const {data,error}=await sb.from('a2m_manual_versions').select('id,content_id,content,version,created_at').order('created_at',{ascending:false}).limit(100);
+ if(gen!==edGeneration)return;if(error){edStatus(error.message);return;}
+ ed.versions=(data||[]).reverse().map(v=>({group:v.content_id,title:(ED_GROUPS[v.content_id]?.label||v.content_id)+' · versão '+v.version,date:v.created_at,previous:v.content,action:'Publicação'}));ed.mode='history';edRender();
+}
+async function edOpen(){if(!isGoalAdmin())return;setProfileOpen(false);await edLoad();if(!isGoalAdmin())return;if(!edReady){alert('Editor indisponível. Confira a configuração do Supabase.');return;}const {data,error}=await sb.from('a2m_manual_drafts').select('id,content');if(!isGoalAdmin())return;if(error){alert('Não foi possível consultar rascunhos.');return;}ed.drafts={};for(const d of data||[]){if(d.content?.base===edRevision[d.id]&&d.content?.id&&d.content?.work)ed.drafts[d.id+':'+d.content.id]=d.content.work;}document.getElementById('editorOverlay').hidden=false;edSelect(ed.group,ed.id);}
+function edClose(){if(ed.dirty&&!confirm('Fechar sem salvar as alterações do rascunho?'))return;document.getElementById('editorOverlay').hidden=true;ed.dirty=false;}
+function edSelect(group,id){if(ed.dirty&&!confirm('Descartar alterações não salvas?'))return;ed.group=group;ed.mode=group==='communication'?'communication':'edit';ed.id=id||ED_GROUPS[group]?.rows[0]?.id||'';ed.work=group==='communication'?{title:'',body:'',destination:'home'}:edClone(ed.drafts[edKey()]||edFind()||{});ed.dirty=false;edRender();edStatus(ed.drafts[edKey()]?'Rascunho salvo':'Editando conteúdo');}
+function edFields(obj,path=[]){let out='';for(const [k,v] of Object.entries(obj)){if(edSkip.has(k))continue;const p=[...path,k],label=edLabels[k]||k;if(typeof v==='string'){out+='<div class="ed-field"><label>'+escapeHtml(label)+'</label><textarea rows="'+(v.length>100?4:2)+'" data-ed-path="'+escapeHtml(JSON.stringify(p))+'">'+escapeHtml(edText(v))+'</textarea></div>';}else if(Array.isArray(v)){if(v.every(x=>typeof x==='string')){out+='<div class="ed-field"><label>'+escapeHtml(label)+' · um item por linha</label><textarea rows="'+Math.min(9,Math.max(3,v.length+1))+'" data-ed-array="true" data-ed-path="'+escapeHtml(JSON.stringify(p))+'">'+escapeHtml(v.map(edText).join('\n'))+'</textarea></div>';}else{out+=v.map((x,i)=>'<div class="ed-group"><div class="ed-kicker">'+escapeHtml(label)+' '+(i+1)+'</div>'+edFields(x,[...p,i])+'</div>').join('');}}else if(v&&typeof v==='object')out+=edFields(v,p);}return out;}
+function edPreview(){const o=ed.work||{}, out=document.getElementById('edPreview');function walk(v,k){if(typeof v==='string')return edSkip.has(k)?'':(k==='title'||k==='heading'?'<h4>'+edSafe(edText(v))+'</h4>':'<p>'+edSafe(edText(v))+'</p>');if(Array.isArray(v))return v.every(x=>typeof x==='string')?'<ul>'+v.map(t=>'<li>'+edSafe(edText(t))+'</li>').join('')+'</ul>':v.map(x=>walk(x,k)).join('');if(v&&typeof v==='object')return Object.entries(v).filter(([a])=>!edSkip.has(a)&&a!=='shortTitle').map(([a,b])=>walk(b,a)).join('');return '';}out.innerHTML=walk(o,'');}
+function edRender(){const nav=document.getElementById('edNav'),main=document.getElementById('edMain');nav.innerHTML='<div class="ed-kicker">SEÇÕES</div>'+Object.entries(ED_GROUPS).map(([k,v])=>'<button data-ed-group="'+k+'" class="'+(ed.group===k?'active':'')+'">'+escapeHtml(v.label)+'</button>').join('')+'<button data-ed-group="communication" class="'+(ed.group==='communication'?'active':'')+'">Comunicados internos</button>';
+if(ed.group!=='communication'){nav.innerHTML+='<h3>CONTEÚDOS</h3>'+ED_GROUPS[ed.group].rows.map(x=>'<button class="ed-doc '+(x.id===ed.id?'active':'')+'" data-ed-id="'+escapeHtml(x.id)+'">'+escapeHtml(edText(x.title||x.id))+'</button>').join('');if(ed.group!=='prazos')nav.innerHTML+='<button id="edAdd" class="ed-btn" style="margin-top:10px">+ Novo conteúdo</button>';}
+document.getElementById('edDraft').hidden=ed.mode==='history'||ed.group==='communication';document.getElementById('edPublish').hidden=ed.mode==='history';
+if(ed.mode==='history'){main.innerHTML='<h3>Histórico de versões</h3><button class="ed-btn" id="edBack">Voltar ao editor</button>'+ (ed.versions.length?ed.versions.slice().reverse().map((v,i)=>'<div class="ed-history"><strong>'+escapeHtml(v.title)+'</strong><p class="ed-muted">'+escapeHtml(new Date(v.date).toLocaleString('pt-BR'))+' · Douglas · '+escapeHtml(v.action)+'</p><button class="ed-btn" data-ed-restore="'+(ed.versions.length-1-i)+'">Restaurar versão anterior</button></div>').join(''):'<p class="ed-muted" style="margin-top:15px">Nenhuma versão anterior disponível.</p>');return;}
+if(ed.group==='communication'){main.innerHTML='<h3>Novo comunicado interno</h3><p class="ed-muted">Apenas colaboradores receberão o aviso.</p>'+edFields({title:ed.work.title,body:ed.work.body})+'<div class="ed-field"><label>Destino</label><select id="edDestination"><option value="home">Painel rápido</option><option value="normas">Normas</option><option value="juridico">Base Jurídica</option><option value="scripts">Scripts</option></select></div>';document.getElementById('edDestination').value=ed.work.destination;edPreview();return;}
+main.innerHTML='<h3>'+escapeHtml(edText(ed.work.title||'Novo conteúdo'))+'</h3>'+(ed.group==='normas'?'<p class="ed-muted">Ao publicar, os cards, o guia rápido, os resumos e a busca serão atualizados a partir desta norma.</p>':'')+'<div class="ed-toolbar"><button id="edBold"><strong>B</strong> Negrito</button><span class="ed-muted">Selecione um trecho para formatar.</span></div>'+edFields(ed.work)+(ed.group!=='prazos'&&edFind()?'<button class="ed-btn ed-danger" id="edDelete">Excluir conteúdo</button>':'');edPreview();}
+function edApply(o){const g=ED_GROUPS[ed.group],i=g.rows.findIndex(x=>x.id===ed.id);if(i>=0){if(ed.group==='prazos')Object.assign(g.rows[i],o);else g.rows.splice(i,1,o);}else g.rows.push(o);}
+async function edPublish(){
+ if(!isGoalAdmin()||edBusy||!edReady)return;
+ if(!String(ed.work.title||'').trim()){edStatus('Informe o título.');return;}
+ if(!confirm('Publicar esta atualização e enviar uma notificação?'))return;
+ if(ed.group==='communication'){
+  edBusy=true;const gen=edGeneration;
+  try{const {error}=await sb.rpc('a2m_manual_communicate',{p_title:edText(ed.work.title),p_body:edText(ed.work.body),p_destination:ed.work.destination});if(error)throw error;if(gen!==edGeneration)return;ed.work={title:'',body:'',destination:'home'};ed.dirty=false;edRender();edStatus('Comunicado enviado');void refreshNotices();}catch(e){edStatus('Erro: '+e.message);}finally{if(gen===edGeneration)edBusy=false;}return;
+ }
+ const rows=edClone(ED_GROUPS[ed.group].rows),i=rows.findIndex(x=>x.id===ed.id);
+ if(i>=0)rows[i]=edClone(ed.work);else rows.push(edClone(ed.work));
+ if(await edCommit(ed.group,rows)){edRender();edStatus('Publicado · Notificação enviada');}
+}
+function initEditor(){const overlay=document.getElementById('editorOverlay');document.getElementById('editorOpen').addEventListener('click',edOpen);document.getElementById('edClose').addEventListener('click',edClose);let last=null;overlay.addEventListener('focusin',e=>{if(e.target.matches('textarea[data-ed-path]'))last=e.target;});overlay.addEventListener('input',e=>{if(!isGoalAdmin())return;const el=e.target;if(el.id==='edDestination'){ed.work.destination=el.value;return;}if(!el.dataset.edPath)return;const path=JSON.parse(el.dataset.edPath);let o=ed.work;for(const k of path.slice(0,-1))o=o[k];o[path.at(-1)]=el.dataset.edArray?el.value.split('\n').filter(x=>x.trim()).map(edSafe):edSafe(el.value);ed.dirty=true;edStatus('Alterações não salvas');edPreview();});overlay.addEventListener('click',async e=>{if(!isGoalAdmin()||edBusy)return;const b=e.target.closest('button');if(!b)return;if(b.dataset.edGroup){edSelect(b.dataset.edGroup);return;}if(b.dataset.edId){edSelect(ed.group,b.dataset.edId);return;}switch(b.id){case'edBold':if(last&&last.isConnected){const a=last.selectionStart,z=last.selectionEnd;last.setRangeText('**'+last.value.slice(a,z)+'**',a,z,'select');last.dispatchEvent(new Event('input',{bubbles:true}));last.focus();}break;case'edDraft':await edSaveDraft();break;case'edPublish':edPublish();break;case'edHistory':await edHistory();break;case'edBack':ed.mode='edit';edRender();break;case'edAdd':if(ed.dirty&&!confirm('Descartar alterações não salvas?'))return;ed.id=edId();ed.work=ed.group==='normas'?{id:ed.id,num:String(SECTIONS.length+1).padStart(2,'0'),title:'Novo procedimento',shortTitle:'Novo procedimento',categories:['atendimento'],icon:'book-open',summary:'',blocks:[{type:'list',items:['Novo item']}]}:ed.group==='juridico'?{id:ed.id,num:String(LEGAL_TOPICS.length+1).padStart(2,'0'),title:'Novo tópico',shortTitle:'Novo tópico',basis:'',icon:'scale',intro:'',listHeading:'Orientações',items:['Novo item'],outro:'',guidance:''}:{id:ed.id,code:'Novo',title:'Novo script',tag:'Início',hasVars:false,template:''};ed.mode='edit';ed.dirty=true;edRender();break;case'edDelete':if(ed.group==='normas'&&['s3','s4','s5','s6','s7','s8','s9','s11'].includes(ed.id)){edStatus('Esta seção está vinculada ao painel rápido. Edite o conteúdo em vez de excluir.');return;}if(!confirm('Excluir este conteúdo e publicar a alteração?'))return;const rows=ED_GROUPS[ed.group].rows.filter(x=>x.id!==ed.id);if(await edCommit(ed.group,rows)){edSelect(ed.group);edStatus('Conteúdo excluído e publicado');}break;default:if(b.dataset.edRestore!==undefined){const v=ed.versions[Number(b.dataset.edRestore)];if(!v||!ED_GROUPS[v.group]||!confirm('Restaurar esta versão e publicar?'))return;if(await edCommit(v.group,v.previous)){edSelect(v.group);edStatus('Versão restaurada e publicada');}}break;}});}
+
+
 // Init
+initEditor();
 initNotices();
 initFloatingDock();
 setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', true) === true);
