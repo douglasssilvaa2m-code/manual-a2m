@@ -4616,6 +4616,7 @@ function initFloatingDock(){
  const floatingHeader=document.querySelector('#appShell .workspace-header');
  let lastScroll=Math.max(0,window.scrollY),framePending=false;
  function setFloatingHidden(hidden){
+  if(hidden&&state.authenticated&&!document.getElementById('noticePanel').hidden)hidden=false;
   if(hidden)setNoticeOpen(false);
   if(hidden&&document.getElementById('profileButton').getAttribute('aria-expanded')==='true')setProfileOpen(false);
   [floatingHeader,dock].forEach(el=>{el.classList.toggle('dock-scroll-hidden',hidden);el.inert=hidden;});
@@ -4846,9 +4847,9 @@ function navigateNotice(row){
 }
 function initNotices(){
  const menu=document.getElementById('noticeMenu');
- document.getElementById('noticeBell').addEventListener('click',()=>setNoticeOpen(document.getElementById('noticePanel').hidden));
+ document.getElementById('noticeBell').addEventListener('click',e=>{e.stopPropagation();setNoticeOpen(document.getElementById('noticePanel').hidden);});
  document.getElementById('noticeClose').addEventListener('click',()=>setNoticeOpen(false));
- document.addEventListener('click',e=>{if(!menu.contains(e.target))setNoticeOpen(false);});
+ document.addEventListener('click',e=>{if(!e.composedPath().includes(menu))setNoticeOpen(false);},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setNoticeOpen(false);});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.authenticated)void refreshNotices();});
  menu.addEventListener('click',async e=>{
