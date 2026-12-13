@@ -1,13 +1,16 @@
 {
-  "name": "Meu App",
-  "short_name": "MeuApp",
+  "name": "Manual de Atendimento A2M",
+  "short_name": "A2M",
+  "description": "Manual de Atendimento - Equipe A2M",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0066ff",
+  "orientation": "portrait",
+  "background_color": "#001840",
+  "theme_color": "#001840",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
