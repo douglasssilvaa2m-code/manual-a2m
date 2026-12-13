@@ -974,14 +974,14 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
 #editorOverlay{position:fixed;inset:0;z-index:9999;background:#0007;padding:24px;display:grid;place-items:center;backdrop-filter:blur(8px)}#editorOverlay[hidden]{display:none!important}.ed-shell{width:min(1240px,100%);height:min(860px,94vh);background:var(--pv-card);color:var(--pv-text);border:1px solid var(--pv-line);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 90px #0005}.ed-head,.ed-foot{padding:18px 24px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--pv-line)}.ed-head h2{font-size:25px;font-weight:750;letter-spacing:-.035em}.ed-kicker{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--pv-accent)}.ed-muted{font-size:12px;color:var(--pv-muted)}.ed-grid{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;min-height:0;flex:1}.ed-nav,.ed-main,.ed-preview{padding:18px;overflow:auto}.ed-nav,.ed-main{border-right:1px solid var(--pv-line)}.ed-nav button,.ed-doc{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;font-size:13px}.ed-nav button.active,.ed-doc.active{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight:700}.ed-doc{margin-top:5px;border:1px solid var(--pv-line)}.ed-nav h3,.ed-preview h3{font-size:12px;font-weight:800;margin:14px 0 8px}.ed-main h3{font-size:20px;font-weight:750;margin-bottom:12px}.ed-field{margin-bottom:13px}.ed-field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.ed-field textarea,.ed-field input,.ed-main select{width:100%;padding:10px;border:1px solid var(--pv-line);border-radius:11px;background:var(--md-surface-container-low);color:var(--pv-text);font-size:13px;resize:vertical}.ed-btn{padding:9px 13px;border-radius:999px;border:1px solid var(--pv-line);font-size:12px;font-weight:700;white-space:nowrap}.ed-primary{background:var(--md-primary);color:var(--md-on-primary);border-color:transparent}.ed-foot{border-top:1px solid var(--pv-line);border-bottom:0;flex-wrap:wrap}.ed-actions{display:flex;gap:7px;flex-wrap:wrap}.ed-group{border:1px solid var(--pv-line);border-radius:16px;padding:12px;margin:10px 0}.ed-preview article{font-size:13px;line-height:1.65;overflow-wrap:anywhere}.ed-preview article h4{font-size:17px;font-weight:750;margin:8px 0}.ed-preview article p{margin:7px 0}.ed-preview article li{list-style:disc;margin-left:19px}.ed-history{margin:12px 0;padding:12px;border:1px solid var(--pv-line);border-radius:14px}.ed-danger{color:#be4141}.ed-toolbar{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.ed-toolbar button{padding:5px 10px;border:1px solid var(--pv-line);border-radius:8px;font-size:12px}.ed-status{font-size:12px;color:var(--pv-accent)}@media(max-width:850px){#editorOverlay{padding:8px}.ed-grid{grid-template-columns:160px minmax(0,1fr)}.ed-preview{display:none}.ed-nav,.ed-main{padding:10px}.ed-head,.ed-foot{padding:12px}.ed-shell{height:96vh}.ed-head h2{font-size:19px}}@media(max-width:520px){.ed-grid{display:flex;flex-direction:column}.ed-nav{max-height:155px;border-bottom:1px solid var(--pv-line)}.ed-main{flex:1}.ed-nav button{padding:6px}.ed-head .ed-muted{display:none}}
 </style>
 <style id="avatarStyles">
-#appShell .profile-avatar.has-img,.profile-avatar.has-img{background-color:#fbf4e6;background-image:url(avatars.png);background-repeat:no-repeat;background-size:600% 400%;color:transparent;font-size:0}
+#appShell .profile-avatar.has-img,.profile-avatar.has-img{background-color:#fbf4e6;background-image:url(avatars.png?v=2);background-repeat:no-repeat;background-size:600% 400%;color:transparent;font-size:0}
 .avatar-picker{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,18,16,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .avatar-card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:18px;border-radius:20px;background:var(--md-surface-container-low);color:var(--md-on-surface);border:1px solid var(--md-outline-variant);box-shadow:var(--md-shadow-lg)}
 .avatar-card h2{margin:0;font:800 1.05rem 'Plus Jakarta Sans','Inter',sans-serif}
 .avatar-card p.avatar-sub{margin:4px 0 14px;font-size:.8rem;color:var(--md-on-surface-variant)}
 .avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(min-width:480px){.avatar-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.avatar-opt{aspect-ratio:1;width:100%;padding:0;border-radius:50%;border:2px solid var(--md-outline-variant);background:#fbf4e6 url(avatars.png) no-repeat;background-size:600% 400%;cursor:pointer;transition:transform 120ms ease,border-color 120ms ease}
+.avatar-opt{aspect-ratio:1;width:100%;padding:0;border-radius:50%;border:2px solid var(--md-outline-variant);background:#fbf4e6 url(avatars.png?v=2) no-repeat;background-size:600% 400%;cursor:pointer;transition:transform 120ms ease,border-color 120ms ease}
 .avatar-opt:hover{transform:scale(1.06)}
 .avatar-opt:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px}
 .avatar-opt.is-selected{border-color:var(--md-primary);box-shadow:0 0 0 3px var(--md-primary-container)}
@@ -4480,13 +4480,24 @@ function updateProfile() {
 /* ===== Avatar do usuário (tabela public.a2m_user_avatars) ===== */
 var myAvatarId; // 0/undefined = iniciais; 1..24 = avatar da imagem avatars.png (grade 6x4)
 function paintAvatar(el, id) {
+  // Estilos inline com !important: vencem qualquer regra do CSS do painel.
+  const keys = ['background-color','background-image','background-repeat','background-size','background-position','color','font-size'];
   if (id >= 1 && id <= 24) {
     const i = id - 1;
+    const v = {
+      'background-color': '#fbf4e6',
+      'background-image': 'url(avatars.png?v=2)',
+      'background-repeat': 'no-repeat',
+      'background-size': '600% 400%',
+      'background-position': ((i % 6) * 20) + '% ' + (Math.floor(i / 6) * 100 / 3) + '%',
+      'color': 'transparent',
+      'font-size': '0'
+    };
     el.classList.add('has-img');
-    el.style.backgroundPosition = ((i % 6) * 20) + '% ' + (Math.floor(i / 6) * 100 / 3) + '%';
+    keys.forEach(k => el.style.setProperty(k, v[k], 'important'));
   } else {
     el.classList.remove('has-img');
-    el.style.backgroundPosition = '';
+    keys.forEach(k => el.style.removeProperty(k));
   }
 }
 function applyAvatar() {
