@@ -1,5 +1,5 @@
-const CACHE = "a2m-v2";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "a2m-v4";
+const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./avatars.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
