@@ -960,6 +960,47 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
 #mainContent .dashboard-metrics .m3-kpi[data-kpi-headsup="csat"] :is(.m3-muted,small,p){color:var(--pv-muted)!important}
 #mainContent .routine-csat{background:var(--md-surface-container-low)!important;color:var(--pv-text)!important;border:1px solid var(--md-outline-variant)}
 </style>
+<style id="legal-summary-style">
+.legal-summary { container-type: inline-size; }
+.legal-summary-table { width: 100%; table-layout: fixed; }
+.legal-summary-table col:nth-child(1) { width: 23%; }
+.legal-summary-table col:nth-child(2) { width: 31%; }
+.legal-summary-table col:nth-child(3) { width: 46%; }
+.legal-summary-table :is(th, td) { vertical-align: top; overflow-wrap: anywhere; }
+.legal-summary-basis {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  border-radius: 12px;
+  background-color: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.legal-summary-label { display: none; }
+@container (max-width: 600px) {
+  .legal-summary-table,
+  .legal-summary-table tbody,
+  .legal-summary-table tr,
+  .legal-summary-table td { display: block; }
+  .legal-summary-table colgroup { display: none; }
+  .legal-summary-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .legal-summary-table td { padding-top: 0; padding-bottom: 12px; }
+  .legal-summary-table td:first-child { padding-top: 16px; }
+  .legal-summary-table td:last-child { padding-bottom: 16px; }
+  .legal-summary-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--md-on-surface-variant);
+  }
+}
+</style>
 <style id="judicial-procedure-style">
 #mainContent .judicial-procedure .judicial-step-title{display:block;font-size:.95rem;color:var(--md-on-surface);margin-bottom:7px;font-weight:750}
 #mainContent .judicial-procedure .judicial-step-body{display:block;line-height:1.65;color:var(--md-on-surface-variant)}
@@ -3269,7 +3310,7 @@ function renderJuridicoView() {
       ${isResumo ? `
         <!-- 06. Quadro-Resumo + 07. Diretrizes Gerais -->
         <div class="space-y-5">
-          <section class="m3-card rounded-[28px] overflow-hidden">
+          <section class="m3-card rounded-[28px] overflow-hidden legal-summary">
             <div style="border-color: var(--md-outline-variant);" class="px-5 sm:px-6 py-4 border-b flex items-center justify-between gap-2">
               <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--md-tertiary);">Item 06</div>
@@ -3277,23 +3318,28 @@ function renderJuridicoView() {
               </div>
               <span class="text-xs m3-muted hidden sm:inline">Clique em qualquer linha para abrir os detalhes</span>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);" class="border-b text-[11px] font-extrabold uppercase tracking-wider m3-muted">
-                    <th class="px-5 py-3.5">Assunto</th>
-                    <th class="px-5 py-3.5">Fundamentação</th>
-                    <th class="px-5 py-3.5">Previsão</th>
+            <div>
+              <table class="legal-summary-table text-left border-collapse" role="table" aria-label="Quadro-Resumo para Consulta Rápida">
+                <colgroup><col><col><col></colgroup>
+                <thead role="rowgroup">
+                  <tr role="row" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);" class="border-b text-[11px] font-extrabold uppercase tracking-wider m3-muted">
+                    <th scope="col" role="columnheader" class="px-5 py-3.5">Assunto</th>
+                    <th scope="col" role="columnheader" class="px-5 py-3.5">Fundamentação</th>
+                    <th scope="col" role="columnheader" class="px-5 py-3.5">Previsão</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y m3-border text-sm">
+                <tbody role="rowgroup" class="divide-y m3-border text-sm">
                   ${linkedLegalSummary().map(row => `
-                    <tr data-legal-tab="${row.topicId}" style="border-color: var(--md-outline-variant);" class="cursor-pointer hover:opacity-85 transition-opacity">
-                      <td class="px-5 py-3.5 font-display font-bold m3-text whitespace-nowrap">${row.assunto}</td>
-                      <td class="px-5 py-3.5 whitespace-nowrap">
-                        <span style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);" class="px-2.5 py-1 rounded-full text-xs font-bold">${row.fundamentacao}</span>
+                    <tr role="row" data-legal-tab="${row.topicId}" style="border-color: var(--md-outline-variant);" class="cursor-pointer hover:opacity-85 transition-opacity">
+                      <td role="cell" class="px-5 py-3.5 font-display font-bold m3-text"><button type="button" class="text-left">${row.assunto}</button></td>
+                      <td role="cell" class="px-5 py-3.5">
+                        <span class="legal-summary-label" aria-hidden="true">Fundamentação</span>
+                        <span class="legal-summary-basis px-2.5 py-1 text-xs font-bold">${row.fundamentacao}</span>
                       </td>
-                      <td class="px-5 py-3.5 m3-muted">${row.previsao}</td>
+                      <td role="cell" class="px-5 py-3.5 m3-muted">
+                        <span class="legal-summary-label" aria-hidden="true">Previsão</span>
+                        ${row.previsao}
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>
