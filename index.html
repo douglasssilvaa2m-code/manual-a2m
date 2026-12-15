@@ -1056,7 +1056,7 @@ html.dark body{background:radial-gradient(ellipse at 10% 0%,#25252d,transparent 
       </div>
 
       <button type="submit" class="m3-btn-primary w-full py-3.5 rounded-full font-display font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
-        <span>Entrar no Painel</span>
+        <span aria-live="polite">Entrar no Painel</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
     </form>
@@ -2242,12 +2242,13 @@ function activateUser(user){
 async function initSecureAuth(){
   updateAuthUI();
   if(!sb){loginError(configured?'Não foi possível carregar o serviço de autenticação.':'Configuração inicial pendente: informe a URL e a chave publicável do Supabase no HTML.');return;}
-  const btn=document.querySelector('#loginForm button[type=submit]');btn.disabled=true;
   try{
     const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
     if(session){const last=loadStorage('a2m_lastActivity',0);if(last&&Date.now()-last>SESSION_TIMEOUT_MS){await sb.auth.signOut({scope:'local'});}else{const {data:{user},error}=await sb.auth.getUser();if(error)throw error;activateUser(user);}}
-  }catch(e){await sb.auth.signOut({scope:'local'});loginError('Não foi possível restaurar a sessão. Entre novamente.');}
-  finally{btn.disabled=false;}
+  }catch(e){
+    try{await sb.auth.signOut({scope:'local'});}catch(error){console.warn('Encerramento da sessão anterior',error);}
+    loginError('Não foi possível restaurar a sessão. Entre novamente.');
+  }
   sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&state.authenticated){setTimeout(()=>performLogout(false,true),0);}if(event==='TOKEN_REFRESHED'&&session&&state.authenticated){verifiedUser=session.user;paintGoals();}});
 }
 
@@ -4646,20 +4647,32 @@ document.getElementById('togglePassVisBtn').addEventListener('click', () => {
 
 document.getElementById('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const btn=e.currentTarget.querySelector('button[type=submit]');
+  if(btn.disabled||state.authenticated)return;
   const key=normalizeText(document.getElementById('loginUser').value.trim());
   const password=document.getElementById('loginPass').value;
-  const btn=e.currentTarget.querySelector('button[type=submit]');
   if(!sb){loginError('Configure primeiro o Supabase ou verifique a conexão.');return;}
   if(!isAuthorizedLogin(key)||!password){loginError('Usuário ou senha incorretos.');return;}
-  btn.disabled=true;clearLoginError();rememberPreference=document.getElementById('rememberLogin').checked;
+  const keepSession=document.getElementById('rememberLogin').checked;
+  const label=btn.querySelector('span');
+  btn.disabled=true;
+  label.textContent='Entrando…';
+  clearLoginError();
   try{
+    await authReady;
+    if(state.authenticated)return;
+    clearLoginError();
+    rememberPreference=keepSession;
     const {data,error}=await sb.auth.signInWithPassword({email:key+'@'+LOGIN_DOMAIN,password});
     if(error)throw error;
     if(data.user?.app_metadata?.a2m_username!==key){await sb.auth.signOut({scope:'local'});throw Error('Acesso ainda não liberado.');}
     activateUser(data.user);document.getElementById('loginPass').value='';document.getElementById('sessionExpiredNotice').classList.add('hidden');
     const now=new Date();if(!getBirthdaysOn(now.getMonth()+1,now.getDate()).length)setTimeout(()=>{if(state.authenticated)showWelcomeGreeting(state.loggedUser);},180);
   }catch(e){loginError('Não foi possível entrar. Confira usuário, senha e autorização.');const card=document.getElementById('loginCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');}
-  finally{btn.disabled=false;}
+  finally{
+    label.textContent='Entrar no Painel';
+    btn.disabled=false;
+  }
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => performLogout(false));
@@ -5158,7 +5171,7 @@ setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', true) === true);
 applyTheme();
 localStorage.removeItem('a2m_auth_v2');
 localStorage.removeItem('a2m_loggedUser');
-initSecureAuth();
+const authReady=initSecureAuth();
 </script>
 </body>
 </html>
