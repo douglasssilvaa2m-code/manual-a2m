@@ -3022,7 +3022,7 @@ function renderHomeView() {
         </div>
       </section>
 
-      ${isVisitor()?`<section class="m3-card visitor-study"><i data-lucide="book-open" aria-hidden="true"></i><div><strong>Modo de estudo · Somente leitura</strong><p>Consulte o manual, normas, scripts e ferramentas de apoio. Indicadores internos e gestão de dados não estão disponíveis neste perfil.</p></div><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>`:`${canViewPersonalProductivity()?`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section>`:''}
+      ${isVisitor()?`<section class="m3-card visitor-study"><i data-lucide="book-open" aria-hidden="true"></i><div><strong>Modo de estudo · Somente leitura</strong><p>Consulte o manual, normas, scripts e ferramentas de apoio. Indicadores internos e gestão de dados não estão disponíveis neste perfil.</p></div><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>`:`${canViewPersonalProductivity()?`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section><section class="recovery-goals m3-card" data-csat-panel="personal">${csatPanel()}</section>`:''}
       <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>`}
 
       ${pinnedList.length > 0 ? `
@@ -4056,13 +4056,13 @@ function renderApp() {
   renderSidebar();
 
   const main = document.getElementById('mainContent');
-  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(canViewPersonalProductivity() && !prodState.loaded && !prodState.loading) refreshProductivity(); }
+  if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(canViewPersonalProductivity() && !prodState.loaded && !prodState.loading) refreshProductivity(); if(csatPersonal() && !csatState.loaded && !csatState.loading) refreshCsat(); }
   else if (state.view === 'normas') main.innerHTML = renderNormasView();
   else if (state.view === 'juridico') main.innerHTML = renderJuridicoView();
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
   else if (state.view === 'feriados') main.innerHTML = renderFeriadosView();
   else if (state.view === 'prazos') main.innerHTML = renderPrazosView();
-  else if (state.view === 'supervisao') {main.innerHTML=renderSupervision();if(!supState.loaded&&!supState.loading)refreshSupervision();}
+  else if (state.view === 'supervisao') {main.innerHTML=renderSupervision();if(!supState.loaded&&!supState.loading)refreshSupervision();if(!csatState.loaded&&!csatState.loading)refreshCsat();}
   else if (state.view === 'acessos') {main.innerHTML=renderAccessView();if(!accessState.loaded&&!accessState.loading)refreshAccess();}
 
   if (window.lucide && window.lucide.createIcons) {
@@ -4433,7 +4433,7 @@ const labelMonth = p => new Date(p+'T12:00:00').toLocaleDateString('pt-BR',{mont
 const dateLabel = d => new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const currentMonth = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
 const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
-function resetGoalState(){ resetProductivity(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
+function resetGoalState(){ resetProductivity(); resetCsat(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
 function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
 function renderGoalPanel(){
   if(isVisitor())return '';
@@ -4997,6 +4997,61 @@ document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refres
 setInterval(()=>{if(canViewPersonalProductivity()&&state.view==='home'&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
 
 
+// CSAT: consulta mensal agregada; identidade e permissões são validadas pelo RLS.
+const csatState={rows:[],period:'',loaded:false,loading:false,error:'',generation:0};
+const csatPersonal=()=>canViewPersonalProductivity();
+const csatAllowed=()=>csatPersonal()||isSupervisor();
+const csatCount=r=>r.n1+r.n2+r.n3+r.n4+r.n5;
+// A divisão inteira preserva a precisão dos contadores e trunca, sem arredondar.
+const csatPercent=(n,d)=>{
+ if(!d)return '—';
+ const scaled=BigInt(n)*10000n/BigInt(d);
+ return (scaled/100n).toString()+','+(scaled%100n).toString().padStart(2,'0')+'%';
+};
+const csatAvg=r=>csatCount(r)?((r.n1+2*r.n2+3*r.n3+4*r.n4+5*r.n5)/csatCount(r)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+function resetCsat(){Object.assign(csatState,{rows:[],period:'',loaded:false,loading:false,error:'',generation:csatState.generation+1});}
+function csatMetric(name,value,sub=''){return '<div class="mg-kpi"><span>'+name+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
+function csatPanel(supervision=false){
+ if(supervision?!isSupervisor():!csatPersonal())return '';
+ const all=supervision?csatState.rows:csatState.rows.filter(r=>r.username===prodUser());
+ const months=[...new Set(all.map(r=>r.period))].sort().reverse();
+ const month=months.includes(csatState.period)?csatState.period:months[0]||'';
+ const rows=all.filter(r=>r.period===month);
+ const title=supervision?'CSAT da equipe':'Meu CSAT';
+ const header='<div class="mg-head"><div><h3 class="mg-title">'+title+'</h3><p class="mg-muted">Pesquisa de satisfação · Meta coletiva: 84,5%</p></div><button type="button" class="mg-button" data-csat-refresh>Atualizar</button></div>';
+ const opts=months.map(p=>'<option value="'+escapeHtml(p)+'" '+(p===month?'selected':'')+'>'+escapeHtml(labelMonth(p))+'</option>').join('');
+ const filter=months.length?'<div class="mg-toolbar"><label>Competência <select class="mg-select" data-csat-month>'+opts+'</select></label></div>':'';
+ if(csatState.error)return header+'<p class="mg-message mg-error" role="alert">'+escapeHtml(csatState.error)+'</p>';
+ if(!csatState.loaded)return header+'<p class="mg-muted">Consultando indicadores...</p>';
+ if(!rows.length)return header+filter+'<p class="mg-muted">Nenhum resultado publicado para esta conta.</p>';
+ const counts=rows.reduce((a,r)=>{for(const k of ['total','n1','n2','n3','n4','n5','answered','resolved','critical'])a[k]+=r[k];return a;},{total:0,n1:0,n2:0,n3:0,n4:0,n5:0,answered:0,resolved:0,critical:0});
+ const n=csatCount(counts);
+ let content=header+filter+'<div class="mg-kpis">'+csatMetric('CSAT',csatPercent(counts.n4+counts.n5,n),(counts.n4+counts.n5)+' de '+n+' avaliações com notas 4 e 5')+csatMetric('Avaliações',n)+csatMetric('Média',csatAvg(counts),'De 1 a 5')+csatMetric('Resolutividade',csatPercent(counts.resolved,counts.answered),counts.resolved+' de '+counts.answered+' respostas')+csatMetric('Pontos de atenção',counts.critical,'Nota 1 ou 2, ou necessidade não atendida')+'</div>';
+ if(supervision){
+  content+='<div class="mg-scroll"><table class="mg-table"><thead><tr><th>Operador</th><th>CSAT</th><th>Avaliações</th><th>Média</th><th>Resolutividade</th><th>Pontos de atenção</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+escapeHtml(AUTH_USERS[r.username]||r.username)+'</th><td>'+csatPercent(r.n4+r.n5,csatCount(r))+'</td><td>'+csatCount(r)+'</td><td>'+csatAvg(r)+'</td><td>'+csatPercent(r.resolved,r.answered)+'</td><td>'+r.critical+'</td></tr>').join('')+'</tbody></table></div>';
+ }else{
+  const labels=['Péssima','Ruim','Regular','Boa','Ótima'];
+  content+='<div class="mg-section"><h4>Distribuição das notas</h4>'+[5,4,3,2,1].map(k=>'<div class="sup-bar-row"><span>'+labels[k-1]+'</span><div class="sup-track"><div class="sup-fill" style="width:'+(n?100*counts['n'+k]/n:0)+'%"></div></div><strong>'+counts['n'+k]+'</strong></div>').join('')+'</div>';
+  content+='<div class="mg-section"><h4>Evolução mensal</h4>'+all.filter(r=>r.period<=month).slice(0,6).reverse().map(r=>'<div class="sup-bar-row"><span>'+escapeHtml(labelMonth(r.period))+'</span><div class="sup-track"><div class="sup-fill" style="width:'+(csatCount(r)?100*(r.n4+r.n5)/csatCount(r):0)+'%"></div></div><strong>'+csatPercent(r.n4+r.n5,csatCount(r))+'</strong></div>').join('')+'</div>';
+ }
+ return content+'<p class="mg-muted">Indicadores consolidados da Monitoria · Percentuais truncados em duas casas decimais, sem arredondamento.</p>';
+}
+function paintCsat(){for(const el of document.querySelectorAll('[data-csat-panel]'))el.innerHTML=csatPanel(el.dataset.csatPanel==='supervision');}
+async function refreshCsat(){
+ if(!csatAllowed()||!sb||csatState.loading)return;
+ const gen=csatState.generation;csatState.loading=true;csatState.error='';paintCsat();
+ try{
+  let q=sb.from('a2m_csat_monthly').select('period,username,total,n1,n2,n3,n4,n5,answered,resolved,critical,updated_at').order('period',{ascending:false}).limit(1000);
+  if(!isSupervisor())q=q.eq('username',prodUser());
+  const {data,error}=await q;if(error)throw error;
+  if(gen!==csatState.generation)return;
+  csatState.rows=data||[];csatState.loaded=true;
+ }catch(e){if(gen===csatState.generation){csatState.rows=[];csatState.error='Não foi possível consultar o CSAT.';csatState.loaded=false;}}
+ finally{if(gen===csatState.generation){csatState.loading=false;paintCsat();}}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-csat-refresh]'))void refreshCsat();});
+document.addEventListener('change',e=>{if(e.target.matches('[data-csat-month]')&&csatAllowed()){csatState.period=e.target.value;paintCsat();}});
+
 function markFloatingDock(key){
  const dock=document.getElementById('floatingDock');
  dock.querySelectorAll('[data-dock]').forEach(b=>{const active=b.dataset.dock===key;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');});
@@ -5135,7 +5190,7 @@ function renderSupervision(){
  <section class="mg-section"><div class="mg-subhead"><h4>Evolução mensal</h4><small class="mg-muted">Até 6 competências publicadas</small></div><div class="sup-bars">${trend.map(r=>`<div class="sup-trend-row"><span>${escapeHtml(labelMonth(r.month))}</span><div class="sup-dual"><div class="sup-track"><div class="sup-fill target" style="width:${supWidth(r.target,maxTrend)}%"></div></div><div class="sup-track"><div class="sup-fill actual" style="width:${supWidth(r.recovered,maxTrend)}%"></div></div></div><strong>${r.count?money(r.recovered):'—'}</strong></div>`).join('')}</div><p class="sup-legend">Cinza: meta · Verde-petróleo: recebido. Comparação de valores acumulados publicados, não de dias equivalentes.</p></section>
  <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(r=>{const m=r.metric;return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(AUTH_USERS[r.username]||r.username)}</button></th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td><td>${status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
  ${person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(AUTH_USERS[person])}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
- <div class="access-info"><i data-lucide="info"></i><p>Fonte: aba PRODUTIVIDADE MM.AAAA. Os totais gerais usam os consolidados da planilha, que podem divergir da soma por empreendimento. Sem dados não equivale a zero. O painel não contém comissões nem registros de transações individuais.</p></div></div>`;
+ <section class="mg-section" data-csat-panel="supervision">${csatPanel(true)}</section><div class="access-info"><i data-lucide="info"></i><p>Fonte: aba PRODUTIVIDADE MM.AAAA. Os totais gerais usam os consolidados da planilha, que podem divergir da soma por empreendimento. Sem dados não equivale a zero. O painel não contém comissões nem registros de transações individuais.</p></div></div>`;
 }
 function paintSupervision(){if(isSupervisor()&&state.view==='supervisao'){document.getElementById('mainContent').innerHTML=renderSupervision();if(window.lucide)window.lucide.createIcons();}}
 document.addEventListener('change',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const key={supMonth:'month',supPerson:'person',supDevelopment:'development'}[e.target.id];if(key){supState[key]=e.target.value;paintSupervision();}});
@@ -5159,6 +5214,7 @@ async function refreshSupervision(){
  finally{if(gen===supState.generation){supState.loading=false;paintSupervision();}}
 }
 setInterval(()=>{if(state.view==='supervisao'&&isSupervisor()&&!document.activeElement?.closest('.sup-filters'))refreshSupervision();},60000);
+setInterval(()=>{if(csatAllowed() && ['home','supervisao'].includes(state.view))refreshCsat();},60000);
 
 
 const noticeState={rows:[],unread:0,filter:'all',error:'',ready:false,generation:0,busy:false,marking:false,channel:null,timer:null,pending:false,limit:100};
