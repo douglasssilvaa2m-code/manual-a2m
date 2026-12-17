@@ -1,4 +1,4 @@
-const CACHE = "a2m-v8";
+const CACHE = "a2m-v9";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const AVATAR_FILE = new URL("./avatars.png", self.registration.scope);
 const AVATAR_URL = new URL("?v=2", AVATAR_FILE).href;
@@ -66,4 +66,29 @@ self.addEventListener("fetch", e => {
       })
       .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
   );
+});
+
+
+// Mensagem genérica: nenhum valor, nome de cliente ou indicador individual.
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data?.json() || {}; } catch {}
+  const titles = ["CSAT atualizado","Produtividade atualizada","Metas atualizadas","Manual atualizado","Novo comunicado"];
+  const title = titles.includes(payload.title) ? payload.title : "Manual A2M";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: "Abra o Manual A2M para consultar a atualização.",
+    icon: new URL("./icon-192.png", self.registration.scope).href,
+    tag: typeof payload.tag === "string" ? payload.tag.slice(0,100) : "a2m-update",
+    data: { type: "A2M_PUSH_OPEN" }
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const scope = self.registration.scope;
+    const pages = await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const page = pages.find(c => c.url.startsWith(scope));
+    if (page) { await page.focus(); page.postMessage({type:"A2M_PUSH_OPEN"}); return; }
+    await self.clients.openWindow(new URL("./index.html?a2m_notice=1",scope).href);
+  })());
 });

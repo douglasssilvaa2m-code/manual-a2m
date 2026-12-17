@@ -1371,6 +1371,10 @@ html.dark[data-a2m-palette="forest"]{--a2m-muted:var(--a2m-light);--md-surface-c
             <section id="noticePanel" class="notice-panel" aria-label="Central de notificações" hidden>
               <div class="notice-heading"><div><div class="notice-kicker">CENTRAL DE ATUALIZAÇÕES</div><h2>Notificações</h2><p id="noticeSummary"></p></div><button id="noticeClose" type="button" class="notice-close" aria-label="Fechar notificações"><i data-lucide="x"></i></button></div>
               <div class="notice-toolbar"><button type="button" data-notice-filter="all" aria-pressed="true">Todas</button><button type="button" data-notice-filter="unread" aria-pressed="false">Não lidas</button><button type="button" id="noticeReadAll">Marcar todas como lidas</button></div>
+              <div id="devicePushControls" class="notice-toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--glass-edge)" hidden>
+                <button type="button" id="devicePushBtn" disabled>Ativar notificações do dispositivo</button>
+                <small id="devicePushStatus" role="status" style="color:var(--pv-text);font-size:.75rem"></small>
+              </div>
               <div id="noticeList" class="notice-list"></div>
               <div class="notice-footer">Histórico de atualizações · Últimas 100 notificações</div>
             </section>
@@ -2392,15 +2396,16 @@ function activateUser(user){
   const key=user?.app_metadata?.a2m_username;
   if(!isAuthorizedLogin(key)||user.email?.toLowerCase()!==key+'@'+LOGIN_DOMAIN)throw Error('Acesso ainda não liberado pelo administrador.');
   verifiedUser=user;myAvatarId=0;state.authenticated=true;state.loggedUser=displayUser(key);state.agentName=state.loggedUser;state.lastActivity=Date.now();
-  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();if(!isVisitor())startAccessTracking();startNotices();void loadAvatar();void edStart();
+  saveStorage('a2m_agentName',state.agentName);saveStorage('a2m_lastActivity',state.lastActivity);state.view='home';resetGoalState();resetAccessState();clearSupervision();updateAuthUI();if(!isVisitor())startAccessTracking();startNotices();void syncDevicePush();void loadAvatar();void edStart();if(new URL(location.href).searchParams.get('a2m_notice')==='1'){const u=new URL(location.href);u.searchParams.delete('a2m_notice');history.replaceState(null,'',u);setNoticeOpen(true);}
 }
 async function initSecureAuth(){
   updateAuthUI();
   if(!sb){loginError(configured?'Não foi possível carregar o serviço de autenticação.':'Configuração inicial pendente: informe a URL e a chave publicável do Supabase no HTML.');return;}
   try{
     const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
-    if(session){const last=loadStorage('a2m_lastActivity',0);if(last&&Date.now()-last>SESSION_TIMEOUT_MS){await sb.auth.signOut({scope:'local'});}else{const {data:{user},error}=await sb.auth.getUser();if(error)throw error;activateUser(user);}}
+    if(session){const last=loadStorage('a2m_lastActivity',0);if(last&&Date.now()-last>SESSION_TIMEOUT_MS){await stopDevicePush();await sb.auth.signOut({scope:'local'});}else{const {data:{user},error}=await sb.auth.getUser();if(error)throw error;activateUser(user);}}else{void stopDevicePush();}
   }catch(e){
+    void stopDevicePush();
     try{await sb.auth.signOut({scope:'local'});}catch(error){console.warn('Encerramento da sessão anterior',error);}
     loginError('Não foi possível restaurar a sessão. Entre novamente.');
   }
@@ -2685,6 +2690,7 @@ async function performLogout(expired, alreadySignedOut=false) {
   stopAccessTracking();
   stopNotices();
   edReset();
+  await stopDevicePush();
   try {
     if(sb && !alreadySignedOut){
       if(state.authenticated&&!isVisitor())await Promise.race([recordAccessEvent(expired?'timeout':'logout',false),new Promise(resolve=>setTimeout(resolve,2500))]);
@@ -5238,7 +5244,7 @@ function setNoticeOpen(open){
  if(open&&!state.authenticated)return;
  document.getElementById('noticePanel').hidden=!open;
  document.getElementById('noticeBell').setAttribute('aria-expanded',String(open));
- if(open){setProfileOpen(false);paintNotices();void refreshNotices();}
+ if(open){setProfileOpen(false);paintNotices();void refreshNotices();void syncDevicePush();}
 }
 async function refreshNotices(){
  const n=noticeState;if(!state.authenticated||!sb)return;
@@ -5435,6 +5441,103 @@ setSidebarCollapsed(loadStorage('a2m_sidebarCollapsed', true) === true);
 applyTheme();
 localStorage.removeItem('a2m_auth_v2');
 localStorage.removeItem('a2m_loggedUser');
+
+// Web Push: a inscrição pertence ao login autenticado e ao navegador/dispositivo.
+const devicePush={reg:null,sub:null,key:null,enabled:false,busy:false,revision:0,error:''};
+const pushAvailable=()=>window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function paintDevicePush(){
+ const wrap=document.getElementById('devicePushControls'),btn=document.getElementById('devicePushBtn'),msg=document.getElementById('devicePushStatus');
+ if(!wrap||!btn||!msg)return;
+ const allowed=state.authenticated&&!isVisitor();
+ wrap.hidden=!allowed;wrap.style.display=allowed?'flex':'none';
+ if(!allowed)return;
+ btn.textContent=devicePush.enabled?'Desativar notificações do dispositivo':'Ativar notificações do dispositivo';
+ btn.disabled=devicePush.busy||!pushAvailable()||!devicePush.key||Notification.permission==='denied';
+ msg.textContent=devicePush.error||(devicePush.busy?'Aguarde...':!pushAvailable()?'Este dispositivo não oferece Web Push. No iPhone, instale o Manual na tela de início.':Notification.permission==='denied'?'Notificações bloqueadas nas configurações do sistema/navegador.':devicePush.enabled?'Ativadas neste dispositivo.':devicePush.key?'Receba avisos fora do Manual.':'Configuração do envio pendente.');
+}
+async function pushRegistration(){
+ const r=await navigator.serviceWorker.getRegistration();
+ if(r?.active)return r;
+ return Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker indisponível. Recarregue o Manual.')),4500))]);
+}
+function vapidBytes(key){
+ const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function unregisterDevice(reg,sub){
+ if(!sub)return;
+ // Desative localmente mesmo que a sessão tenha expirado ou o servidor esteja indisponível.
+ try{if(sb)await Promise.race([sb.rpc('a2m_push_unregister',{p_endpoint:sub.endpoint}),new Promise(resolve=>setTimeout(resolve,2500))]);}catch{}
+ try{await Promise.race([sub.unsubscribe(),new Promise(resolve=>setTimeout(resolve,2500))]);}catch{}
+}
+async function stopDevicePush(){
+ devicePush.revision++;Object.assign(devicePush,{reg:null,sub:null,key:null,enabled:false,busy:false,error:''});
+ try{
+  if(pushAvailable()){
+   const reg=await navigator.serviceWorker.getRegistration();
+   if(reg)await unregisterDevice(reg,await reg.pushManager.getSubscription());
+  }
+ }catch{}
+ try{localStorage.removeItem('a2m_push_owner');}catch{}
+ const wrap=document.getElementById('devicePushControls');if(wrap){wrap.hidden=true;wrap.style.display='none';}
+}
+async function syncDevicePush(){
+ if(!state.authenticated||isVisitor()||!pushAvailable()||!sb){paintDevicePush();return;}
+ if(devicePush.busy)return;
+ const gen=++devicePush.revision,user=verifiedUser?.id;
+ devicePush.busy=true;devicePush.error='';paintDevicePush();
+ try{
+  const reg=await pushRegistration();let sub=await reg.pushManager.getSubscription();
+  let owner='';try{owner=localStorage.getItem('a2m_push_owner')||'';}catch{}
+  if(owner&&owner!==user&&sub){await unregisterDevice(reg,sub);sub=await reg.pushManager.getSubscription();}
+  const {data,error}=await sb.rpc('a2m_push_status',{p_endpoint:sub?.endpoint??null});
+  if(error)throw error;
+  if(gen!==devicePush.revision||verifiedUser?.id!==user)return;
+  Object.assign(devicePush,{reg,sub,key:data?.key??null,enabled:!!(sub&&data?.registered&&Notification.permission==='granted')});
+  if(devicePush.enabled){try{localStorage.setItem('a2m_push_owner',user);}catch{}}
+ }catch(e){if(gen===devicePush.revision){devicePush.key=null;devicePush.enabled=false;devicePush.error='Notificações do dispositivo indisponíveis. Confira a configuração.';}}
+ finally{if(gen===devicePush.revision){devicePush.busy=false;paintDevicePush();}}
+}
+async function toggleDevicePush(){
+ if(devicePush.busy||!devicePush.key||!state.authenticated||isVisitor()||!pushAvailable())return;
+ const gen=++devicePush.revision,user=verifiedUser?.id;
+ devicePush.busy=true;devicePush.error='';paintDevicePush();
+ let sub=null,created=false;
+ try{
+  if(devicePush.enabled){
+   const {error}=await sb.rpc('a2m_push_unregister',{p_endpoint:devicePush.sub.endpoint});
+   if(error)throw error;
+   await devicePush.sub.unsubscribe();
+   try{localStorage.removeItem('a2m_push_owner');}catch{}
+   devicePush.enabled=false;devicePush.sub=null;
+   showToast('Notificações do dispositivo desativadas.');
+  }else{
+   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(permission!=='granted')throw Error('Permissão não concedida.');
+   if(gen!==devicePush.revision||verifiedUser?.id!==user)return;
+   const reg=devicePush.reg||await pushRegistration();sub=await reg.pushManager.getSubscription();
+   if(sub&&sub.options.applicationServerKey){
+    const a=new Uint8Array(sub.options.applicationServerKey),b=vapidBytes(devicePush.key);
+    if(a.length!==b.length||a.some((n,i)=>n!==b[i])){await unregisterDevice(reg,sub);sub=null;}
+   }
+   if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(devicePush.key)});created=true;}
+   if(gen!==devicePush.revision||verifiedUser?.id!==user){if(created)await sub.unsubscribe();return;}
+   const {error}=await sb.rpc('a2m_push_register',{p_subscription:sub.toJSON()});
+   if(error)throw error;
+   if(gen!==devicePush.revision||verifiedUser?.id!==user){if(created)await sub.unsubscribe();return;}
+   devicePush.sub=sub;devicePush.enabled=true;try{localStorage.setItem('a2m_push_owner',user);}catch{}
+   showToast('Notificações do dispositivo ativadas.');
+  }
+ }catch(e){
+  if(created&&sub){try{await sub.unsubscribe();}catch{}}
+  if(gen===devicePush.revision)devicePush.error=e?.message==='Permissão não concedida.'?e.message:'Não foi possível alterar as notificações. Tente novamente.';
+ }finally{if(gen===devicePush.revision){devicePush.busy=false;paintDevicePush();}}
+}
+document.getElementById('devicePushBtn').addEventListener('click',()=>void toggleDevicePush());
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type==='A2M_PUSH_OPEN'&&state.authenticated){setNoticeOpen(true);void refreshNotices();}
+});
+
 const authReady=initSecureAuth();
 </script>
 </body>
