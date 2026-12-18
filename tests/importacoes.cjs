@@ -30,23 +30,38 @@ function workbook(rows) {
   const block=[['Meta individual por empreendimento',...api.PROD_DEVELOPMENTS],
     ['Douglas',...eight(10)],['Realizado',...eight(7)],['Não realizado/Realizado',...eight(3)],
     ['Meta individual','Total','Realizado','Não realizado'],['Douglas',80,56,24]];
-  function check(rows,goal,error) {
+  const worker={};
+  let resultBook;
+  worker.postMessage=book=>{resultBook=book;};
+  new Function('self','fetch',fs.readFileSync('excel-worker.js','utf8'))(
+    worker,async()=>new Response(fs.readFileSync('excel.wasm')));
+  async function check(rows,goal,error) {
     const wb=workbook(goal?rows:rows.map(r=>[...Array(7),...r]));
     const run=e=>goal?api.parseGoalRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null}),e):api.parseProductivity(wb,e);
-    if(error){for(const e of [null,engine])assert.throws(()=>run(e),error);return;}
+    const file=new Blob([XLSX.write(wb,{type:'buffer',bookType:'xlsx',compression:true})]);
+    await worker.onmessage({data:{file,productivity:!goal}});
+    assert(resultBook,'Calamine deve reconhecer a planilha');
+    const rust=()=>goal?api.parseGoalRows(resultBook.Sheets[resultBook.SheetNames[0]],engine)
+      :api.parseProductivity({...resultBook,calamine:true},engine);
+    if(error){
+      for(const e of [null,engine])assert.throws(()=>run(e),error);
+      assert.throws(rust,error);
+      return;
+    }
     const result=run(engine);
     assert.deepEqual(result,run(null));
+    assert.deepEqual(result,rust());
     return result;
   }
-  assert.equal(check(goals,true).payload.total.meta,30.5);
-  check([...goals.slice(0,-1),['Total',11,4,30.5,5]],true,/Total da faixa/);
-  check([...goals.slice(0,-1),['Total',10.5,4,32,5]],true,/Total de meta/);
-  assert.deepEqual(check(block,false).missing,['Outro']);
-  check([...block,...block],false,/Operador repetido/);
-  check([...block.slice(0,-1),['Douglas',80,56,25]],false,/Saldo inconsistente/);
-  assert.equal(check([...block.slice(0,-1),['Douglas',81,56,25]],false).warnings.length,1);
+  assert.equal((await check(goals,true)).payload.total.meta,30.5);
+  await check([...goals.slice(0,-1),['Total',11,4,30.5,5]],true,/Total da faixa/);
+  await check([...goals.slice(0,-1),['Total',10.5,4,32,5]],true,/Total de meta/);
+  assert.deepEqual((await check(block,false)).missing,['Outro']);
+  await check([...block,...block],false,/Operador repetido/);
+  await check([...block.slice(0,-1),['Douglas',80,56,25]],false,/Saldo inconsistente/);
+  assert.equal((await check([...block.slice(0,-1),['Douglas',81,56,25]],false)).warnings.length,1);
   const bad=structuredClone(block);
   bad[3][1]=4;
-  check(bad,false,/Saldo por empreendimento/);
+  await check(bad,false,/Saldo por empreendimento/);
   console.log('OK: 8 cenários XLSX em WASM e JavaScript');
 })();

@@ -1,0 +1,30 @@
+name: Compilar leitor XLSX para teste
+on:
+  push:
+    branches: [feature/rust-wasm-importacoes]
+permissions:
+  contents: read
+jobs:
+  excel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+      - run: sh rust/build.sh
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual-a2m-teste-xlsx
+          retention-days: 7
+          path: |
+            index.html
+            excel-worker.js
+            sw.js
+            *.wasm
+            manifest.json
+            *.png
+            *.webp
