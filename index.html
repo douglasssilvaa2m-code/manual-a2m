@@ -4496,15 +4496,47 @@ function amount(value,blank=false){
   return n;
 }
 function roundMoney(n){return Math.round((n+Number.EPSILON)*100)/100;}
-function validateGoalPayload(p){
+// O SheetJS lê a planilha. O módulo financeiro é carregado sob demanda.
+let importMathPromise;
+function loadImportMath(){
+  if(!importMathPromise){
+    importMathPromise=(async()=>{
+      const response=await fetch('./importacoes.wasm?v=1',{signal:AbortSignal.timeout(4000)});
+      if(!response.ok)throw Error('WASM indisponível');
+      const {instance}=await WebAssembly.instantiate(await response.arrayBuffer());
+      const api=instance.exports;
+      const buffer=new Float64Array(api.memory.buffer,api.values_ptr(),100);
+      if(!api.total_ok(0,0,0)||!api.balance_ok(1,1,0))throw Error('WASM incompatível');
+      return {api,buffer};
+    })().catch(()=>{
+      importMathPromise=null;
+      console.warn('Importação em modo JavaScript.');
+      return null;
+    });
+  }
+  return importMathPromise;
+}
+function totalMatches(engine,values,expected,tolerance){
+  if(engine && values.length<=engine.buffer.length){
+    engine.buffer.set(values);
+    return !!engine.api.total_ok(values.length,expected,tolerance);
+  }
+  return Math.abs(values.reduce((a,v)=>a+v,0)-expected)<=tolerance;
+}
+function balanceMatches(engine,target,recovered,balance){
+  if(!Number.isFinite(balance))return false;
+  return engine ? !!engine.api.balance_ok(target,recovered,balance)
+                : Math.abs(balance-(target-recovered))<=.03;
+}
+function validateGoalPayload(p,engine=null){
   if(!p || !Array.isArray(p.rows)||p.rows.length<1||p.rows.length>100||!p.total)throw Error('Estrutura de metas inválida.');
   const check=(x)=>{if(!x||typeof x.name!=='string'||x.name.length>150||typeof x.meta!=='number'||typeof x.recovered!=='number'||!Number.isFinite(x.meta)||!Number.isFinite(x.recovered)||x.meta<0||x.recovered<0||!Array.isArray(x.bands)||x.bands.length>30)throw Error('Linha inválida.');for(const b of x.bands){if(typeof b.label!=='string'||b.label.length>60||!['meta','recovered'].every(k=>b[k]===null||(typeof b[k]==='number'&&Number.isFinite(b[k])&&b[k]>=0))||(b.meta===null)!==(b.recovered===null))throw Error('Faixa inválida.');}};
   p.rows.forEach(check);check(p.total);
   if(new Set(p.rows.map(r=>normalizeText(r.name))).size!==p.rows.length)throw Error('Empreendimentos duplicados.');
-  for(const k of ['meta','recovered'])if(Math.abs(p.rows.reduce((a,r)=>a+r[k],0)-p.total[k])>Math.max(.02,p.rows.length*.01))throw Error('Total de '+k+' não confere com os empreendimentos.');
+  for(const k of ['meta','recovered'])if(!totalMatches(engine,p.rows.map(r=>r[k]),p.total[k],Math.max(.02,p.rows.length*.01)))throw Error('Total de '+k+' não confere com os empreendimentos.');
   return p;
 }
-function parseGoalRows(rows){
+function parseGoalRows(rows,engine=null){
   const norm=x=>normalizeText(String(x??'')).trim().replace(/\s+/g,' ');
   const head=rows.findIndex(r=>norm(r[0])==='condominio'&&r.some(x=>norm(x)==='meta (r$)')&&r.some(x=>norm(x)==='recuperado (r$)'));
   if(head<1)throw Error('Modelo não reconhecido: cabeçalhos Condomínio, Meta (R$) e Recuperado (R$) são obrigatórios.');
@@ -4527,8 +4559,8 @@ function parseGoalRows(rows){
     if(norm(name)==='total')total=item;else entries.push(item);
   }
   if(!total)throw Error('Linha Total obrigatória não encontrada.');
-  const payload=validateGoalPayload({rows:entries,total});
-  for(const b of total.bands){for(const k of ['meta','recovered']){const values=entries.map(r=>r.bands.find(x=>x.label===b.label)?.[k]).filter(v=>v!==null&&v!==undefined);if(b[k]===null?values.length>0:Math.abs(values.reduce((a,v)=>a+v,0)-b[k])>Math.max(.02,entries.length*.01))throw Error('Total da faixa '+b.label+' não confere.');}}
+  const payload=validateGoalPayload({rows:entries,total},engine);
+  for(const b of total.bands){for(const k of ['meta','recovered']){const values=entries.map(r=>r.bands.find(x=>x.label===b.label)?.[k]).filter(v=>v!==null&&v!==undefined);if(b[k]===null?values.length>0:!totalMatches(engine,values,b[k],Math.max(.02,entries.length*.01)))throw Error('Total da faixa '+b.label+' não confere.');}}
   let detected='';const start=footer.match(/depois de\s+01\/(\d{2})\/(\d{4})/i);const end=footer.match(/antes de\s+01\/(\d{2})\/(\d{4})/i);
   if(start&&end){const m=Number(start[1]),y=Number(start[2]);if(m>=1&&m<=12&&Number(end[1])===(m===12?1:m+1)&&Number(end[2])===(m===12?y+1:y))detected=start[2]+'-'+start[1];}
   return {payload,detected,month:detected||currentMonth()};
@@ -4542,7 +4574,7 @@ async function importGoal(file){
     const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array'});
     const candidates=wb.SheetNames.map(n=>({name:n,rows:window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null,raw:true,blankrows:false})})).filter(x=>x.rows.some(r=>normalizeText(String(r[0]??'')).trim()==='condominio'));
     if(candidates.length!==1)throw Error('A planilha deve conter exatamente uma aba com o modelo de metas.');
-    const parsed=parseGoalRows(candidates[0].rows);
+    const parsed=parseGoalRows(candidates[0].rows,await loadImportMath());
     if(gen===goalState.generation&&isGoalAdmin())goalState.draft={...parsed,filename:file.name.slice(0,200)};
   }catch(e){if(gen===goalState.generation)goalState.error=String(e.message||e);}
   finally{if(gen===goalState.generation){goalState.busy=false;paintGoals();}}
@@ -4920,7 +4952,7 @@ const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,
 const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
 function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
 function prodKey(x){return normalizeText(String(x??'')).trim().replace(/\s+/g,' ').toUpperCase();}
-function parseProductivity(workbook){
+function parseProductivity(workbook,engine=null){
  const options=workbook.SheetNames.map(n=>({n,m:n.match(/^\s*PRODUTIVIDADE\s+(0[1-9]|1[0-2])\.(20\d{2})\s*$/i)})).filter(x=>x.m);
  if(!options.length)throw Error('Aba PRODUTIVIDADE MM.AAAA não encontrada.');
  if(options.length!==1)throw Error('Mantenha apenas uma aba PRODUTIVIDADE MM.AAAA no arquivo de importação.');
@@ -4934,19 +4966,19 @@ function parseProductivity(workbook){
   if(!username)throw Error('Operador não identificado: '+label+'.');
   if(found.has(username))throw Error('Operador repetido: '+label+'.');
   const target=roundMoney(amount(get(r+1,8))), recovered=roundMoney(amount(get(r+1,9)));
-  const balance=get(r+1,10);if(typeof balance!=='number'||Math.abs(balance-(target-recovered))>.03)throw Error('Saldo inconsistente ou fórmula sem resultado salvo: '+label+'.');
+  const balance=get(r+1,10);if(!balanceMatches(engine,target,recovered,balance))throw Error('Saldo inconsistente ou fórmula sem resultado salvo: '+label+'.');
   if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
   const byName=new Map();
   for(let i=0;i<8;i++){
    const c=i+8,name=prodKey(get(r-4,c));
    if(!PROD_DEVELOPMENTS.includes(name)||byName.has(name))throw Error('Empreendimento inválido ou repetido: '+name+' ('+label+').');
    const t=roundMoney(amount(get(r-3,c))),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
-   if(typeof b!=='number'||!Number.isFinite(b)||Math.abs(b-(t-v))>.03)throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Salve a planilha recalculada.');
+   if(!balanceMatches(engine,t,v,b))throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Salve a planilha recalculada.');
    byName.set(name,{name,target:t,recovered:v});
   }
   const developments=PROD_DEVELOPMENTS.map(name=>byName.get(name));
-  if(Math.abs(developments.reduce((a,b)=>a+b.target,0)-target)>.03)warnings.push(AUTH_USERS[username]+': meta consolidada difere da soma por empreendimento.');
-  if(Math.abs(developments.reduce((a,b)=>a+b.recovered,0)-recovered)>.03)warnings.push(AUTH_USERS[username]+': realizado consolidado difere da soma por empreendimento.');
+  if(!totalMatches(engine,developments.map(d=>d.target),target,.03))warnings.push(AUTH_USERS[username]+': meta consolidada difere da soma por empreendimento.');
+  if(!totalMatches(engine,developments.map(d=>d.recovered),recovered,.03))warnings.push(AUTH_USERS[username]+': realizado consolidado difere da soma por empreendimento.');
   found.set(username,{period,username,target,recovered,developments});
  }
  if(!found.size)throw Error('Nenhum bloco Meta Individual reconhecido.');
@@ -4986,7 +5018,7 @@ async function refreshProductivity(){
 async function importProductivity(file){
  if(!isGoalAdmin()||!file||prodState.busy||prodState.loading)return;
  const gen=prodState.generation;prodState.busy=true;prodState.draft=null;prodState.error='';prodState.notice='';paintProductivity();
- try{if(!/\.xlsx$/i.test(file.name)||file.size>20*1024*1024)throw Error('Selecione um XLSX de até 20 MB.');if(!window.XLSX)throw Error('Leitor Excel indisponível.');const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:false,cellStyles:false});const draft=parseProductivity(wb);if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
+ try{if(!/\.xlsx$/i.test(file.name)||file.size>20*1024*1024)throw Error('Selecione um XLSX de até 20 MB.');if(!window.XLSX)throw Error('Leitor Excel indisponível.');const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:false,cellStyles:false});const draft=parseProductivity(wb,await loadImportMath());if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
  catch(e){if(gen===prodState.generation)prodState.error=String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();}}
 }

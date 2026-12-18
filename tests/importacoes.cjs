@@ -1,0 +1,52 @@
+// Execute na raiz com Node 20+ e o caminho do SheetJS 0.20.3.
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const XLSX = require(require('node:path').resolve(process.argv[2]));
+const html = fs.readFileSync('index.html','utf8');
+function section(start, end) {
+  const i = html.indexOf(start), j = html.indexOf(end,i);
+  assert(i >= 0 && j > i);
+  return html.slice(i,j);
+}
+const api = new Function('window','fetch','AUTH_USERS','normalizeText','currentMonth',
+  section('function amount(', 'async function importGoal') +
+  section('const PRODUCTIVITY_NAMES', 'const prodState=') +
+  section('function prodKey(', 'async function importProductivity') +
+  'return {parseGoalRows,parseProductivity,loadImportMath,PROD_DEVELOPMENTS};'
+)({XLSX},async()=>new Response(fs.readFileSync('importacoes.wasm')),
+  {'douglas.silva':'Douglas','outro':'Outro'},
+  s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),()=> '2026-12');
+function workbook(rows) {
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'PRODUTIVIDADE 12.2026');
+  return XLSX.read(XLSX.write(wb,{type:'buffer',bookType:'xlsx'}),{cellFormula:false,cellStyles:false});
+}
+(async()=>{
+  const engine=await api.loadImportMath();
+  assert(engine);
+  const goals=[['','Faixa',null,'Total'],['Condomínio','Meta (R$)','Recuperado (R$)','Meta (R$)','Recuperado (R$)'],
+    ['A','R$ 10,50',4,10.5,4],['B',null,null,20,1],['Total',10.5,4,30.5,5]];
+  const eight=n=>Array(8).fill(n);
+  const block=[['Meta individual por empreendimento',...api.PROD_DEVELOPMENTS],
+    ['Douglas',...eight(10)],['Realizado',...eight(7)],['Não realizado/Realizado',...eight(3)],
+    ['Meta individual','Total','Realizado','Não realizado'],['Douglas',80,56,24]];
+  function check(rows,goal,error) {
+    const wb=workbook(goal?rows:rows.map(r=>[...Array(7),...r]));
+    const run=e=>goal?api.parseGoalRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null}),e):api.parseProductivity(wb,e);
+    if(error){for(const e of [null,engine])assert.throws(()=>run(e),error);return;}
+    const result=run(engine);
+    assert.deepEqual(result,run(null));
+    return result;
+  }
+  assert.equal(check(goals,true).payload.total.meta,30.5);
+  check([...goals.slice(0,-1),['Total',11,4,30.5,5]],true,/Total da faixa/);
+  check([...goals.slice(0,-1),['Total',10.5,4,32,5]],true,/Total de meta/);
+  assert.deepEqual(check(block,false).missing,['Outro']);
+  check([...block,...block],false,/Operador repetido/);
+  check([...block.slice(0,-1),['Douglas',80,56,25]],false,/Saldo inconsistente/);
+  assert.equal(check([...block.slice(0,-1),['Douglas',81,56,25]],false).warnings.length,1);
+  const bad=structuredClone(block);
+  bad[3][1]=4;
+  check(bad,false,/Saldo por empreendimento/);
+  console.log('OK: 8 cenários XLSX em WASM e JavaScript');
+})();
