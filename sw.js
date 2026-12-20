@@ -1,4 +1,4 @@
-const CACHE = "a2m-v9";
+const CACHE = "a2m-v10";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const AVATAR_FILE = new URL("./avatars.png", self.registration.scope);
 const AVATAR_URL = new URL("?v=2", AVATAR_FILE).href;
@@ -57,15 +57,23 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  e.respondWith(
-    fetch(e.request, { cache: "no-cache" })
-      .then(r => {
-        const copy = r.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return r;
-      })
-      .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
-  );
+  const cache = caches.open(CACHE).catch(() => null);
+  const network = fetch(e.request, { cache: "no-cache" });
+  e.waitUntil(network.then(async response => {
+    if (!response.ok || response.status === 206) return;
+    const copy = response.clone();
+    await (await cache)?.put(e.request, copy);
+  }).catch(() => {}));
+  e.respondWith(network.then(async response => {
+    if (response.status < 500) return response;
+    return (await (await cache)?.match(e.request).catch(() => null)) || response;
+  }).catch(async () => {
+    const store = await cache;
+    const cached = await store?.match(e.request);
+    if (cached) return cached;
+    if (e.request.mode === "navigate") return (await store?.match("./index.html")) || Response.error();
+    return Response.error();
+  }));
 });
 
 

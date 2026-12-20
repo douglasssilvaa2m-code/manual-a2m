@@ -11,10 +11,10 @@ const clean=v=>{
  return v;
 };
 function constant(source,name){
+ const single=source.match(new RegExp('^const '+name+'\\s*=[ \t]*[^\n]+;[ \t]*$','m'));
+ if(single)return clean(vm.runInNewContext(single[0]+'\n'+name,Object.create(null),{timeout:1000}));
  const m=source.match(new RegExp('^const '+name+'\\s*=\\s*([\\s\\S]*?)^[\\]\\}];','m'));
  if(m)return clean(vm.runInNewContext(m[0]+'\n'+name,Object.create(null),{timeout:1000}));
- const single=source.match(new RegExp('^const '+name+'\\s*=\\s*[^\\n]+;','m'));
- if(single)return clean(vm.runInNewContext(single[0]+'\n'+name,Object.create(null),{timeout:1000}));
  throw Error('Constante editorial não encontrada: '+name);
 }
 function staticText(source,name){

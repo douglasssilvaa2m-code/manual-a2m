@@ -2411,7 +2411,7 @@ const state = {
   greeting: getAutoGreeting(),
   readSections: loadStorage('a2m_readSections', []),
   pinnedSections: loadStorage('a2m_pinnedSections', []),
-  calcDate: nowDate.toISOString().slice(0, 10),
+  calcDate: toIsoDate(nowDate),
   skipHolidaysInCalc: true,
   calYear: defaultCalYear,
   calMonth: defaultCalMonth,
@@ -4583,8 +4583,9 @@ async function refreshGoals({silent=false}={}){
   const gen=goalState.generation;
   goalState.loading=true; if(!silent){goalState.error='';paintGoals();}
   try{
-    const {data:h,error}=await sb.from('a2m_goal_publications').select('id,period,created_at,source_name').order('period',{ascending:false}).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100);
-    if(error) throw error;
+    const h=await monthlyRows(()=>sb.from('a2m_goal_publications').select('id,period,created_at,source_name')
+      .order('period',{ascending:false}).order('created_at',{ascending:false}).order('id',{ascending:false}),
+      ()=>gen===goalState.generation);
     if(gen!==goalState.generation) return;
     const latest=h[0];
     let chosen=goalState.selected===null?latest:h.find(x=>String(x.id)===String(goalState.selected));
@@ -4606,7 +4607,14 @@ async function refreshGoals({silent=false}={}){
 }
 function amount(value,blank=false){
   if(value===null || value===undefined || value==='') {if(blank)return null;throw Error('Valor de meta ausente.');}
-  let n=typeof value==='number'?value:Number(String(value).trim().replace(/R\$\s*/g,'').replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
+  let n=value;
+  if(typeof value!=='number'){
+    const raw=String(value).trim().replace(/^R\$\s*/i,'');
+    // Ponto com três dígitos mantém o padrão brasileiro de milhar.
+    if(/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(raw))n=Number(raw.replace(/\./g,'').replace(',','.'));
+    else if(/^\d+(?:,\d+|\.\d{1,2})?$/.test(raw))n=Number(raw.replace(',','.'));
+    else throw Error('Valor monetário inválido: '+String(value).slice(0,80));
+  }
   if(!Number.isFinite(n)||n<0||n>1e12)throw Error('Valor monetário inválido: '+String(value).slice(0,80));
   return n;
 }
@@ -5194,7 +5202,15 @@ function parseProductivity(workbook,engine=null){
  const get=workbook.calamine?(r,c)=>sheet.rows[r]?.[c-7]:(r,c)=>sheet[window.XLSX.utils.encode_cell({r,c})]?.v;
  const endRow=workbook.calamine?sheet.end:window.XLSX.utils.decode_range(sheet['!ref']).e.r; if(endRow>20000)throw Error('Aba acima do limite de linhas.');
  const found=new Map(), warnings=[],known=prodKnown(prodState.rows),names=new Set();
- for(let r=0;r<endRow;r++){
+ // Não publicar parcialmente quando outro bloco preenchido estiver danificado.
+ for(let r=0;r<=endRow;r++){
+  if(prodKey(get(r,7))==='META INDIVIDUAL POR EMPREENDIMENTO'&&prodKey(get(r+1,7))&&
+     !/^META INDIVIDUAL\*?$/.test(prodKey(get(r+4,7))))
+    throw Error('Resumo individual ausente ou inválido na linha '+(r+5)+'.');
+  if(/^META INDIVIDUAL\*?$/.test(prodKey(get(r,7)))&&
+     ((r>=3&&prodKey(get(r-3,7)))||prodKey(get(r+1,7)))&&
+     (prodKey(get(r,8))!=='TOTAL'||prodKey(get(r,9))!=='REALIZADO'||prodKey(get(r,10))!=='NAO REALIZADO'||!prodKey(get(r+1,7))))
+    throw Error('Resumo individual incompleto na linha '+(r+1)+'.');
   if(!/^META INDIVIDUAL\*?$/.test(prodKey(get(r,7)))||prodKey(get(r,8))!=='TOTAL'||prodKey(get(r,9))!=='REALIZADO'||prodKey(get(r,10))!=='NAO REALIZADO')continue;
   const raw=get(r+1,7), label=prodKey(raw);
   if(!label&&[8,9,10].every(c=>!String(get(r+1,c)??'').trim()))continue;
@@ -5250,10 +5266,28 @@ function renderProductivity(){
  ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} colaboradores identificados</strong>${prodPreviewInfo(draft)}<p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(prodDisplay(r.username))}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
 function paintProductivity(){paintSummary();const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
+async function monthlyRows(query,active){
+ const rows=[];
+ for(let offset=0;active();offset+=500){
+  const {data,error}=await query().range(offset,offset+499);
+  if(error)throw error;
+  if(!active())return [];
+  rows.push(...data);
+  if(data.length<500)return rows;
+ }
+ return [];
+}
 async function refreshProductivity(){
  if(!canViewPersonalProductivity()||!sb||prodState.loading||prodState.busy)return;
  const gen=prodState.generation;prodState.loading=true;paintProductivity();
- try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(![...prodState.rows,...csatState.rows].some(x=>x.period===prodState.month))prodState.month='';}
+ try{
+  const data=await monthlyRows(()=>{
+   const q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).order('username',{ascending:true});
+   return isGoalAdmin()?q:q.eq('username',prodUser());
+  },()=>gen===prodState.generation);
+  if(gen!==prodState.generation)return;
+  prodState.rows=data;prodState.loaded=true;prodState.error='';
+ }
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
 }
@@ -5295,7 +5329,7 @@ setInterval(()=>{if(canViewPersonalProductivity()&&['home','individual'].include
 
 
 // CSAT: consulta mensal agregada; identidade e permissões são validadas pelo RLS.
-const csatState={rows:[],period:'',loaded:false,loading:false,error:'',generation:0};
+const csatState={rows:[],teamPeriod:'',period:'',loaded:false,loading:false,error:'',generation:0};
 const csatPersonal=()=>canViewPersonalProductivity();
 const csatAllowed=()=>csatPersonal()||isSupervisor();
 const csatCount=r=>r.n1+r.n2+r.n3+r.n4+r.n5;
@@ -5306,20 +5340,21 @@ const csatPercent=(n,d)=>{
  return (scaled/100n).toString()+','+(scaled%100n).toString().padStart(2,'0')+'%';
 };
 const csatAvg=r=>csatCount(r)?((r.n1+2*r.n2+3*r.n3+4*r.n4+5*r.n5)/csatCount(r)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
-function resetCsat(){Object.assign(csatState,{rows:[],period:'',loaded:false,loading:false,error:'',generation:csatState.generation+1});}
+function resetCsat(){Object.assign(csatState,{rows:[],teamPeriod:'',period:'',loaded:false,loading:false,error:'',generation:csatState.generation+1});}
 function csatMetric(name,value,sub=''){return '<div class="mg-kpi"><span>'+name+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
 function csatPanel(supervision=false){
  if(supervision?!isSupervisor():!csatPersonal())return '';
  const person=individualUser();
  const all=supervision?csatState.rows:csatState.rows.filter(r=>r.username===person);
  const months=[...new Set([...all.map(r=>r.period),...(!supervision&&csatState.period?[csatState.period]:[])])].sort().reverse();
- const month=months.includes(csatState.period)?csatState.period:months[0]||'';
+ const selected=supervision?csatState.teamPeriod:csatState.period;
+ const month=months.includes(selected)?selected:months[0]||'';
  const rows=all.filter(r=>r.period===month);
  const title=supervision?'CSAT da equipe':person===prodUser()?'Meu CSAT':'CSAT · '+escapeHtml(prodDisplay(person));
- const header='<div class="mg-head"><div><h3 class="mg-title">'+title+'</h3><p class="mg-muted">Pesquisa de satisfação · Meta coletiva: 84,5%</p></div><button type="button" class="mg-button" data-csat-refresh>Atualizar</button></div>';
+ const header=(csatState.error&&csatState.loaded?'<p class="mg-message mg-error" role="status">Falha ao atualizar o CSAT. Exibindo a última consulta.</p>':'')+'<div class="mg-head"><div><h3 class="mg-title">'+title+'</h3><p class="mg-muted">Pesquisa de satisfação · Meta coletiva: 84,5%</p></div><button type="button" class="mg-button" data-csat-refresh>Atualizar</button></div>';
  const opts=months.map(p=>'<option value="'+escapeHtml(p)+'" '+(p===month?'selected':'')+'>'+escapeHtml(labelMonth(p))+'</option>').join('');
  const filter=months.length?'<div class="mg-toolbar"><label>Competência <select class="mg-select" data-csat-month>'+opts+'</select></label></div>':'';
- if(csatState.error)return header+'<p class="mg-message mg-error" role="alert">'+escapeHtml(csatState.error)+'</p>';
+ if(csatState.error&&!csatState.loaded)return header+'<p class="mg-message mg-error" role="alert">'+escapeHtml(csatState.error)+'</p>';
  if(!csatState.loaded)return header+'<p class="mg-muted">Consultando indicadores...</p>';
  if(!rows.length)return header+filter+'<p class="mg-muted">Nenhum resultado publicado para esta conta.</p>';
  const counts=rows.reduce((a,r)=>{for(const k of ['total','n1','n2','n3','n4','n5','answered','resolved','critical'])a[k]+=r[k];return a;},{total:0,n1:0,n2:0,n3:0,n4:0,n5:0,answered:0,resolved:0,critical:0});
@@ -5339,16 +5374,17 @@ async function refreshCsat(){
  if(!csatAllowed()||!sb||csatState.loading)return;
  const gen=csatState.generation;csatState.loading=true;csatState.error='';paintCsat();
  try{
-  let q=sb.from('a2m_csat_monthly').select('period,username,total,n1,n2,n3,n4,n5,answered,resolved,critical,updated_at').order('period',{ascending:false}).limit(1000);
-  if(!isSupervisor())q=q.eq('username',prodUser());
-  const {data,error}=await q;if(error)throw error;
+  const data=await monthlyRows(()=>{
+   const q=sb.from('a2m_csat_monthly').select('period,username,total,n1,n2,n3,n4,n5,answered,resolved,critical,updated_at').order('period',{ascending:false}).order('username',{ascending:true});
+   return isSupervisor()?q:q.eq('username',prodUser());
+  },()=>gen===csatState.generation);
   if(gen!==csatState.generation)return;
   csatState.rows=data||[];csatState.loaded=true;
- }catch(e){if(gen===csatState.generation){csatState.rows=[];csatState.error='Não foi possível consultar o CSAT.';csatState.loaded=false;}}
+ }catch(e){if(gen===csatState.generation){csatState.error='Não foi possível consultar o CSAT.';}}
  finally{if(gen===csatState.generation){csatState.loading=false;paintCsat();}}
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-csat-refresh]'))void refreshCsat();});
-document.addEventListener('change',e=>{if(e.target.matches('[data-csat-month]')&&csatAllowed()){csatState.period=e.target.value;paintCsat();}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-csat-month]')&&csatAllowed()){csatState[state.view==='supervisao'?'teamPeriod':'period']=e.target.value;paintCsat();}});
 
 function markFloatingDock(key){
  const dock=document.getElementById('floatingDock');
@@ -5512,7 +5548,7 @@ async function refreshSupervision(){
  finally{if(gen===supState.generation){supState.loading=false;paintSupervision();}}
 }
 setInterval(()=>{if(state.view==='supervisao'&&isSupervisor()&&!document.activeElement?.closest('.sup-filters'))refreshSupervision();},60000);
-setInterval(()=>{if(csatAllowed() && ['home','supervisao'].includes(state.view))refreshCsat();},60000);
+setInterval(()=>{if(csatAllowed() && ['home','individual','supervisao'].includes(state.view)&&!document.activeElement?.matches('[data-csat-month]'))refreshCsat();},60000);
 
 
 const noticeState={rows:[],unread:0,filter:'all',error:'',ready:false,generation:0,busy:false,marking:false,channel:null,timer:null,pending:false,limit:100};
@@ -5549,6 +5585,7 @@ async function refreshNotices(){
   const incoming=(data?.items||[]).filter(x=>x.kind!=='prod'||canViewPersonalProductivity()).filter(x=>!isVisitor()||x.kind==='manual');
   if(n.ready&&incoming.some(x=>!previous.has(x.id)&&!x.is_read)){
    const fresh=incoming.filter(x=>!previous.has(x.id)&&!x.is_read);
+   if(fresh.some(x=>String(x.id).startsWith('csat:'))&&csatAllowed())void refreshCsat();
    if(fresh.some(x=>x.kind==='goal')&&!goalState.draft&&!goalState.busy&&['home','individual'].includes(state.view))void refreshGoals({silent:true});
    if(fresh.some(x=>x.kind==='prod')&&!prodState.draft&&!prodState.busy&&['home','individual'].includes(state.view)){void refreshProductivity();void refreshGoalCount();}
   }
