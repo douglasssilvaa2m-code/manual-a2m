@@ -1,0 +1,74 @@
+// Execute na raiz com Node 20+ e o caminho do SheetJS 0.20.3.
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const XLSX = require(require('node:path').resolve(process.argv[2]));
+const html = fs.readFileSync('index.html','utf8');
+function section(start, end) {
+  const i = html.indexOf(start), j = html.indexOf(end,i);
+  assert(i >= 0 && j > i);
+  return html.slice(i,j);
+}
+const api = new Function('window','fetch','AUTH_USERS','normalizeText','currentMonth',
+  section('function amount(', 'async function importGoal') +
+  section('const PRODUCTIVITY_NAMES', 'function prodPreviewInfo(') +
+  section('function prodKey(', 'async function importProductivity') +
+  'return {parseGoalRows,parseProductivity,loadImportMath,PROD_DEVELOPMENTS};'
+)({XLSX},async()=>new Response(fs.readFileSync('importacoes.wasm')),
+  {'douglas.silva':'Douglas','outro':'Outro'},
+  s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),()=> '2026-12');
+function workbook(rows) {
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'PRODUTIVIDADE 12.2026');
+  return XLSX.read(XLSX.write(wb,{type:'buffer',bookType:'xlsx'}),{cellFormula:false,cellStyles:false});
+}
+(async()=>{
+  const engine=await api.loadImportMath();
+  assert(engine);
+  const goals=[['','Faixa',null,'Total'],['Condomínio','Meta (R$)','Recuperado (R$)','Meta (R$)','Recuperado (R$)'],
+    ['A','R$ 10,50',4,10.5,4],['B',null,null,20,1],['Total',10.5,4,30.5,5]];
+  const eight=n=>Array(8).fill(n);
+  const block=[['Meta individual por empreendimento',...api.PROD_DEVELOPMENTS],
+    ['Douglas',...eight(10)],['Realizado',...eight(7)],['Não realizado/Realizado',...eight(3)],
+    ['Meta individual','Total','Realizado','Não realizado'],['Douglas',80,56,24]];
+  const worker={};
+  let resultBook;
+  worker.postMessage=book=>{resultBook=book;};
+  new Function('self','fetch',fs.readFileSync('excel-worker.js','utf8'))(
+    worker,async()=>new Response(fs.readFileSync('excel.wasm')));
+  async function check(rows,goal,error) {
+    const wb=workbook(goal?rows:rows.map(r=>[...Array(7),...r]));
+    const run=e=>goal?api.parseGoalRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null}),e):api.parseProductivity(wb,e);
+    const file=new Blob([XLSX.write(wb,{type:'buffer',bookType:'xlsx',compression:true})]);
+    await worker.onmessage({data:{file,productivity:!goal}});
+    assert(resultBook,'Calamine deve reconhecer a planilha');
+    const rust=()=>goal?api.parseGoalRows(resultBook.Sheets[resultBook.SheetNames[0]],engine)
+      :api.parseProductivity({...resultBook,calamine:true},engine);
+    if(error){
+      for(const e of [null,engine])assert.throws(()=>run(e),error);
+      assert.throws(rust,error);
+      return;
+    }
+    const result=run(engine);
+    assert.deepEqual(result,run(null));
+    assert.deepEqual(result,rust());
+    return result;
+  }
+  assert.equal((await check(goals,true)).payload.total.meta,30.5);
+  await check([...goals.slice(0,-1),['Total',11,4,30.5,5]],true,/Total da faixa/);
+  await check([...goals.slice(0,-1),['Total',10.5,4,32,5]],true,/Total de meta/);
+  assert.deepEqual((await check(block,false)).missing,['Outro']);
+  await check([...block,...block],false,/Operador repetido/);
+  await check([...block.slice(0,-1),['Douglas',80,56,25]],false,/Saldo inconsistente/);
+  assert.equal((await check([...block.slice(0,-1),['Douglas',81,56,25]],false)).warnings.length,1);
+  const bad=structuredClone(block);
+  bad[3][1]=4;
+  await check(bad,false,/Saldo por empreendimento/);
+  const extra=structuredClone(block);
+  extra[1][0]=extra[5][0]='Pessoa Exemplo';
+  assert((await check(extra,false)).rows.some(r=>r.username==='meta:PESSOA EXEMPLO'&&r.target===80));
+  extra[1]=['Pessoa Exemplo',...eight(null)];
+  extra[3]=['Não realizado/Realizado',...eight(-7)];
+  extra[5]=['Pessoa Exemplo',null,56,-56];
+  assert((await check(extra,false)).rows.some(r=>r.target===0&&r.recovered===56));
+  console.log('OK: 10 cenários XLSX em WASM e JavaScript');
+})();
