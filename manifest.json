@@ -1,13 +1,24 @@
 {
+  "id": "/manual-a2m/",
   "name": "Manual de Atendimento A2M",
   "short_name": "A2M",
   "description": "Manual de Atendimento - Equipe A2M",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#001840",
   "theme_color": "#001840",
+  "categories": [
+    "productivity",
+    "business"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
