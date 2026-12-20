@@ -1107,7 +1107,96 @@ html:not(.dark)[data-a2m-palette] #sidebar .sidebar-section[aria-current] .sideb
 .avatar-btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface);font:600 .8rem 'Inter',sans-serif;cursor:pointer}
 .avatar-btn:hover{background:var(--md-surface-container-high)}
 </style>
-</head>
+<style>body{font-family:Inter,system-ui,sans-serif}
+.fxwave{pointer-events:none;position:absolute;right:0;top:0;width:54%!important;height:100%!important;opacity:.84}
+.fxwave g{animation:fxwave 7s ease-in-out infinite alternate;transform-origin:center}.fxwave g+g{animation-delay:-5s}
+@keyframes fxwave{to{transform:translateY(-12px) scaleY(1.16)}}
+.dashboard-intro{position:relative;isolation:isolate;overflow:hidden}.dashboard-hero,.dashboard-shortcuts{position:relative;z-index:1}
+.fxlabel{display:block;font-size:10px;font-weight:700;letter-spacing:1.4px;color:#ffffffd9;margin-bottom:12px}
+html[data-a2m-palette] #appShell #mainContent .dashboard-grid .dashboard-intro{background:linear-gradient(110deg,var(--palette-dark) 23%,color-mix(in srgb,var(--a2m-accent) 74%,var(--palette-dark)))!important}
+html[data-a2m-palette] #appShell #mainContent .dashboard-intro :is(.dashboard-principle,.dashboard-greeting){color:#ffffffed!important}
+#appShell #mainContent .dashboard-intro #dashboardTitle{background:linear-gradient(108deg,#fff 36%,var(--palette-mid),white 62%) 100%/300% 100%;background-clip:text;color:transparent!important;animation:fxshine 7s infinite}
+@keyframes fxshine{to{background-position:-40%}}
+@property --spark{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes fxspin{to{--spark:360deg}}
+.dashboard-intro:after,#loginForm button[type=submit]:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--spark),transparent 74%,#fff9cf,transparent 94%);mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude;animation:fxspin 6s linear infinite}
+#loginForm button[type=submit]{position:relative}
+#appShell :is(.m3-kpi,.mg-kpi){position:relative;overflow:hidden;transition:transform .28s,box-shadow .28s}
+.m3-kpi:after,.mg-kpi:after,.profile-identity:after{content:"";position:absolute;inset:0;background:radial-gradient(180px at var(--fx) var(--fy),color-mix(in srgb,var(--palette-mid) 38%,transparent),transparent);pointer-events:none;opacity:0;transition:opacity .25s}
+:is(.m3-kpi,.mg-kpi,.profile-identity):hover:after{opacity:1}
+#appShell #mainContent .mg-kpi strong{font-variant-numeric:tabular-nums;font-size:clamp(17px,1.46vw,24px);line-height:1.25;letter-spacing:-.045em}
+#appShell .profile-identity{position:relative;overflow:hidden;padding:15px;border-radius:18px;background:linear-gradient(115deg,var(--palette-dark),var(--a2m-accent));transition:.3s}
+#appShell .profile-identity :is(p,.profile-name){color:white!important}
+#floatingDock,#appShell .workspace-header,#profilePanel,#noticePanel,#loginScreen #loginCard{backdrop-filter:blur(24px) saturate(1.25)!important}
+#floatingDock{background:color-mix(in srgb,var(--dock-bg) 83%,transparent)!important}
+@media(hover:hover){
+#appShell :is(.m3-kpi,.mg-kpi):hover{transform:translateY(-5px);box-shadow:0 12px 30px #061d2417}
+#floatingDock button:hover{transform:translateY(-7px) scale(1.09)!important}
+#floatingDock button:hover+button,#floatingDock button:has(+button:hover){transform:translateY(-3px) scale(1.06)}
+.profile-identity:hover{transform:perspective(500px) rotateY(var(--tilt))}
+#sidebar .nav-view-btn{position:relative;overflow:hidden;isolation:isolate}
+#sidebar .nav-view-btn:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent,var(--palette-mid),transparent) 100%/220% 100%;opacity:0;transition:.3s;transform:translateY(95%)}
+#sidebar .nav-view-btn:hover:before{opacity:.46;transform:none;animation:fxshine 2s linear infinite}
+#sidebar .nav-view-btn:hover .nav-label{animation:fxflow 2.9s infinite}
+@keyframes fxflow{50%{transform:translateX(8px)}}
+}
+#noticePanel:not([hidden]) .notice-item,.reading-view>article,.mg-progress-cell>div{animation:fxin .38s both}
+#noticePanel .notice-item:nth-child(2){animation-delay:.08s}#noticePanel .notice-item:nth-child(3){animation-delay:.16s}
+@keyframes fxin{from{opacity:0;transform:translateY(10px)}}
+.fxsteps{display:flex;gap:4px}.fxsteps button{flex:1;min-width:0;border-radius:16px;background:var(--md-surface-container);color:var(--md-on-surface);padding:6px 0;font-size:12px;font-weight:700;transition:.3s}.fxsteps .finished,.fxsteps button:hover{background:var(--md-primary);color:var(--md-on-primary)}
+#loginScreen{isolation:isolate}#loginScreen:before{content:"";position:absolute;inset:-60%;z-index:-1;background:radial-gradient(ellipse at 60% 38%,var(--palette-mid),transparent 33%),radial-gradient(ellipse at 35% 50%,var(--a2m-accent),transparent 37%),var(--palette-dark);animation:fxaurora 12s ease-in-out infinite alternate}
+@keyframes fxaurora{to{transform:rotate(70deg) scale(1.35)}}
+#loginScreen #loginCard{background:color-mix(in srgb,var(--md-surface) 82%,transparent)!important}
+@media(max-width:850px){.fxwave{width:70%!important;height:49%!important;top:auto;bottom:0}.fxlabel{font-size:9px;letter-spacing:1px}.dashboard-principle{position:relative}.fxsteps{gap:2px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#summary5{min-width:0;color:var(--pv-text);grid-column:1/-1}
+.s5head,.s5title,.s5controls,.s5between{display:flex;align-items:center;gap:9px}
+.s5head,.s5between{justify-content:space-between;flex-wrap:wrap}
+.s5head{margin:3px 1px 14px}.s5head h3{font-size:21px;letter-spacing:-.045em;font-weight:700}
+.s5controls select{color:var(--pv-text);border:1px solid var(--pv-line);background:var(--md-surface-container-low);border-radius:13px;font-size:12px;padding:9px;max-width:100%;min-width:0}
+.s5grid{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.s5card{position:relative;isolation:isolate;overflow:hidden;padding:16px;text-align:left;background:color-mix(in srgb,var(--pv-card) 40%,white);border:1px solid var(--pv-line);border-radius:22px;box-shadow:0 3px 10px #10251b06;transition:.26s;color:var(--pv-text);--tone:color-mix(in srgb,var(--hue) 90%,var(--a2m-accent))}
+.dark .s5card{background:var(--md-surface-container-low);--tone:color-mix(in srgb,var(--hue) 64%,white)}
+.s5card:hover,.s5card:focus-visible{box-shadow:0 8px 21px #112b2317;border-color:var(--tone);transform:translateY(-3px)}
+.s5card:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(170px at var(--fx) var(--fy),color-mix(in srgb,var(--tone) 13%,transparent),transparent);pointer-events:none}
+.s5title{font-size:13px;letter-spacing:-.035em;font-weight:700;line-height:1.15}
+.s5title>span{color:var(--tone);width:33px;height:33px;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 11%,transparent);border-radius:11px;flex:none}
+.s5title svg{width:19px;height:19px}
+.s5card strong{display:block;margin:12px 0 3px;letter-spacing:-.055em;font-size:clamp(21px,2.1cqw,30px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.s5card small,.s5detail small{color:var(--pv-muted);font-size:12px}
+.s5plot{display:block;width:100%;height:47px;margin-top:11px;color:var(--tone)}
+.s5stroke{stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:s5line 1.25s ease-out both}
+.s5area{animation:s5fade 1.2s both}.s5card:hover .s5title svg{animation:s5bounce .55s}
+@keyframes s5bounce{50%{transform:translateY(-3px) rotate(-9deg)}}
+@keyframes s5line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes s5fade{from{opacity:0}to{opacity:1}}
+.s5detail{position:fixed;inset:0;margin:auto;width:min(480px,93vw);max-height:90dvh;border-radius:25px;padding:23px;border:1px solid var(--pv-line);background:var(--md-surface);color:var(--pv-text);box-shadow:0 20px 70px #00191233}
+.s5detail::backdrop{background:#071e1b66;backdrop-filter:blur(7px)}
+.s5detail .s5plot{height:130px;margin:22px 0 0}.s5detail input{display:block;width:100%;accent-color:var(--tone);margin:12px 0}.s5detail button{width:32px;height:32px;border-radius:50%;background:var(--md-surface-container);font-size:21px}.s5detail h3{font-weight:700;font-size:18px}.s5detail output{display:block;margin-top:16px;font-weight:700;font-size:28px;letter-spacing:-.04em}
+@container(max-width:1010px){.s5grid{grid-template-columns:repeat(6,1fr)}.s5card{grid-column:span 2}.s5card:nth-child(n+4){grid-column:span 3}}
+@container(max-width:695px){.s5grid{grid-template-columns:1fr 1fr}.s5card,.s5card:nth-child(n+4){grid-column:span 1}.s5card:first-child{grid-column:span 2}.s5controls{width:100%}.s5controls select{flex:1}}
+@container(max-width:500px){.s5grid{grid-template-columns:1fr;gap:10px}.s5card,.s5card:first-child{grid-column:1;padding:16px 18px}.s5plot{position:absolute;right:5%;bottom:16px;width:33%;height:58px}.s5card strong{font-size:clamp(21px,7.6cqw,29px);margin-top:9px}.s5title{font-size:14px}.s5card small{font-size:13px}.s5head h3{font-size:19px}.s5controls select{font-size:12px;padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){.s5plot *,.s5card:hover .s5title svg{animation:none}}
+
+.s5card strong{font-size:clamp(18px,1.85cqw,29px);overflow-wrap:anywhere}
+@container(max-width:500px){.s5card strong{font-size:clamp(17px,6cqw,28px);max-width:62%}.s5card small{font-size:11px;display:block;max-width:62%}}
+.s5card:disabled{opacity:.85}
+</style><style>
+.summaryHeading,.individualActions,.individualActions>div,.individualActions button,.followLink{display:flex;align-items:center;gap:8px}
+.summaryHeading{gap:16px;flex-wrap:wrap}
+.followLink,.individualActions button{font-size:13px;font-weight:700;color:var(--pv-text);padding:9px 13px;border-radius:18px;background:var(--pv-card);border:1px solid var(--pv-line);transition:.2s}
+.followLink svg,.individualActions svg{width:16px;height:16px;flex:none}
+.followLink:hover,.individualActions button:hover{background:var(--md-primary);color:var(--md-on-primary);transform:translateY(-2px)}
+.individualActions{justify-content:space-between;flex-wrap:wrap;grid-column:1/-1}
+.individualActions>div{flex-wrap:wrap}
+.followPage .recovery-goals{scroll-margin-top:140px!important;grid-column:1/-1}
+#mainContent .followPage{padding-bottom:96px}
+.inIndividual #appShell #pageTitle{font-size:clamp(19px,2.35vw,34px)!important;white-space:normal!important;line-height:1.1}
+#individualNav .nav-label{white-space:normal;line-height:1.2;text-align:left}
+@container(max-width:695px){.summaryHeading{width:100%;justify-content:space-between;gap:4px}.followLink{font-size:12px;padding:7px 9px;gap:4px}.individualActions>div{width:100%;gap:5px}.individualActions>div button{font-size:12px;padding:9px 5px;gap:4px;flex:auto;justify-content:center}.followPage .recovery-goals{scroll-margin-top:98px!important}}
+@media(max-width:700px){.inIndividual #appShell #pageTitle{font-size:clamp(12px,3.7vw,18px)!important;overflow-wrap:anywhere}}
+@media(max-width:370px){.summaryHeading h3{font-size:16px}.followLink svg{display:none}.individualActions>div button svg{display:none}}
+</style></head>
 <body>
 <noscript>
   <p style="padding: 1rem;">Para acessar o Manual A2M, abra o arquivo no navegador com o JavaScript habilitado.</p>
@@ -1224,6 +1313,12 @@ html:not(.dark)[data-a2m-palette] #sidebar .sidebar-section[aria-current] .sideb
         <span class="flex items-center gap-3">
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span class="nav-label">Painel Rápido</span>
+        </span>
+      </button>
+      <button type="button" id="individualNav" data-view="individual" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Acompanhamento individual">
+        <span class="flex items-center gap-3">
+          <i data-lucide="chart-no-axes-combined" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span class="nav-label">Acompanhamento individual</span>
         </span>
       </button>
 
@@ -1403,7 +1498,7 @@ html:not(.dark)[data-a2m-palette] #sidebar .sidebar-section[aria-current] .sideb
 <div id="editorOverlay" hidden><section class="ed-shell" role="dialog" aria-modal="true" aria-labelledby="edTitle"><header class="ed-head"><div><div class="ed-kicker">ADMINISTRAÇÃO · DOUGLAS</div><h2 id="edTitle">Gerenciar conteúdo</h2><p class="ed-muted">Editor do Manual A2M</p></div><button class="ed-btn" id="edClose">Fechar ×</button></header><div class="ed-grid"><aside class="ed-nav" id="edNav"></aside><main class="ed-main" id="edMain"></main><aside class="ed-preview"><h3>PRÉ-VISUALIZAÇÃO</h3><div class="ed-muted">Como o conteúdo ficará após a publicação.</div><article id="edPreview"></article></aside></div><footer class="ed-foot"><span id="edStatus" class="ed-status">Nenhuma alteração publicada</span><div class="ed-actions"><button class="ed-btn" id="edDraft">Salvar rascunho</button><button class="ed-btn" id="edHistory">Histórico</button><button class="ed-btn ed-primary" id="edPublish">Publicar atualização</button></div></footer></section></div>
 <nav id="floatingDock" hidden aria-label="Atalhos flutuantes">
 <button type="button" data-dock="home" title="Painel rápido" aria-label="Painel rápido"><i data-lucide="layout-grid"></i><span>Início</span></button>
-<button type="button" data-dock="productivityPanel" title="Minha produtividade" aria-label="Minha produtividade"><i data-lucide="chart-no-axes-column-increasing"></i><span>Produtividade</span></button>
+<button type="button" data-dock="productivityPanel" title="Acompanhamento individual" aria-label="Acompanhamento individual"><i data-lucide="chart-no-axes-column-increasing"></i><span>Individual</span></button>
 <button type="button" data-dock="monthlyGoalPanel" title="Metas de recuperação" aria-label="Metas de recuperação"><i data-lucide="target"></i><span>Metas</span></button>
 <span class="dock-divider"></span>
 <button type="button" data-dock="normas" title="Manual" aria-label="Manual"><i data-lucide="book-open"></i><span>Manual</span></button>
@@ -2661,6 +2756,7 @@ async function performLogout(expired, alreadySignedOut=false) {
   }finally{accessLoggingOut=false;}
   verifiedUser=null;myAvatarId=0; resetGoalState();resetAccessState();clearSupervision();
   document.getElementById('mainContent').innerHTML='';
+  document.querySelectorAll('dialog.s5detail').forEach(d=>d.remove());
   state.authenticated = false;
   state.loggedUser = '';
   state.lastActivity = 0;
@@ -2817,6 +2913,7 @@ function closeMobileSidebar() {
 
 function updateHeaderTitle() {
   const titles = {
+    individual: ['Acompanhamento individual','Produtividade, satisfação e recuperação'],
     supervisao: ['Acompanhamento dos agentes', 'Supervisão · Indicadores individuais'],
     acessos: ['Monitoramento de acessos', 'Área administrativa · Histórico de sessões'],
     home: ['Painel Rápido', 'A2M Assessoria Jurídica Condominial · Goiânia-GO · Uso interno'],
@@ -2832,6 +2929,7 @@ function updateHeaderTitle() {
 }
 
 function renderSidebar() {
+  document.getElementById('individualNav').hidden=isVisitor();
   document.querySelectorAll('#floatingDock [data-dock="monthlyGoalPanel"],#floatingDock .dock-divider').forEach(el=>el.hidden=isVisitor());
   document.querySelector('#floatingDock [data-dock="productivityPanel"]').hidden=!canViewPersonalProductivity();
   document.getElementById('supervisionNav').hidden=!isSupervisor();
@@ -2882,17 +2980,27 @@ function linkedScenario(q){const m={q1:['s8',0,[0,1,5]],q2:['s3',3],q3:['s4',0,[
 function linkedSummary(sec){return escapeHtml((sec.blocks||[]).map(b=>[b.heading,b.label,b.intro,b.text,...(b.items||[]),...(b.steps||[]).map(st=>st.desc),b.outro].filter(Boolean).map(linkedPlain).join(' ')).filter(Boolean).join(' ')||'Consulte o conteúdo da seção.');}
 function linkedLegalSummary(){return LEGAL_TOPICS.map(t=>({topicId:t.id,assunto:escapeHtml(linkedPlain(t.title)),fundamentacao:escapeHtml(linkedPlain(t.basis)),previsao:escapeHtml([t.intro,t.outro,t.guidance].filter(Boolean).map(linkedPlain).join(' '))}));}
 
+function renderIndividual(){
+ return `<div class="dashboard-grid followPage fade-in">
+ <nav class="individualActions" aria-label="Seções do acompanhamento">
+ <button type="button" data-view="home"><i data-lucide="arrow-left"></i>Painel Rápido</button>
+ <div>${canViewPersonalProductivity()?'<button data-part="productivityPanel"><i data-lucide="chart-column"></i>Produtividade</button><button data-part="individualCSAT"><i data-lucide="smile"></i>Meu CSAT</button>':''}<button data-part="monthlyGoalPanel"><i data-lucide="target"></i>Metas</button></div>
+ </nav>
+ ${canViewPersonalProductivity()?`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section><section class="recovery-goals m3-card" id="individualCSAT" data-csat-panel="personal">${csatPanel()}</section>`:''}
+      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
+ </div>`
+}
 function renderHomeView() {
   const activeScenario = linkedScenario(QUICK_SCENARIOS.find(q => q.id === state.selectedScenarioId) || QUICK_SCENARIOS[0]);
   const linkedScript = activeScenario.scriptId ? SCRIPTS.find(s => s.id === activeScenario.scriptId) : null;
-  const pinnedList = SECTIONS.filter(s => state.pinnedSections.includes(s.id));
+
   const nextHol = getNextHoliday();
   const nextHolMeta = getScopeMeta(nextHol.scope);
 
   return `
     <div class="dashboard-grid fade-in">
       <section class="dashboard-intro m3-card" aria-labelledby="dashboardTitle">
-        <div class="dashboard-hero">
+        <div class="dashboard-hero"><span class="fxlabel">MANUAL A2M · PAINEL RÁPIDO</span>
           <p class="dashboard-greeting">${isVisitor()?'Modo de estudo · Visitante':state.loggedUser ? `${getAutoGreeting()}, ${escapeHtml(state.loggedUser)} · Equipe A2M` : 'Equipe de Atendimento A2M'}</p>
           <h2 id="dashboardTitle" class="font-display font-bold">
             Manual de Atendimento e Conduta
@@ -2919,6 +3027,7 @@ function renderHomeView() {
 
 
 
+      ${canViewPersonalProductivity()?'<section id="summary5">'+s5html()+'</section>':isVisitor()?'<section class="m3-card visitor-study"><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>':''}
       <section class="dashboard-metrics" aria-labelledby="dashboardMetricsTitle">
         <h3 class="font-display text-base sm:text-lg font-bold" id="dashboardMetricsTitle">Rotina de atendimento</h3>
         <div class="dashboard-metric-grid">
@@ -2989,30 +3098,6 @@ function renderHomeView() {
         </button>
         </div>
       </section>
-
-      ${isVisitor()?`<section class="m3-card visitor-study"><i data-lucide="book-open" aria-hidden="true"></i><div><strong>Modo de estudo · Somente leitura</strong><p>Consulte o manual, normas, scripts e ferramentas de apoio. Indicadores internos e gestão de dados não estão disponíveis neste perfil.</p></div><button type="button" data-view="normas" class="m3-btn-primary">Estudar o manual</button></section>`:`${canViewPersonalProductivity()?`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section><section class="recovery-goals m3-card" data-csat-panel="personal">${csatPanel()}</section>`:''}
-      <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>`}
-
-      ${pinnedList.length > 0 ? `
-        <section class="dashboard-pinned">
-          <h3 class="font-display text-sm font-extrabold m3-text flex items-center gap-2 mb-3">
-            <i data-lucide="bookmark" class="w-4 h-4" style="color: var(--md-tertiary);"></i>
-            <span>Suas Normas Fixadas</span>
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${pinnedList.map(sec => `
-              <button type="button" data-goto-section="${sec.id}" class="m3-kpi text-left p-4">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-extrabold" style="color: var(--md-tertiary);">Seção ${sec.num}</span>
-                  <i data-lucide="${sec.icon}" class="w-4 h-4 m3-muted"></i>
-                </div>
-                <div class="font-display text-sm font-bold m3-text">${sec.title}</div>
-                <p class="text-xs m3-muted mt-1 line-clamp-2">${linkedSummary(sec)}</p>
-              </button>
-            `).join('')}
-          </div>
-        </section>
-      ` : ''}
 
       <section class="dashboard-guide m3-card overflow-hidden">
         <div class="dashboard-guide-heading">
@@ -3177,6 +3262,7 @@ function renderSectionBodyBlocks(sec) {
 // VIEW 2: NORMAS & REGRAS (Normal Page)
 // ============================================================
 function renderNormasView() {
+  const pinnedList = SECTIONS.filter(s => state.pinnedSections.includes(s.id));
   const filtered = state.normasCategory === 'all'
     ? SECTIONS
     : SECTIONS.filter(s => s.categories.includes(state.normasCategory));
@@ -3191,7 +3277,28 @@ function renderNormasView() {
   const isPinned = state.pinnedSections.includes(activeSec.id);
 
   return `
-    <div class="reading-view space-y-5 fade-in">
+    <div class="reading-view space-y-5 fade-in">      ${pinnedList.length > 0 ? `
+        <section class="dashboard-pinned">
+          <h3 class="font-display text-sm font-extrabold m3-text flex items-center gap-2 mb-3">
+            <i data-lucide="bookmark" class="w-4 h-4" style="color: var(--md-tertiary);"></i>
+            <span>Suas Normas Fixadas</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${pinnedList.map(sec => `
+              <button type="button" data-goto-section="${sec.id}" class="m3-kpi text-left p-4">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-extrabold" style="color: var(--md-tertiary);">Seção ${sec.num}</span>
+                  <i data-lucide="${sec.icon}" class="w-4 h-4 m3-muted"></i>
+                </div>
+                <div class="font-display text-sm font-bold m3-text">${sec.title}</div>
+                <p class="text-xs m3-muted mt-1 line-clamp-2">${linkedSummary(sec)}</p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+
       <!-- Category & Mode Bar -->
       <div class="m3-card rounded-[24px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -3218,7 +3325,7 @@ function renderNormasView() {
       </div>
 
       ${state.normasViewMode === 'focus' ? `
-        <!-- Section Pills -->
+        <div class="fxsteps" aria-label="Etapas do manual">${filtered.map((sec,i)=>`<button title="${escapeHtml(sec.title)}" data-goto-section="${sec.id}" class="${i<=currentIndex?'finished':''}">${i+1}</button>`).join('')}</div>
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
           ${filtered.map(sec => {
             const active = sec.id === activeSec.id;
@@ -4017,14 +4124,22 @@ function buildPrintContainer() {
 // MAIN RENDER LOOP
 // ============================================================
 function renderApp() {
+  if(state.view==='individual' && (!state.authenticated||isVisitor()))state.view='home';
+  document.documentElement.classList.toggle('inIndividual',state.view==='individual');
   if(state.view==='supervisao'&&!isSupervisor())state.view='home';
   if(state.view==='acessos'&&!isGoalAdmin())state.view='home';
-  markFloatingDock(state.view==='home'?'home':state.view==='normas'?'normas':'');
+  markFloatingDock(state.view==='home'?'home':state.view==='normas'?'normas':state.view==='individual'?'productivityPanel':'');
   updateHeaderTitle();
   renderSidebar();
 
   const main = document.getElementById('mainContent');
   if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(canViewPersonalProductivity() && !prodState.loaded && !prodState.loading) refreshProductivity(); if(csatPersonal() && !csatState.loaded && !csatState.loading) refreshCsat(); }
+  else if(state.view==='individual'){
+    main.innerHTML=renderIndividual();
+    if(!goalState.history.length&&!goalState.loading)void refreshGoals();
+    if(canViewPersonalProductivity()&&!prodState.loaded)void refreshProductivity();
+    if(csatPersonal()&&!csatState.loaded)void refreshCsat();
+  }
   else if (state.view === 'normas') main.innerHTML = renderNormasView();
   else if (state.view === 'juridico') main.innerHTML = renderJuridicoView();
   else if (state.view === 'scripts') main.innerHTML = renderScriptsView();
@@ -4056,6 +4171,7 @@ document.addEventListener('click', e => {
   if (viewBtn) {
     if(viewBtn.dataset.view==='supervisao'&&!isSupervisor())return;
     if(viewBtn.dataset.view==='acessos'&&!isGoalAdmin())return;
+    if(viewBtn.dataset.view==='individual'&&state.view==='home'&&canViewPersonalProductivity())followMonth(s5model().month);
     state.view = viewBtn.dataset.view;
     if (state.view === 'normas') markSectionReadAuto(state.activeSectionId);
     closeMobileSidebar();
@@ -4179,7 +4295,7 @@ document.addEventListener('click', e => {
       showToast('Norma removida dos fixados.');
     } else {
       state.pinnedSections = [...state.pinnedSections, id];
-      showToast('Norma fixada no Painel Rápido!');
+      showToast('Norma fixada em Normas e Procedimentos.');
     }
     saveStorage('a2m_pinnedSections', state.pinnedSections);
     renderApp();
@@ -4401,7 +4517,7 @@ const labelMonth = p => new Date(p+'T12:00:00').toLocaleDateString('pt-BR',{mont
 const dateLabel = d => new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const currentMonth = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
 const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
-function resetGoalState(){ resetProductivity(); resetCsat(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
+function resetGoalState(){document.querySelectorAll("dialog.s5detail").forEach(d=>d.remove()); resetProductivity(); resetCsat(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
 function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
 function renderGoalPanel(){
   if(isVisitor())return '';
@@ -4535,7 +4651,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#mgCancel')&&isGoalAdmin()&&!goalState.busy){goalState.draft=null;goalState.error='';paintGoals();}
   if(e.target.closest('#mgPublish'))publishGoal();
 });
-setInterval(()=>{if(state.authenticated&&state.view==='home'&&!goalState.draft&&!goalState.busy)refreshGoals({silent:true});},60000);
+setInterval(()=>{if(state.authenticated&&['home','individual'].includes(state.view)&&!goalState.draft&&!goalState.busy)refreshGoals({silent:true});},60000);
 
 // Input & Change handlers
 document.addEventListener('input', e => {
@@ -4937,19 +5053,19 @@ function prodDevelopments(r){
 }
 function renderProductivity(){
  if(!canViewPersonalProductivity())return '';
- const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set(prodState.rows.map(r=>r.period))], month=prodState.month||months[0]||'';
+ const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set([...prodState.rows.map(r=>r.period),...(prodState.month?[prodState.month]:[])])].sort().reverse(), month=prodState.month||months[0]||'';
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
- return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Minha produtividade</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
+ return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Produtividade detalhada</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
  ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
  ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+prodCards(row)+prodDevelopments(row)+'</div>'}
  ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} metas identificadas</strong><p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(AUTH_USERS[r.username])}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
-function paintProductivity(){const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
+function paintProductivity(){paintSummary();const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
 async function refreshProductivity(){
  if(!canViewPersonalProductivity()||!sb||prodState.loading||prodState.busy)return;
  const gen=prodState.generation;prodState.loading=true;paintProductivity();
- try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(!prodState.rows.some(x=>x.period===prodState.month))prodState.month='';}
+ try{let q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).limit(1000);if(!isGoalAdmin())q=q.eq('username',prodUser());const {data,error}=await q;if(error)throw error;if(gen!==prodState.generation)return;prodState.rows=data||[];prodState.loaded=true;prodState.error='';if(![...prodState.rows,...csatState.rows].some(x=>x.period===prodState.month))prodState.month='';}
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
 }
@@ -4970,7 +5086,7 @@ async function publishProductivity(){
 }
 document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;paintProductivity();}});
 document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refreshProductivity();if(e.target.closest('#prodCancel')&&isGoalAdmin()&&!prodState.busy){prodState.draft=null;paintProductivity();}if(e.target.closest('#prodPublish'))publishProductivity();});
-setInterval(()=>{if(canViewPersonalProductivity()&&state.view==='home'&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
+setInterval(()=>{if(canViewPersonalProductivity()&&['home','individual'].includes(state.view)&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
 
 
 // CSAT: consulta mensal agregada; identidade e permissões são validadas pelo RLS.
@@ -4990,7 +5106,7 @@ function csatMetric(name,value,sub=''){return '<div class="mg-kpi"><span>'+name+
 function csatPanel(supervision=false){
  if(supervision?!isSupervisor():!csatPersonal())return '';
  const all=supervision?csatState.rows:csatState.rows.filter(r=>r.username===prodUser());
- const months=[...new Set(all.map(r=>r.period))].sort().reverse();
+ const months=[...new Set([...all.map(r=>r.period),...(!supervision&&csatState.period?[csatState.period]:[])])].sort().reverse();
  const month=months.includes(csatState.period)?csatState.period:months[0]||'';
  const rows=all.filter(r=>r.period===month);
  const title=supervision?'CSAT da equipe':'Meu CSAT';
@@ -5012,7 +5128,7 @@ function csatPanel(supervision=false){
  }
  return content+'<p class="mg-muted">Indicadores consolidados da Monitoria · Percentuais truncados em duas casas decimais, sem arredondamento.</p>';
 }
-function paintCsat(){for(const el of document.querySelectorAll('[data-csat-panel]'))el.innerHTML=csatPanel(el.dataset.csatPanel==='supervision');}
+function paintCsat(){paintSummary();for(const el of document.querySelectorAll('[data-csat-panel]'))el.innerHTML=csatPanel(el.dataset.csatPanel==='supervision');}
 async function refreshCsat(){
  if(!csatAllowed()||!sb||csatState.loading)return;
  const gen=csatState.generation;csatState.loading=true;csatState.error='';paintCsat();
@@ -5051,11 +5167,11 @@ function initFloatingDock(){
  dock.addEventListener('click',e=>{
   if(!state.authenticated)return;
   const b=e.target.closest('[data-dock]');if(!b)return;
-  const k=b.dataset.dock;if((k==='productivityPanel'&&!canViewPersonalProductivity())||(k==='monthlyGoalPanel'&&isVisitor()))return;const view=k==='normas'?'normas':'home';
-  if(state.view!==view){state.view=view;if(view==='normas')markSectionReadAuto(state.activeSectionId);closeMobileSidebar();renderApp();}
+  const k=b.dataset.dock;if((k==='productivityPanel'&&!canViewPersonalProductivity())||(k==='monthlyGoalPanel'&&isVisitor()))return;const view=k==='normas'?'normas':k==='home'?'home':'individual';
+  if(state.view!==view){if(view==='individual'&&k==='productivityPanel'&&canViewPersonalProductivity())followMonth(s5model().month);state.view=view;if(view==='normas')markSectionReadAuto(state.activeSectionId);closeMobileSidebar();renderApp();}
   markFloatingDock(k);
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-  if(k==='home'||k==='normas')window.scrollTo({top:0,behavior});else document.getElementById(k)?.scrollIntoView({behavior,block:'start'});
+  if(k==='home'||k==='normas'||k==='productivityPanel')window.scrollTo({top:0,behavior});else document.getElementById(k)?.scrollIntoView({behavior,block:'start'});
  });
  document.getElementById('dockSearch').addEventListener('click',openSearchModal);
  document.getElementById('dockTheme').addEventListener('click',a2mAppearanceOpen);
@@ -5227,8 +5343,8 @@ async function refreshNotices(){
   const incoming=(data?.items||[]).filter(x=>x.kind!=='prod'||canViewPersonalProductivity()).filter(x=>!isVisitor()||x.kind==='manual');
   if(n.ready&&incoming.some(x=>!previous.has(x.id)&&!x.is_read)){
    const fresh=incoming.filter(x=>!previous.has(x.id)&&!x.is_read);
-   if(fresh.some(x=>x.kind==='goal')&&!goalState.draft&&!goalState.busy&&state.view==='home')void refreshGoals({silent:true});
-   if(fresh.some(x=>x.kind==='prod')&&!prodState.draft&&!prodState.busy&&state.view==='home')void refreshProductivity();
+   if(fresh.some(x=>x.kind==='goal')&&!goalState.draft&&!goalState.busy&&['home','individual'].includes(state.view))void refreshGoals({silent:true});
+   if(fresh.some(x=>x.kind==='prod')&&!prodState.draft&&!prodState.busy&&['home','individual'].includes(state.view))void refreshProductivity();
   }
   n.rows=incoming;n.unread=Number(data?.unread)||0;n.ready=true;n.error='';
  }catch(e){if(gen===n.generation)n.error='Central de notificações indisponível no momento.';}
@@ -5261,7 +5377,8 @@ function navigateNotice(row){
  if(dest==='productivityPanel'&&!canViewPersonalProductivity())return;
  if(dest==='monthlyGoalPanel'&&isVisitor())return;
  if(dest==='productivityPanel'||dest==='monthlyGoalPanel'){
-  state.view='home';renderApp();
+  if(dest==='productivityPanel'&&row.period){prodState.person='';prodState.month=csatState.period=row.period;}
+  state.view='individual';renderApp();markFloatingDock(dest);
   if(dest==='monthlyGoalPanel'&&!goalState.draft&&!goalState.busy){goalState.selected=null;void refreshGoals();}
   if(dest==='productivityPanel'&&!prodState.draft&&!prodState.busy){if(row.period)prodState.month=row.period;void refreshProductivity();}
   requestAnimationFrame(()=>document.getElementById(dest)?.scrollIntoView({behavior:'smooth',block:'start'}));
@@ -5507,6 +5624,114 @@ document.getElementById('devicePushBtn').addEventListener('click',()=>void toggl
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
  if(e.data?.type==='A2M_PUSH_OPEN'&&state.authenticated){setNoticeOpen(true);void refreshNotices();}
 });
+
+const s5names=['Valor recuperado','Atendimentos','CSAT','Meta atingida','Falta recuperar'],s5icons=['banknote','headphones','smile','target','flag'],s5colors=['#23876d','#557fc2','#c4842c','#895ac4','#ce535a']
+function s5plot(arr,id){
+ const lo=Math.min(...arr),hi=Math.max(...arr),d=arr.map((x,j)=>(j?'L':'M')+(3+194*j/(arr.length-1)).toFixed(2)+' '+(52-46*(x-lo)/(hi-lo||1)).toFixed(2)).join(' ')
+ return '<svg class="s5plot" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="s5area" d="'+d+' L197 60H3Z" fill="url(#'+id+')"/><path class="s5stroke" pathLength="1" d="'+d+'"/></svg>'
+}
+function s5model(){
+ const user=isGoalAdmin() && prodState.person || prodUser();
+ const p=prodState.rows.filter(r=>r.username===user);
+ const c=csatState.rows.filter(r=>r.username===user);
+ const months=[...new Set([...p,...c].map(r=>r.period))].filter(m=>/^\d{4}-\d{2}-01$/.test(m)).sort().reverse();
+ const month=months.includes(prodState.month)?prodState.month:months[0];
+ const records=months.filter(m=>m<=month).reverse().map(period=>{
+  const r=p.find(x=>x.period===period),s=c.find(x=>x.period===period);
+  const v=r?.recovered==null?null:Number(r.recovered),t=r?.target==null?null:Number(r.target);
+  const n=s?csatCount(s):0;
+  const values=[v,s?.total==null?null:Number(s.total),n?Number(csatPercent(s.n4+s.n5,n).replace(',','.').replace('%','')):null,t>0&&v!=null?v/t*100:null,t!=null&&v!=null?Math.max(0,t-v):null];
+  return {period,values,labels:[t!=null?'Meta de '+money(t):'Sem meta', 'Total da Monitoria','Meta coletiva de 84,5%','Meta de 100%','Saldo da meta']};
+ });
+ return {user,months,month,records};
+}
+function s5format(i,x){
+ if(!Number.isFinite(x))return '—';
+ if(i===1)return Math.round(x).toLocaleString('pt-BR');
+ if(i===2)return x.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+ if(i===3)return pct(x,100);
+ return money(x);
+}
+function s5html(){
+ const {user,months,month,records}=s5model(),last=records.at(-1);
+ const options=months.map(m=>'<option value="'+m+'" '+(m===month?'selected':'')+'>'+escapeHtml(labelMonth(m))+'</option>').join('');
+ const people=isGoalAdmin()?'<select aria-label="Colaborador do resumo" id="s5user">'+Object.entries(AUTH_USERS).map(([u,name])=>'<option value="'+escapeHtml(u)+'" '+(u===user?'selected':'')+'>'+escapeHtml(name)+'</option>').join('')+'</select>':'';
+ return '<div class="s5head"><div class="summaryHeading"><h3>Minha produtividade</h3><button type="button" data-view="individual" class="followLink" aria-label="Ver detalhes do acompanhamento individual">Ver detalhes <i data-lucide="arrow-up-right"></i></button></div><div class="s5controls">'+people+(options?'<select aria-label="Competência do resumo" id="s5month">'+options+'</select>':'')+'</div></div><div class="s5grid">'+s5names.map((title,i)=>{
+  const value=last?.values[i],source=i===1||i===2?csatState:prodState;
+  const desc=source.error?'Falha na atualização':Number.isFinite(value)?last.labels[i]:source.loading||!source.loaded?'Carregando…':'Sem dados no período';
+  const arr=records.map(x=>x.values[i]).filter(Number.isFinite).slice(-12);
+  return '<button type="button" class="s5card" data-s5="'+i+'" style="--hue:'+s5colors[i]+'" aria-haspopup="dialog"><span class="s5title"><span><i data-lucide="'+s5icons[i]+'"></i></span>'+title+'</span><strong>'+s5format(i,value)+'</strong><small>'+desc+'</small>'+(arr.length>1&&Number.isFinite(value)?s5plot(arr,'s5grad'+i):'')+'</button>'
+ }).join('')+'</div>'
+}
+function paintSummary(){
+ const root=document.getElementById('summary5');
+ if(!root||!canViewPersonalProductivity()||state.view!=='home')return;
+ const html=s5html();if(root._summary===html)return;
+ root._summary=html;root.innerHTML=html;window.lucide?.createIcons();fxPaint()
+}
+function s5detail(i){
+ const {user,records}=s5model(),rows=records.filter(r=>Number.isFinite(r.values[i])).slice(-12);
+ const dialog=document.createElement('dialog');
+ dialog.className='s5detail';dialog.style.setProperty('--tone',s5colors[i]);dialog.setAttribute('aria-labelledby','s5heading');
+ dialog.innerHTML='<div class="s5between"><h3 id="s5heading">'+s5names[i]+'</h3><button aria-label="Fechar">×</button></div><small>'+escapeHtml(AUTH_USERS[user]||user)+' · Histórico mensal</small>'+
+ (rows.length?'<output></output><small class="s5note"></small>'+(rows.length>1?s5plot(rows.map(r=>r.values[i]),'s5large')+'<input aria-label="Competência" type="range" min="0" max="'+(rows.length-1)+'" value="'+(rows.length-1)+'"><div class="s5between"><small>'+labelMonth(rows[0].period)+'</small><small>'+labelMonth(rows.at(-1).period)+'</small></div>':''):'<p>Sem histórico disponível até esta competência.</p>');
+ document.body.append(dialog);
+ const input=dialog.querySelector('input');
+ function show(){const j=input?+input.value:0,r=rows[j];dialog.querySelector('output').textContent=s5format(i,r.values[i]);dialog.querySelector('.s5note').textContent=labelMonth(r.period)+' · '+r.labels[i];if(input){input.setAttribute('aria-valuetext',labelMonth(r.period));dialog.querySelector('.s5area').style.clipPath='inset(0 '+(100-100*j/(rows.length-1))+'% 0 0)'}}
+ if(input)input.oninput=show;if(rows.length)show();
+ dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()
+}
+document.addEventListener('click',e=>{
+ const card=e.target.closest('[data-s5]');
+ if(card&&canViewPersonalProductivity())s5detail(+card.dataset.s5);
+ const btn=e.target.closest('[data-part]');if(!btn)return;
+ const id=btn.dataset.part;
+ markFloatingDock(id==='monthlyGoalPanel'?id:'productivityPanel');
+ document.getElementById(id)?.scrollIntoView({block:'start',behavior:fxMotion.matches?'auto':'smooth'})
+});
+function followMonth(period){
+ if(!period)return;
+ prodState.month=csatState.period=period;
+ const h=goalState.history.find(x=>x.period===period);
+ if(h&&!goalState.loading&&!goalState.busy&&!goalState.draft&&String(h.id)!==String(goalState.snapshot?.id)){
+  goalState.selected=String(h.id);void refreshGoals()
+ }
+}
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(state.view==='home'&&canViewPersonalProductivity()){
+  if(t.id==='s5user'&&isGoalAdmin()){prodState.person=t.value;prodState.month=''}
+  else if(t.id==='s5month')followMonth(t.value);
+  else return;
+  paintSummary()
+ }else if(state.view==='individual'){
+  if(t.id==='prodMonth'||t.matches('[data-csat-month]')){
+   followMonth(t.value);if(t.id==='prodMonth')paintCsat();else paintProductivity()
+  }else if(t.id==='mgHistory'){
+   const h=t.value?goalState.history.find(x=>String(x.id)===t.value):goalState.history[0];
+   if(h){prodState.month=csatState.period=h.period;paintProductivity();paintCsat()}
+  }
+ }
+})
+
+const fxMotion=matchMedia('(prefers-reduced-motion:reduce)')
+const fxWave='<svg class="fxwave" aria-hidden="true" viewBox="0 0 600 260" preserveAspectRatio="none"><defs><linearGradient id="fxg"><stop stop-color="var(--palette-mid)" stop-opacity="0"/><stop offset=".46" stop-color="var(--palette-mid)"/><stop offset=".73" stop-color="#fff1bd"/><stop offset="1" stop-color="var(--palette-mid)"/></linearGradient></defs>'+[0,1].map(q=>'<g>'+Array.from({length:45},(_,i)=>'<path d="M-10 '+(210+i)+' C170 '+(80+q*150-i*3)+' 235 '+(70+i*6)+' 365 '+(121+i*.7)+' S535 '+(-120+i*6+q*90)+' 655 '+(74+i*3)+'" stroke="url(#fxg)" stroke-width=".95" fill="none" opacity="'+(.14+.55*Math.sin(i*Math.PI/45))+'"/>').join('')+'</g>').join('')+Array.from({length:55},(_,i)=>'<circle cx="'+(120+i*57%483)+'" cy="'+(i*i*23%253)+'" r="'+(i%4*.46+.25)+'" fill="#fff6ce" opacity=".7"/>').join('')+'</svg>'
+function fxPaint(){
+ const hero=document.querySelector('.dashboard-intro')
+ if(hero&&!hero.querySelector('.fxwave'))hero.insertAdjacentHTML('afterbegin',fxWave)
+ if(fxMotion.matches)return
+ document.querySelectorAll('.mg-kpi strong:not([data-fx]),.s5card strong:not([data-fx])').forEach(el=>{el.dataset.fx='1';const end=el.textContent.trim(),match=end.match(/^([^0-9]*)([\d.,]+)(%?)$/);if(!match||el.children.length)return
+ const value=Number(match[2].replaceAll('.','').replace(',','.')),digits=match[2].split(',')[1]?.length||0,fmt=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits})
+ if(!Number.isFinite(value))return
+ const ob=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)return;ob.disconnect();const start=performance.now()
+ function run(t){if(!el.isConnected)return;let n=Math.min(1,Math.max(0,(t-start)/870));el.textContent=n===1?end:match[1]+fmt.format(value*(1-(1-n)**3))+match[3];if(n<1)requestAnimationFrame(run)}requestAnimationFrame(run)})
+ ob.observe(el)})
+}
+const fxWatch=new MutationObserver(items=>{if(items.some(it=>[...it.addedNodes].some(x=>x.nodeType===1)))fxPaint()})
+fxWatch.observe(document.getElementById('mainContent'),{childList:true,subtree:true});fxPaint()
+document.addEventListener('pointermove',e=>{const el=e.target.closest('.m3-kpi,.mg-kpi,.profile-identity,.dashboard-intro,.s5card');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--fx',e.clientX-r.left+'px');el.style.setProperty('--fy',e.clientY-r.top+'px');el.style.setProperty('--tilt',((e.clientX-r.left)/r.width-.5)*18+'deg')})
+document.addEventListener('pointerover',e=>{const el=e.target.closest('.m3-kpi,.mg-kpi');if(!el||el.contains(e.relatedTarget)||fxMotion.matches)return
+for(let i=0;i<10;i++){const dot=document.createElement('i');dot.style.cssText='position:absolute;pointer-events:none;width:3px;height:3px;border-radius:50%;background:var(--md-primary);left:'+Math.random()*94+'%;top:'+(15+Math.random()*80)+'%';el.append(dot);dot.animate([{opacity:0},{opacity:.6,offset:.4},{opacity:0,transform:'translate(8px,-36px)'}],{duration:800+Math.random()*600}).onfinish=()=>dot.remove()}})
 
 const authReady=initSecureAuth();
 </script>
