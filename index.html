@@ -5036,9 +5036,60 @@ const PRODUCTIVITY_NAMES = {'NYLRA':'nylramar.silva','NYLRAMAR':'nylramar.silva'
 const PROD_DEVELOPMENTS=["SPR","SER","SPM","PORTO ALTO","PYRENEUS","PORTO 2 LIFE","BEACH","GRAN VALLEY"];
 const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
 const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
+// Identificadores de produtividade nunca são acrescentados ao cadastro de acesso.
+const PROD_ONLY='meta:';
+const PROD_MANAGERS=new Set(['ana.pedreira','jessica.franco','paulo.neto','douglas.silva']);
+const prodOnly=id=>typeof id==='string' && id.startsWith(PROD_ONLY);
+function prodDisplay(id){
+ if(prodOnly(id))return id.slice(PROD_ONLY.length);
+ return Object.prototype.hasOwnProperty.call(AUTH_USERS,id)?AUTH_USERS[id]:String(id||'');
+}
+function prodOptions(rows){
+ const options=new Map(Object.entries(AUTH_USERS));
+ for(const r of rows)if(prodOnly(r.username)&&r.target!=null)options.set(r.username,prodDisplay(r.username));
+ return [...options];
+}
+function prodIdentity(raw,known){
+ const name=String(raw??'').normalize('NFC').trim().replace(/\s+/g,' ');
+ const key=prodKey(name);
+ if(Object.prototype.hasOwnProperty.call(PRODUCTIVITY_NAMES,key))return PRODUCTIVITY_NAMES[key];
+ if(key==='DOUGLAS DOS SANTOS SILVA')return 'douglas.silva';
+ for(const login of Object.keys(AUTH_USERS)){
+  if(key===prodKey(login)||key===prodKey(login.replaceAll('.',' ')))return login;
+ }
+ if(typeof raw!=='string'||name.length>120||!/^\p{L}[\p{L}\p{M} .’'\-]*$/u.test(name)||/^(TOTAL|SUBTOTAL|EQUIPE|GESTAO|SUPERVISAO|GERAL|COLABORADOR|OPERADOR|AGENTE|VISITANTE|SEM NOME|NOME)( |$)/.test(key))
+  throw Error('Informe o nome individual do colaborador no bloco de meta. Confira a linha que contém “'+name.slice(0,65)+'”.');
+ return known.get(key)||PROD_ONLY+name.toLocaleUpperCase('pt-BR');
+}
+function prodKnown(rows){
+ const ids=new Map();
+ for(const r of rows)if(prodOnly(r.username))ids.set(prodKey(prodDisplay(r.username)),r.username);
+ return ids;
+}
+function prodImportRows(period,items,previous){
+ const known=prodKnown(previous), current=new Map();
+ for(const item of items){
+  const id=prodOnly(item.username)?known.get(prodKey(prodDisplay(item.username)))||item.username:item.username;
+  if(current.has(id))throw Error('Nome duplicado: '+prodDisplay(id));
+  current.set(id,{...item,username:id});
+ }
+ // A substituição só alcança a competência escolhida, inclusive para nomes sem conta.
+ const ids=new Set([...Object.keys(AUTH_USERS),...current.keys()]);
+ for(const r of previous)if(r.period===period&&prodOnly(r.username))ids.add(r.username);
+ return [...ids].map(username=>current.get(username)||{period,username,target:null,recovered:null,developments:null});
+}
+function prodPreviewInfo(draft){
+ const valid=draft.rows.filter(r=>r.target!==null);
+ const list=filter=>escapeHtml(valid.filter(filter).map(r=>prodDisplay(r.username)).join(', '));
+ const extra=list(r=>prodOnly(r.username)),managers=list(r=>PROD_MANAGERS.has(r.username));
+ const count=valid.filter(r=>r.target>0).length;
+ return '<p class="mg-muted">'+count+' com meta positiva · Recebido: '+money(valid.reduce((a,b)=>a+b.recovered,0))+'</p>'+
+ (extra?'<p class="mg-muted">Somente produtividade, sem criar acesso: '+extra+'.</p>':'')+
+ (managers?'<p class="mg-muted">Gestão: '+managers+'. Valores incluídos nos totais. Confira se são recebimentos individuais.</p>':'');
+}
 function individualUser(){
  const selected=prodState.person;
- return isGoalAdmin() && Object.prototype.hasOwnProperty.call(AUTH_USERS,selected) ? selected : prodUser();
+ return isGoalAdmin() && (Object.prototype.hasOwnProperty.call(AUTH_USERS,selected)|| (prodOnly(selected)&&prodState.rows.some(r=>r.username===selected&&r.target!=null))) ? selected : prodUser();
 }
 function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
 function prodKey(x){return normalizeText(String(x??'')).trim().replace(/\s+/g,' ').toUpperCase();}
@@ -5049,31 +5100,39 @@ function parseProductivity(workbook){
  const {n,m}=options[0], sheet=workbook.Sheets[n], period=m[2]+'-'+m[1]+'-01';
  const get=(r,c)=>sheet[window.XLSX.utils.encode_cell({r,c})]?.v;
  const range=window.XLSX.utils.decode_range(sheet['!ref']); if(range.e.r>20000)throw Error('Aba acima do limite de linhas.');
- const found=new Map(), warnings=[];
+ const found=new Map(), warnings=[],known=prodKnown(prodState.rows),names=new Set();
  for(let r=0;r<range.e.r;r++){
   if(!/^META INDIVIDUAL\*?$/.test(prodKey(get(r,7)))||prodKey(get(r,8))!=='TOTAL'||prodKey(get(r,9))!=='REALIZADO'||prodKey(get(r,10))!=='NAO REALIZADO')continue;
-  const label=prodKey(get(r+1,7)), username=PRODUCTIVITY_NAMES[label];
-  if(!username)throw Error('Operador não identificado: '+label+'.');
-  if(found.has(username))throw Error('Operador repetido: '+label+'.');
-  const target=roundMoney(amount(get(r+1,8))), recovered=roundMoney(amount(get(r+1,9)));
+  const raw=get(r+1,7), label=prodKey(raw);
+  if(!label&&[8,9,10].every(c=>!String(get(r+1,c)??'').trim()))continue;
+  const username=prodIdentity(raw,known);
+  if(names.has(label)||found.has(username))throw Error('Operador repetido: '+label+'. Use nomes completos diferentes para homônimos.');
+  names.add(label);
+  const recovered=roundMoney(amount(get(r+1,9)));
+  const targetCell=get(r+1,8),missingTarget=targetCell==null||String(targetCell).trim()==='';
+  if(missingTarget&&(!recovered||sheet[window.XLSX.utils.encode_cell({r:r+1,c:8})]?.f))throw Error('Meta sem valor para '+label+'. Confira a planilha.');
+  const target=missingTarget?0:roundMoney(amount(targetCell));
+  if(missingTarget)warnings.push(prodDisplay(username)+' tem recebimento sem meta e não entra no divisor.');
   const balance=get(r+1,10);if(typeof balance!=='number'||Math.abs(balance-(target-recovered))>.03)throw Error('Saldo inconsistente ou fórmula sem resultado salvo: '+label+'.');
   if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
   const byName=new Map();
   for(let i=0;i<8;i++){
    const c=i+8,name=prodKey(get(r-4,c));
    if(!PROD_DEVELOPMENTS.includes(name)||byName.has(name))throw Error('Empreendimento inválido ou repetido: '+name+' ('+label+').');
-   const t=roundMoney(amount(get(r-3,c))),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
+   const rawTarget=get(r-3,c);
+   const t=target===0&&!String(rawTarget??'').trim()&&!sheet[window.XLSX.utils.encode_cell({r:r-3,c})]?.f?0:roundMoney(amount(rawTarget)),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
+   if(missingTarget&&t>0)throw Error('Há metas por empreendimento sem meta consolidada para '+label+'.');
    if(typeof b!=='number'||!Number.isFinite(b)||Math.abs(b-(t-v))>.03)throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Salve a planilha recalculada.');
    byName.set(name,{name,target:t,recovered:v});
   }
   const developments=PROD_DEVELOPMENTS.map(name=>byName.get(name));
-  if(Math.abs(developments.reduce((a,b)=>a+b.target,0)-target)>.03)warnings.push(AUTH_USERS[username]+': meta consolidada difere da soma por empreendimento.');
-  if(Math.abs(developments.reduce((a,b)=>a+b.recovered,0)-recovered)>.03)warnings.push(AUTH_USERS[username]+': realizado consolidado difere da soma por empreendimento.');
+  if(Math.abs(developments.reduce((a,b)=>a+b.target,0)-target)>.03)warnings.push(prodDisplay(username)+': meta consolidada difere da soma por empreendimento.');
+  if(Math.abs(developments.reduce((a,b)=>a+b.recovered,0)-recovered)>.03)warnings.push(prodDisplay(username)+': realizado consolidado difere da soma por empreendimento.');
   found.set(username,{period,username,target,recovered,developments});
  }
  if(!found.size)throw Error('Nenhum bloco Meta Individual reconhecido.');
- const rows=Object.keys(AUTH_USERS).map(username=>found.get(username)||{period,username,target:null,recovered:null,developments:null});
- return {period,rows,warnings,missing:rows.filter(x=>x.target===null).map(x=>AUTH_USERS[x.username])};
+ const rows=prodImportRows(period,[...found.values()],prodState.rows);
+ return {period,rows,warnings,missing:rows.filter(x=>x.target===null).map(x=>prodDisplay(x.username))};
 }
 function prodCards(r){
  if(!r||r.target===null||r.recovered===null)return '<div class="mg-section"><p class="mg-muted">Sem meta individual consolidada para esta competência.</p></div>';
@@ -5093,9 +5152,9 @@ function renderProductivity(){
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Produtividade detalhada</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
- ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
+ ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${prodOptions(prodState.rows).map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
  ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+prodCards(row)+prodDevelopments(row)+'</div>'}
- ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} metas identificadas</strong><p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(AUTH_USERS[r.username])}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
+ ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} colaboradores identificados</strong>${prodPreviewInfo(draft)}<p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(prodDisplay(r.username))}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
 function paintProductivity(){paintSummary();const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
 async function refreshProductivity(){
@@ -5108,7 +5167,7 @@ async function refreshProductivity(){
 async function importProductivity(file){
  if(!isGoalAdmin()||!file||prodState.busy||prodState.loading)return;
  const gen=prodState.generation;prodState.busy=true;prodState.draft=null;prodState.error='';prodState.notice='';paintProductivity();
- try{if(!/\.xlsx$/i.test(file.name)||file.size>20*1024*1024)throw Error('Selecione um XLSX de até 20 MB.');if(!window.XLSX)throw Error('Leitor Excel indisponível.');const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:false,cellStyles:false});const draft=parseProductivity(wb);if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
+ try{if(!/\.xlsx$/i.test(file.name)||file.size>20*1024*1024)throw Error('Selecione um XLSX de até 20 MB.');if(!window.XLSX)throw Error('Leitor Excel indisponível.');const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:true,cellStyles:false});const draft=parseProductivity(wb);if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
  catch(e){if(gen===prodState.generation)prodState.error=String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();}}
 }
@@ -5116,8 +5175,14 @@ async function publishProductivity(){
  if(!isGoalAdmin()||!prodState.draft||prodState.busy||prodState.loading||!sb)return;
  const draft=prodState.draft;if(!confirm('Publicar '+labelMonth(draft.period)+'? '+(draft.missing.length?'As contas sem dados ficarão sem meta nesta competência. ':'' )+'Valores anteriores deste mês serão substituídos.'))return;
  const gen=prodState.generation;prodState.busy=true;prodState.error='';paintProductivity();
- try{const timestamp=new Date().toISOString();const {error}=await sb.from('a2m_productivity').upsert(draft.rows.map(r=>({...r,updated_at:timestamp})),{onConflict:'period,username'});if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=draft.period;prodState.notice='Produtividade publicada com sucesso.';}
- catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e);}
+ try{
+  const prior=await sb.from('a2m_productivity').select('period,username').eq('period',draft.period);
+  if(prior.error)throw prior.error;
+  if(gen!==prodState.generation||!isGoalAdmin())return;
+  const rows=prodImportRows(draft.period,draft.rows.filter(r=>r.target!==null),prior.data||[]);
+  const timestamp=new Date().toISOString();
+  const {error}=await sb.from('a2m_productivity').upsert(rows.map(r=>({...r,updated_at:timestamp})),{onConflict:'period,username'});if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=csatState.period=draft.period;prodState.person='';supState.loaded=false;paintCsat();prodState.notice='Produtividade publicada com sucesso.';}
+ catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e)+(draft.rows.some(r=>prodOnly(r.username))&&['23514','23503','22001'].includes(e.code)?' Verifique a restrição de nomes da tabela de produtividade no Supabase.':'');}
  finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error){void refreshProductivity();void refreshGoalCount();}}}
 }
 document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;
@@ -5149,7 +5214,7 @@ function csatPanel(supervision=false){
  const months=[...new Set([...all.map(r=>r.period),...(!supervision&&csatState.period?[csatState.period]:[])])].sort().reverse();
  const month=months.includes(csatState.period)?csatState.period:months[0]||'';
  const rows=all.filter(r=>r.period===month);
- const title=supervision?'CSAT da equipe':person===prodUser()?'Meu CSAT':'CSAT · '+escapeHtml(AUTH_USERS[person]||person);
+ const title=supervision?'CSAT da equipe':person===prodUser()?'Meu CSAT':'CSAT · '+escapeHtml(prodDisplay(person));
  const header='<div class="mg-head"><div><h3 class="mg-title">'+title+'</h3><p class="mg-muted">Pesquisa de satisfação · Meta coletiva: 84,5%</p></div><button type="button" class="mg-button" data-csat-refresh>Atualizar</button></div>';
  const opts=months.map(p=>'<option value="'+escapeHtml(p)+'" '+(p===month?'selected':'')+'>'+escapeHtml(labelMonth(p))+'</option>').join('');
  const filter=months.length?'<div class="mg-toolbar"><label>Competência <select class="mg-select" data-csat-month>'+opts+'</select></label></div>':'';
@@ -5312,21 +5377,21 @@ function renderSupervision(){
  const trend=months.filter(m=>m<=month).slice(0,6).reverse().map(m=>({month:m,...supSum(supRows(m,person,development))}));const maxTrend=Math.max(1,...trend.flatMap(r=>[r.target,r.recovered]));
  const opts=(items,selected)=>items.map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===selected?'selected':''}>${escapeHtml(v)}</option>`).join('');
  const metric=(icon,label,value,sub)=>`<div class="mg-kpi"><span><i data-lucide="${icon}"></i>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
- const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(AUTH_USERS[r.username]||r.username)}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
+ const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(prodDisplay(r.username))}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
  const status=m=>!m?'Sem dados':m.target<=0?'Sem meta':m.recovered>=m.target?'Meta atingida':'Em andamento';
  return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento dos agentes</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
- <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...Object.entries(AUTH_USERS)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
+ <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...prodOptions(source)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
  ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
  <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',total.count+' colaboradores com dados')}${metric('wallet','Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
  <div class="sup-charts"><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Recebimentos por agente</h4></div><div class="sup-bars">${bars(ranking,r=>r.metric.recovered,money,max,()=>false)}</div><p class="sup-legend">Valores acumulados na competência selecionada.</p></section><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Atingimento por agente</h4></div><div class="sup-bars">${bars(rateRows,r=>r.metric.recovered/r.metric.target*100,v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',maxRate,r=>r.metric.recovered>=r.metric.target)}</div><p class="sup-legend">Meta atingida: 100% ou mais. Contas sem meta não entram neste gráfico.</p></section></div>
  <section class="mg-section"><div class="mg-subhead"><h4>Evolução mensal</h4><small class="mg-muted">Até 6 competências publicadas</small></div><div class="sup-bars">${trend.map(r=>`<div class="sup-trend-row"><span>${escapeHtml(labelMonth(r.month))}</span><div class="sup-dual"><div class="sup-track"><div class="sup-fill target" style="width:${supWidth(r.target,maxTrend)}%"></div></div><div class="sup-track"><div class="sup-fill actual" style="width:${supWidth(r.recovered,maxTrend)}%"></div></div></div><strong>${r.count?money(r.recovered):'—'}</strong></div>`).join('')}</div><p class="sup-legend">Cinza: meta · Verde-petróleo: recebido. Comparação de valores acumulados publicados, não de dias equivalentes.</p></section>
- <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(r=>{const m=r.metric;return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(AUTH_USERS[r.username]||r.username)}</button></th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td><td>${status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
- ${person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(AUTH_USERS[person])}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
+ <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(r=>{const m=r.metric;return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(prodDisplay(r.username))}</button></th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td><td>${status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
+ ${person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(prodDisplay(person))}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
  <section class="mg-section" data-csat-panel="supervision">${csatPanel(true)}</section><div class="access-info"><i data-lucide="info"></i><p>Fonte: aba PRODUTIVIDADE MM.AAAA. Os totais gerais usam os consolidados da planilha, que podem divergir da soma por empreendimento. Sem dados não equivale a zero. O painel não contém comissões nem registros de transações individuais.</p></div></div>`;
 }
 function paintSupervision(){if(isSupervisor()&&state.view==='supervisao'){document.getElementById('mainContent').innerHTML=renderSupervision();if(window.lucide)window.lucide.createIcons();}}
 document.addEventListener('change',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const key={supMonth:'month',supPerson:'person',supDevelopment:'development'}[e.target.id];if(key){supState[key]=e.target.value;paintSupervision();}});
-document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).map(r=>({Competência:month,Colaborador:AUTH_USERS[r.username],Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':r.metric?Math.max(0,r.metric.target-r.metric.recovered):null}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
+document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).map(r=>({Competência:month,Colaborador:prodDisplay(r.username),Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':r.metric?Math.max(0,r.metric.target-r.metric.recovered):null}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
 
 function clearSupervision(){supervisionRows=[];Object.assign(supState,{month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:supState.generation+1});}
 async function refreshSupervision(){
@@ -5695,7 +5760,7 @@ function s5format(i,x){
 function s5html(){
  const {user,months,month,records}=s5model(),last=records.at(-1);
  const options=months.map(m=>'<option value="'+m+'" '+(m===month?'selected':'')+'>'+escapeHtml(labelMonth(m))+'</option>').join('');
- const people=isGoalAdmin()?'<select aria-label="Colaborador do resumo" id="s5user">'+Object.entries(AUTH_USERS).map(([u,name])=>'<option value="'+escapeHtml(u)+'" '+(u===user?'selected':'')+'>'+escapeHtml(name)+'</option>').join('')+'</select>':'';
+ const people=isGoalAdmin()?'<select aria-label="Colaborador do resumo" id="s5user">'+prodOptions(prodState.rows).map(([u,name])=>'<option value="'+escapeHtml(u)+'" '+(u===user?'selected':'')+'>'+escapeHtml(name)+'</option>').join('')+'</select>':'';
  return '<div class="s5head"><div class="summaryHeading"><h3>Minha produtividade</h3><button type="button" data-view="individual" class="followLink" aria-label="Ver detalhes do acompanhamento individual">Ver detalhes <i data-lucide="arrow-up-right"></i></button></div><div class="s5controls">'+people+(options?'<select aria-label="Competência do resumo" id="s5month">'+options+'</select>':'')+'</div></div><div class="s5grid">'+s5names.map((title,i)=>{
   const value=last?.values[i],source=i===1||i===2?csatState:prodState;
   const desc=source.error?'Falha na atualização':Number.isFinite(value)?last.labels[i]:source.loading||!source.loaded?'Carregando…':'Sem dados no período';
@@ -5713,7 +5778,7 @@ function s5detail(i){
  const {user,records}=s5model(),rows=records.filter(r=>Number.isFinite(r.values[i])).slice(-12);
  const dialog=document.createElement('dialog');
  dialog.className='s5detail';dialog.style.setProperty('--tone',s5colors[i]);dialog.setAttribute('aria-labelledby','s5heading');
- dialog.innerHTML='<div class="s5between"><h3 id="s5heading">'+s5names[i]+'</h3><button aria-label="Fechar">×</button></div><small>'+escapeHtml(AUTH_USERS[user]||user)+' · Histórico mensal</small>'+
+ dialog.innerHTML='<div class="s5between"><h3 id="s5heading">'+s5names[i]+'</h3><button aria-label="Fechar">×</button></div><small>'+escapeHtml(prodDisplay(user))+' · Histórico mensal</small>'+
  (rows.length?'<output></output><small class="s5note"></small>'+(rows.length>1?s5plot(rows.map(r=>r.values[i]),'s5large')+'<input aria-label="Competência" type="range" min="0" max="'+(rows.length-1)+'" value="'+(rows.length-1)+'"><div class="s5between"><small>'+labelMonth(rows[0].period)+'</small><small>'+labelMonth(rows.at(-1).period)+'</small></div>':''):'<p>Sem histórico disponível até esta competência.</p>');
  document.body.append(dialog);
  const input=dialog.querySelector('input');
