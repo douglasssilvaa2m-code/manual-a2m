@@ -4136,6 +4136,7 @@ function renderApp() {
   if (state.view === 'home') { main.innerHTML = renderHomeView(); if(state.authenticated && !isVisitor() && !goalState.history.length && !goalState.loading) refreshGoals(); if(canViewPersonalProductivity() && !prodState.loaded && !prodState.loading) refreshProductivity(); if(csatPersonal() && !csatState.loaded && !csatState.loading) refreshCsat(); }
   else if(state.view==='individual'){
     main.innerHTML=renderIndividual();
+    if(goalState.snapshot&&!goalState.loading)void refreshGoalCount();
     if(!goalState.history.length&&!goalState.loading)void refreshGoals();
     if(canViewPersonalProductivity()&&!prodState.loaded)void refreshProductivity();
     if(csatPersonal()&&!csatState.loaded)void refreshCsat();
@@ -4519,6 +4520,35 @@ const currentMonth = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Amer
 const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
 function resetGoalState(){document.querySelectorAll("dialog.s5detail").forEach(d=>d.remove()); resetProductivity(); resetCsat(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
 function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
+let goalCountRequest=0;
+function goalReference(snapshot){
+  const n=goalState.agentCount;
+  if(n===undefined)return 'Consultando agentes com meta…';
+  if(n===null)return 'Referência individual indisponível';
+  if(n===0)return 'Nenhum agente com meta no mês';
+  return 'Referência individual ('+n+(n===1?' agente':' agentes')+') · '+money(snapshot.payload.total.meta/n);
+}
+async function refreshGoalCount(){
+  const snapshot=goalState.snapshot;
+  if(!snapshot||!state.authenticated||isVisitor()||!sb)return;
+  const request=++goalCountRequest, generation=goalState.generation;
+  let count=null;
+  try{
+    if(isSupervisor()){
+      const {data,error}=await sb.from('a2m_productivity').select('username,target').eq('period',snapshot.period);
+      if(!error&&Array.isArray(data)){
+        count=new Set(data.filter(row=>row.username&&Number(row.target)>0).map(row=>row.username)).size;
+      }
+    }else{
+      const {data,error}=await sb.rpc('a2m_monthly_goal_count',{p_period:snapshot.period});
+      if(!error&&Number.isSafeInteger(data)&&data>=0)count=data;
+    }
+  }catch{ /* A falta da contagem não deve bloquear os totais oficiais. */ }
+  if(request!==goalCountRequest||generation!==goalState.generation||snapshot!==goalState.snapshot||!state.authenticated)return;
+  goalState.agentCount=count;
+  const label=document.getElementById('monthlyGoalReference');
+  if(label)label.textContent=goalReference(snapshot);
+}
 function renderGoalPanel(){
   if(isVisitor())return '';
   const d=goalState.snapshot, draft=goalState.draft, admin=isGoalAdmin();
@@ -4537,7 +4567,7 @@ function renderGoalPanel(){
     <div class="mg-kpi"><span><i data-lucide="target" class="w-4 h-4"></i> Meta da equipe</span><strong>${money(summary.meta)}</strong><small>Valor oficial do relatório</small></div>
     <div class="mg-kpi"><span><i data-lucide="wallet" class="w-4 h-4"></i> Recuperado</span><strong class="mg-positive">${money(summary.recovered)}</strong><small>Acumulado no período</small></div>
     <div class="mg-kpi"><span><i data-lucide="flag" class="w-4 h-4"></i> Falta recuperar</span><strong>${money(Math.max(0,summary.meta-summary.recovered))}</strong><small>Desvio: ${money(summary.recovered-summary.meta)}</small></div>
-    <div class="mg-kpi"><span><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i> Meta atingida</span><strong>${pct(summary.recovered,summary.meta)}</strong>${bar(summary.recovered,summary.meta)}<small>Referência individual (÷4): ${money(summary.meta/4)}</small></div>
+    <div class="mg-kpi"><span><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i> Meta atingida</span><strong>${pct(summary.recovered,summary.meta)}</strong>${bar(summary.recovered,summary.meta)}<small id="monthlyGoalReference">${goalReference(d)}</small></div>
   </div><div class="mg-section"><div class="mg-subhead"><h4>Desempenho por empreendimento</h4><small class="mg-muted">${data.rows.length} empreendimentos · totais oficiais</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Recuperado</th><th>Restante</th><th>Atingimento</th></tr></thead><tbody>${[...data.rows].sort((a,b)=>((b.meta?b.recovered/b.meta:0)-(a.meta?a.recovered/a.meta:0))).map(r=>`<tr><th>${escapeHtml(r.name)}</th><td>${money(r.meta)}</td><td class="mg-positive">${money(r.recovered)}</td><td>${money(Math.max(0,r.meta-r.recovered))}</td><td class="mg-progress-cell"><strong>${pct(r.recovered,r.meta)}</strong>${bar(r.recovered,r.meta)}</td></tr>`).join('')}</tbody></table></div></div>
 `:`<div class="mg-empty">${goalState.loading?'Consultando publicação…':'Nenhuma publicação disponível. Aguarde a atualização do responsável.'}</div>`}
   ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4><i data-lucide="shield-check" class="w-4 h-4"></i> Gestão de metas</h4><p class="mg-muted">Acesso exclusivo de Douglas. Confira a prévia antes de publicar.</p></div><label for="mgFile" class="mg-button mg-primary ${goalState.busy?'mg-disabled':''}"><i data-lucide="upload" class="w-4 h-4"></i> Importar Excel</label><input id="mgFile" type="file" accept=".xlsx" class="mg-file" ${goalState.busy?'disabled':''}></div>
@@ -4561,7 +4591,9 @@ async function refreshGoals({silent=false}={}){
       snapshot=result.data; validateGoalPayload(snapshot.payload);
     }else if(!chosen) snapshot=null;
     if(gen!==goalState.generation) return;
+    if(snapshot!==goalState.snapshot)goalState.agentCount=undefined;
     goalState.history=h;goalState.snapshot=snapshot;
+    if(snapshot)void refreshGoalCount();
     if(goalState.filter!=='all'&&!snapshot?.payload.rows.some(r=>r.name===goalState.filter)) goalState.filter='all';
     goalState.error='';
   }catch(e){if(gen===goalState.generation)goalState.error='Não foi possível consultar as metas. '+String(e.message||'Verifique a conexão.');}
@@ -5086,7 +5118,7 @@ async function publishProductivity(){
  const gen=prodState.generation;prodState.busy=true;prodState.error='';paintProductivity();
  try{const timestamp=new Date().toISOString();const {error}=await sb.from('a2m_productivity').upsert(draft.rows.map(r=>({...r,updated_at:timestamp})),{onConflict:'period,username'});if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=draft.period;prodState.notice='Produtividade publicada com sucesso.';}
  catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e);}
- finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error)refreshProductivity();}}
+ finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error){void refreshProductivity();void refreshGoalCount();}}}
 }
 document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;
  const period=prodState.month||prodState.rows[0]?.period||csatState.period;
@@ -5352,7 +5384,7 @@ async function refreshNotices(){
   if(n.ready&&incoming.some(x=>!previous.has(x.id)&&!x.is_read)){
    const fresh=incoming.filter(x=>!previous.has(x.id)&&!x.is_read);
    if(fresh.some(x=>x.kind==='goal')&&!goalState.draft&&!goalState.busy&&['home','individual'].includes(state.view))void refreshGoals({silent:true});
-   if(fresh.some(x=>x.kind==='prod')&&!prodState.draft&&!prodState.busy&&['home','individual'].includes(state.view))void refreshProductivity();
+   if(fresh.some(x=>x.kind==='prod')&&!prodState.draft&&!prodState.busy&&['home','individual'].includes(state.view)){void refreshProductivity();void refreshGoalCount();}
   }
   n.rows=incoming;n.unread=Number(data?.unread)||0;n.ready=true;n.error='';
  }catch(e){if(gen===n.generation)n.error='Central de notificações indisponível no momento.';}
