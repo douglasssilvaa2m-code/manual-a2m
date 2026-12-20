@@ -2984,7 +2984,7 @@ function renderIndividual(){
  return `<div class="dashboard-grid followPage fade-in">
  <nav class="individualActions" aria-label="Seções do acompanhamento">
  <button type="button" data-view="home"><i data-lucide="arrow-left"></i>Painel Rápido</button>
- <div>${canViewPersonalProductivity()?'<button data-part="productivityPanel"><i data-lucide="chart-column"></i>Produtividade</button><button data-part="individualCSAT"><i data-lucide="smile"></i>Meu CSAT</button>':''}<button data-part="monthlyGoalPanel"><i data-lucide="target"></i>Metas</button></div>
+ <div>${canViewPersonalProductivity()?'<button data-part="productivityPanel"><i data-lucide="chart-column"></i>Produtividade</button><button data-part="individualCSAT"><i data-lucide="smile"></i>CSAT</button>':''}<button data-part="monthlyGoalPanel"><i data-lucide="target"></i>Metas</button></div>
  </nav>
  ${canViewPersonalProductivity()?`<section class="recovery-goals m3-card" id="productivityPanel" aria-labelledby="prodTitle">${renderProductivity()}</section><section class="recovery-goals m3-card" id="individualCSAT" data-csat-panel="personal">${csatPanel()}</section>`:''}
       <section class="recovery-goals m3-card" id="monthlyGoalPanel" aria-labelledby="recoveryGoalsTitle">${renderGoalPanel()}</section>
@@ -5004,6 +5004,10 @@ const PRODUCTIVITY_NAMES = {'NYLRA':'nylramar.silva','NYLRAMAR':'nylramar.silva'
 const PROD_DEVELOPMENTS=["SPR","SER","SPM","PORTO ALTO","PYRENEUS","PORTO 2 LIFE","BEACH","GRAN VALLEY"];
 const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
 const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
+function individualUser(){
+ const selected=prodState.person;
+ return isGoalAdmin() && Object.prototype.hasOwnProperty.call(AUTH_USERS,selected) ? selected : prodUser();
+}
 function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
 function prodKey(x){return normalizeText(String(x??'')).trim().replace(/\s+/g,' ').toUpperCase();}
 function parseProductivity(workbook){
@@ -5053,7 +5057,7 @@ function prodDevelopments(r){
 }
 function renderProductivity(){
  if(!canViewPersonalProductivity())return '';
- const admin=isGoalAdmin(), person=admin?(prodState.person||prodUser()):prodUser(), months=[...new Set([...prodState.rows.map(r=>r.period),...(prodState.month?[prodState.month]:[])])].sort().reverse(), month=prodState.month||months[0]||'';
+ const admin=isGoalAdmin(), person=individualUser(), months=[...new Set([...prodState.rows.map(r=>r.period),...(prodState.month?[prodState.month]:[])])].sort().reverse(), month=prodState.month||months[0]||'';
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Produtividade detalhada</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
@@ -5084,7 +5088,10 @@ async function publishProductivity(){
  catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error)refreshProductivity();}}
 }
-document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;paintProductivity();}});
+document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;
+ const period=prodState.month||prodState.rows[0]?.period||csatState.period;
+ if(period)prodState.month=csatState.period=period;
+ paintProductivity();paintCsat();}});
 document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refreshProductivity();if(e.target.closest('#prodCancel')&&isGoalAdmin()&&!prodState.busy){prodState.draft=null;paintProductivity();}if(e.target.closest('#prodPublish'))publishProductivity();});
 setInterval(()=>{if(canViewPersonalProductivity()&&['home','individual'].includes(state.view)&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
 
@@ -5105,11 +5112,12 @@ function resetCsat(){Object.assign(csatState,{rows:[],period:'',loaded:false,loa
 function csatMetric(name,value,sub=''){return '<div class="mg-kpi"><span>'+name+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
 function csatPanel(supervision=false){
  if(supervision?!isSupervisor():!csatPersonal())return '';
- const all=supervision?csatState.rows:csatState.rows.filter(r=>r.username===prodUser());
+ const person=individualUser();
+ const all=supervision?csatState.rows:csatState.rows.filter(r=>r.username===person);
  const months=[...new Set([...all.map(r=>r.period),...(!supervision&&csatState.period?[csatState.period]:[])])].sort().reverse();
  const month=months.includes(csatState.period)?csatState.period:months[0]||'';
  const rows=all.filter(r=>r.period===month);
- const title=supervision?'CSAT da equipe':'Meu CSAT';
+ const title=supervision?'CSAT da equipe':person===prodUser()?'Meu CSAT':'CSAT · '+escapeHtml(AUTH_USERS[person]||person);
  const header='<div class="mg-head"><div><h3 class="mg-title">'+title+'</h3><p class="mg-muted">Pesquisa de satisfação · Meta coletiva: 84,5%</p></div><button type="button" class="mg-button" data-csat-refresh>Atualizar</button></div>';
  const opts=months.map(p=>'<option value="'+escapeHtml(p)+'" '+(p===month?'selected':'')+'>'+escapeHtml(labelMonth(p))+'</option>').join('');
  const filter=months.length?'<div class="mg-toolbar"><label>Competência <select class="mg-select" data-csat-month>'+opts+'</select></label></div>':'';
@@ -5377,7 +5385,7 @@ function navigateNotice(row){
  if(dest==='productivityPanel'&&!canViewPersonalProductivity())return;
  if(dest==='monthlyGoalPanel'&&isVisitor())return;
  if(dest==='productivityPanel'||dest==='monthlyGoalPanel'){
-  if(dest==='productivityPanel'&&row.period){prodState.person='';prodState.month=csatState.period=row.period;}
+  if(dest==='productivityPanel'){prodState.person='';prodState.month=csatState.period=row.period||'';}
   state.view='individual';renderApp();markFloatingDock(dest);
   if(dest==='monthlyGoalPanel'&&!goalState.draft&&!goalState.busy){goalState.selected=null;void refreshGoals();}
   if(dest==='productivityPanel'&&!prodState.draft&&!prodState.busy){if(row.period)prodState.month=row.period;void refreshProductivity();}
@@ -5631,7 +5639,7 @@ function s5plot(arr,id){
  return '<svg class="s5plot" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="s5area" d="'+d+' L197 60H3Z" fill="url(#'+id+')"/><path class="s5stroke" pathLength="1" d="'+d+'"/></svg>'
 }
 function s5model(){
- const user=isGoalAdmin() && prodState.person || prodUser();
+ const user=individualUser();
  const p=prodState.rows.filter(r=>r.username===user);
  const c=csatState.rows.filter(r=>r.username===user);
  const months=[...new Set([...p,...c].map(r=>r.period))].filter(m=>/^\d{4}-\d{2}-01$/.test(m)).sort().reverse();
@@ -5700,7 +5708,7 @@ function followMonth(period){
 document.addEventListener('change',e=>{
  const t=e.target;
  if(state.view==='home'&&canViewPersonalProductivity()){
-  if(t.id==='s5user'&&isGoalAdmin()){prodState.person=t.value;prodState.month=''}
+  if(t.id==='s5user'&&isGoalAdmin()){prodState.person=t.value;prodState.month=s5model().month||'';csatState.period=prodState.month}
   else if(t.id==='s5month')followMonth(t.value);
   else return;
   paintSummary()
