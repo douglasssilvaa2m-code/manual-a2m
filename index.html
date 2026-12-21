@@ -1221,28 +1221,27 @@ html:not(.dark) #appShell #mainContent .dashboard-intro #dashboardTitle{color:#f
 .a2m-sample span{position:relative;z-index:1;text-shadow:0 1px 4px #10132799}
 #a2mEffect{background:var(--md-surface-container);color:var(--md-on-surface);border:1px solid var(--md-outline-variant);border-radius:12px;font:inherit;padding:8px;max-width:60%}
 #a2mAppearance .a2m-effect-row{display:flex;align-items:center;justify-content:space-between;font-size:.85rem;font-weight:600}
-html[data-effect]:not([data-effect="classic"]) .dashboard-intro .fxwave{display:none}
-html[data-effect="still"] :is(.dashboard-intro,.dashboard-intro:after,.dashboard-intro #dashboardTitle){animation:none!important}
-html:is([data-effect="aurora"],[data-effect="orbit"]) :is(.dashboard-intro,.a2m-sample)::before{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
- background:radial-gradient(ellipse 24% 65% at var(--fx,76%) var(--fy,50%),#fff5,transparent),radial-gradient(ellipse 55% 85% at 80% 10%,var(--palette-mid),transparent),radial-gradient(ellipse 46% 95% at 58% 100%,var(--tender-glow),transparent);
- opacity:.72;mask-image:linear-gradient(90deg,#0002,#000 76%);animation:a2m-drift 9s ease-in-out infinite alternate
-}
-html[data-effect="orbit"] :is(.dashboard-intro,.a2m-sample)::before{
- background:radial-gradient(circle at var(--fx,75%) var(--fy,50%),#fff7 0%,transparent 20%),repeating-radial-gradient(ellipse 36% 92% at var(--fx,75%) var(--fy,50%),transparent 0% 10%,var(--palette-mid) 10.4%,transparent 11% 16%);
- animation:a2m-orbit 7s ease-in-out infinite alternate
-}
-@keyframes a2m-drift{from{transform:scale(1.2) translate(-6%,5%)}to{transform:scale(1.3) translate(7%,-8%)}}
-@keyframes a2m-orbit{from{transform:scale(1.02);opacity:.48}to{transform:scale(1.19);opacity:.88}}
-@media(prefers-reduced-motion:reduce){html[data-effect] :is(.dashboard-intro,.a2m-sample)::before{animation:none!important;display:none}}
-@media(prefers-reduced-motion:no-preference){
- html:is([data-effect="aurora"],[data-effect="orbit"]) #mainContent .dashboard-intro::before{display:block}
-}
-html[data-effect="still"] #appShell #mainContent .dashboard-intro #dashboardTitle{animation:none!important}
-@media(max-width:850px){html[data-effect] #mainContent .dashboard-intro::before{mask-image:linear-gradient(125deg,transparent 12%,#0003 52%,#000)}}
+#a2mStrength{width:100%;margin:8px 0;accent-color:var(--md-primary);cursor:pointer}
+.a2m-strength{margin-top:14px}
+#a2mMotionHint{font-size:.74rem;color:var(--md-on-surface-variant)}
+body{isolation:isolate}
+#a2mBackdrop,.a2m-copy{pointer-events:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.a2m-copy{position:absolute;z-index:0;mask-image:linear-gradient(110deg,#0002,#0005 50%,#000)}
+.a2m-sample{min-height:78px;display:flex;align-items:center}
+.a2m-sample .a2m-copy{mask-image:linear-gradient(100deg,#0004,#000)}
+html[data-backdrop] #appShell #mainContent{background:transparent!important}
+html[data-backdrop] #appShell #mainContent .dashboard-metrics{background:transparent!important}
+html[data-backdrop] #appShell #mainContent .dashboard-intro{isolation:isolate}
+html[data-effect] .dashboard-intro .fxwave{display:none}
+html[data-effect] #appShell #mainContent .dashboard-intro:after,
+html[data-effect] #appShell #mainContent .dashboard-intro #dashboardTitle{animation:none!important}
+html:not([data-backdrop]) :is(#a2mBackdrop,.a2m-copy){display:none}
+@media print{#a2mBackdrop,.a2m-copy{display:none!important}}
+.a2m-copy{opacity:var(--a2m-copy-opacity)}
 </style>
 </head>
 <body>
+<canvas id="a2mBackdrop" aria-hidden="true"></canvas>
 <noscript>
   <p style="padding: 1rem;">Para acessar o Manual A2M, abra o arquivo no navegador com o JavaScript habilitado.</p>
 </noscript>
@@ -1551,7 +1550,10 @@ html[data-effect="still"] #appShell #mainContent .dashboard-intro #dashboardTitl
 <button type="button" id="dockSearch" title="Pesquisar (Ctrl+K)" aria-label="Pesquisar"><i data-lucide="search"></i><span>Pesquisar</span></button>
 <button type="button" id="dockTheme" title="Personalizar aparência" aria-label="Personalizar aparência" aria-haspopup="dialog" aria-controls="a2mAppearance"><i data-lucide="palette"></i><span>Aparência</span></button>
 </nav>
-<dialog id="a2mAppearance" aria-labelledby="a2mAppearanceTitle"><div class="a2m-appearance-head"><div><h2 id="a2mAppearanceTitle">Aparência</h2><p>Escolha as cores do seu ambiente.</p></div><button type="button" id="a2mAppearanceClose" class="a2m-appearance-close" autofocus>Fechar</button></div><label class="a2m-mode"><input type="checkbox" id="a2mDarkMode">Modo escuro</label><label class="a2m-effect-row">Fundo do banner<select id="a2mEffect"><option value="classic">Ondas atuais</option><option value="aurora">Aurora</option><option value="orbit">Órbitas</option><option value="still">Sem movimento</option></select></label><div class="a2m-sample"><span id="a2mSampleLabel"></span></div><div id="a2mAppearanceGrid" class="a2m-appearance-grid" role="group" aria-label="Paletas de cores"></div></dialog>
+<dialog id="a2mAppearance" aria-labelledby="a2mAppearanceTitle"><div class="a2m-appearance-head"><div><h2 id="a2mAppearanceTitle">Aparência</h2><p>Escolha as cores do seu ambiente.</p></div><button type="button" id="a2mAppearanceClose" class="a2m-appearance-close" autofocus>Fechar</button></div><label class="a2m-mode"><input type="checkbox" id="a2mDarkMode">Modo escuro</label><label class="a2m-effect-row">Fundo do Manual<select id="a2mEffect"><option value="aurora">Aurora</option><option value="orbit">Órbitas</option><option value="particles">Partículas</option><option value="silk">Seda</option><option value="still">Estático</option></select></label>
+<div class="a2m-strength"><label for="a2mStrength" class="a2m-effect-row">Intensidade <output id="a2mPercent" for="a2mStrength"></output></label>
+<input id="a2mStrength" type="range" min="0" max="100" step="1" aria-describedby="a2mMotionHint"></div>
+<p id="a2mMotionHint"></p><div class="a2m-sample"><canvas class="a2m-copy" width="460" height="98" aria-hidden="true"></canvas><span id="a2mSampleLabel"></span></div><div id="a2mAppearanceGrid" class="a2m-appearance-grid" role="group" aria-label="Paletas de cores"></div></dialog>
 <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-10 sm:pt-16 px-4 bg-slate-950/65 backdrop-blur-sm">
   <div class="m3-headsup w-full max-w-2xl rounded-[28px] overflow-hidden">
     <div style="border-color: var(--md-outline-variant);" class="flex items-center gap-3 px-5 py-4 border-b">
@@ -3046,7 +3048,7 @@ function renderHomeView() {
   return `
     <div class="dashboard-grid fade-in">
       <section class="dashboard-intro m3-card" aria-labelledby="dashboardTitle">
-        <div class="dashboard-hero"><span class="fxlabel">MANUAL A2M · PAINEL RÁPIDO</span>
+        <canvas class="a2m-copy" width="960" height="300" aria-hidden="true"></canvas><div class="dashboard-hero"><span class="fxlabel">MANUAL A2M · PAINEL RÁPIDO</span>
           <p class="dashboard-greeting">${isVisitor()?'Modo de estudo · Visitante':state.loggedUser ? `${getAutoGreeting()}, ${escapeHtml(state.loggedUser)} · Equipe A2M` : 'Equipe de Atendimento A2M'}</p>
           <h2 id="dashboardTitle" class="font-display font-bold">
             Manual de Atendimento e Conduta
@@ -5016,21 +5018,133 @@ function setProfileOpen(open, returnFocus = false) {
 
 /* Preferência visual individual, armazenada somente neste navegador. */
 const effectControl=document.getElementById('a2mEffect');
+const strengthControl=document.getElementById('a2mStrength');
+let a2mStrengths={light:15,dark:30};
 function a2mEffectSet(effect){
- effectControl.value=['classic','aurora','orbit','still'].includes(effect)?effect:'classic';
- document.documentElement.dataset.effect=effectControl.value;
+  effectControl.value=['aurora','orbit','particles','silk','still'].includes(effect)?effect:'aurora';
+  document.documentElement.dataset.effect=effectControl.value;
+}
+function a2mSaveAppearance(){
+ const key=a2mAppearanceKey();
+ if(key&&state.authenticated)saveStorage(key,{id:a2mAppearanceId,dark:state.darkMode,effect:effectControl.value,strengths:a2mStrengths});
 }
 effectControl.addEventListener('change',()=>a2mAppearanceApply(a2mAppearanceId,true));
-function a2mTrackLight(event){
- if(!['aurora','orbit'].includes(effectControl.value)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const el=event.target.closest?.('.a2m-sample,.dashboard-intro');
- if(!el)return;
- const rect=el.getBoundingClientRect();
- el.style.setProperty('--fx',(event.clientX-rect.left)+'px');
- el.style.setProperty('--fy',(event.clientY-rect.top)+'px');
-}
-document.addEventListener('pointerdown',a2mTrackLight,{passive:true});
-document.addEventListener('pointermove',event=>{if(event.target.closest?.('.a2m-sample'))a2mTrackLight(event)},{passive:true});
+strengthControl.addEventListener('input',()=>{
+ a2mStrengths[state.darkMode?'dark':'light']=strengthControl.valueAsNumber;
+ a2mBackdrop.update();a2mSaveAppearance();
+});
+const a2mBackdrop=(()=>{
+ const canvas=document.getElementById('a2mBackdrop'),g=canvas.getContext('2d');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const modal=document.getElementById('a2mAppearance'),sample=modal.querySelector('canvas');
+ let id=0,prev=0,t=0,w,h,x=.74,y=.38,tx=x,ty=y,active=false,colors=[],effect,amount;
+ const points=Array.from({length:145},(_,i)=>({u:Math.random(),v:Math.random(),r:1.2+Math.random()*2.8,s:.004+Math.random()*.015}));
+ function move(e){
+   if(!active||reduced.matches)return;
+   if(modal.open){
+     const rect=sample.getBoundingClientRect();
+     if(e.clientY<rect.top||e.clientY>rect.bottom)return;
+     tx=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));ty=(e.clientY-rect.top)/rect.height;
+   }else{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight}
+ }
+ for(const event of ['pointerdown','pointermove'])window.addEventListener(event,move,{passive:true});
+ function resize(){
+   const scale=Math.min(1,Math.sqrt(1400000/(innerWidth*innerHeight)));
+   w=Math.max(1,Math.round(innerWidth*scale));if(canvas.width!==w)canvas.width=w;
+   h=Math.max(1,Math.round(innerHeight*scale));if(canvas.height!==h)canvas.height=h;
+ }
+ function glow(cx,cy,r,color){
+   const f=g.createRadialGradient(cx,cy,0,cx,cy,r);
+   f.addColorStop(0,color);f.addColorStop(1,color+'00');g.fillStyle=f;g.fillRect(cx-r,cy-r,r*2,r*2);
+ }
+ function paint(){
+   const px=x*w,py=y*h,d=Math.max(w,h),m=Math.min(w,h),{sin,cos,PI}=Math;
+   g.clearRect(0,0,w,h);
+   if(effect==='aurora'){
+     for(let i=0;i<4;i++){
+       const a=t*.33+i*1.58;
+       glow(w*(.5+.51*sin(a)),h*(.5+.52*cos(a*1.5)),m*.57,colors[i%3]);
+     }
+     glow(px,py,m*.43,colors[0]);
+   }else if(effect==='orbit'){
+     glow(px,py,m*.62,colors[1]);
+     g.save();g.translate(px,py);g.rotate(.25*sin(t*.3));g.scale(1.36,.82);
+     for(let i=0;i<22;i++){
+       const r=d*(.045+i*.071+.018*sin(t*.57+i*.54)),a=t*(i%2?-.22:.19)+i*2;
+       g.strokeStyle=colors[i%3];g.lineWidth=1.8;g.beginPath();g.arc(0,0,r,0,2*PI);g.stroke();
+       g.fillStyle=colors[0];g.beginPath();g.arc(r*cos(a),r*sin(a),4,0,2*PI);g.fill();
+     }
+     g.restore();
+   }else if(effect==='particles'){
+     glow(px,py,m*.34,colors[1]);
+     const range=Math.min(175,m*.29),dots=[];
+     for(const p of points.slice(0,Math.max(50,Math.floor(w*h/9800)))){
+       const a=(p.u+.03*sin(t*.55+p.v*20)+1)%1*w,b=(p.v+1-(t*p.s)%1)%1*h;
+       const k=Math.max(0,1-Math.hypot(a-px,b-py)/range),cx=a+(a-px)*k,cy=b+(b-py)*k;
+       g.fillStyle=colors[0];g.beginPath();g.arc(cx,cy,p.r+k*3,0,2*PI);g.fill();
+       for(const [ox,oy] of dots){
+         const dist=Math.hypot(cx-ox,cy-oy);
+         if(dist>range)continue;
+         g.globalAlpha=1-dist/range;g.lineWidth=1.6;g.strokeStyle=colors[2];g.beginPath();g.moveTo(cx,cy);g.lineTo(ox,oy);g.stroke();
+       }
+       g.globalAlpha=1;dots.push([cx,cy]);
+     }
+   }else{
+     for(let i=-1;i<6;i++){
+       const base=h*(i*.23+.06),amp=h*(.19+.15*x);
+       const f=g.createLinearGradient(0,base-.24*h,w,base+.18*h);
+       f.addColorStop(0,colors[1]);f.addColorStop(.5,colors[0]);f.addColorStop(1,colors[2]);
+       g.strokeStyle=f;
+       for(let j=0;j<12;j++){
+         const off=base+j*m*.007,a=t*.44+i*.9+j*.036;
+         g.globalAlpha=.18+.75*Math.pow(j/11,3);g.lineWidth=1+m*.004;
+         g.beginPath();g.moveTo(-10,off+sin(a)*amp);
+         g.bezierCurveTo(w*.32,off-amp+py*.33,w*.67,off+cos(a)*amp*1.4-py*.24,w+10,off+sin(a+2)*amp);g.stroke();
+       }
+     }
+     g.globalAlpha=1;
+   }
+   const mirror=modal.open?sample:document.querySelector('.dashboard-intro .a2m-copy');
+   if(mirror){
+     const c=mirror.getContext('2d');
+     if(c){c.clearRect(0,0,mirror.width,mirror.height);c.drawImage(canvas,0,0,mirror.width,mirror.height)}
+   }
+ }
+ function frame(now){
+   if(now-prev>=40){
+     const dt=Math.min(80,now-prev);prev=now;t+=dt/1000;
+     x+=(tx-x)*.16;y+=(ty-y)*.16;paint();
+   }
+   id=requestAnimationFrame(frame);
+ }
+ function sync(){
+   cancelAnimationFrame(id);
+   if(!active||document.hidden)return;
+   resize();paint();
+   if(!reduced.matches)id=requestAnimationFrame(frame);
+ }
+ function update(){
+   effect=effectControl.value;
+   amount=a2mStrengths[state.darkMode?'dark':'light'];
+   const still=effect==='still';
+   strengthControl.disabled=still;
+   strengthControl.value=amount;
+   document.getElementById('a2mPercent').textContent=(still?0:amount)+'%';
+   document.getElementById('a2mMotionHint').textContent=still?'Fundo sem efeitos.':reduced.matches?'Movimento reduzido pelo dispositivo.':'A intensidade é salva separadamente nos modos claro e escuro.';
+   const item=A2M_APPEARANCES.find(a=>a[0]===a2mAppearanceId)||A2M_APPEARANCES[0];
+   colors=state.darkMode?[item[3],item[4],item[2]]:[item[5],item[3],item[4]];
+   active=!!g&&state.authenticated&&!still&&amount>0;
+   document.documentElement.toggleAttribute('data-backdrop',active);
+   canvas.style.opacity=amount/100*(state.darkMode ? .38 : .34);
+   document.documentElement.style.setProperty('--a2m-copy-opacity',String(amount/100*.58));
+   sync();
+ }
+ window.addEventListener('resize',sync);
+ document.addEventListener('visibilitychange',sync);
+ reduced.addEventListener('change',update);
+ modal.addEventListener('close',sync);
+ return {update,sync};
+})();
 const TENDER_SILK = [["celadon-breeze","Celadon Breeze","#F9FBF7","#C9E6D8","#8BBCC4","#4B718A"],["lavender-cloud","Lavender Cloud","#FAF8FF","#DFD3F8","#AEC4F0","#6075A8"],["glacier-rose","Glacier Rose","#FBF9FC","#F3D2DB","#B8CFE8","#6882A8"],["velvet-rosewater","Velvet Rosewater","#FFF7F0","#F8C7B6","#D49EB8","#7D6F98"],["champagne-fig","Champagne Fig","#FCF8F1","#EED8BF","#C9A4A8","#785A6C"],["pearl-horizon","Pearl Horizon","#FCFBF8","#E9DFD3","#C5BFB9","#777C87"],["apricot-linen","Apricot Linen","#FFFBF5","#FAD7B8","#DFA594","#8F6A62"],["amber-cream","Amber Cream","#FFFBF2","#F3DCBA","#D4B08B","#82644C"],["matcha-dew","Matcha Dew","#FAFBF5","#DCE4C6","#A7B892","#5F7154"]];
 const A2M_APPEARANCES = [
   ["cashmere-sand","Cashmere Sand","#F6F1E9","#DFD1BF","#9D8C7A","#2F2721"],
@@ -5054,7 +5168,7 @@ function a2mAppearanceApply(id,persist=false,dark=state.darkMode){
   a2mAppearanceId=item[0];
   modeControl.checked=state.darkMode=dark===true;
   const root=document.documentElement;
-  if(!state.authenticated)a2mEffectSet('classic');
+  if(!state.authenticated)a2mEffectSet('still');
   else a2mEffectSet(effectControl.value);
   root.dataset.a2mPalette=item[0];
   root.style.setProperty('--tender-glow',item[4]);
@@ -5068,7 +5182,8 @@ function a2mAppearanceApply(id,persist=false,dark=state.darkMode){
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=state.darkMode?item[5]:'#ffffff';
   const key=a2mAppearanceKey();
-  if(persist&&key)saveStorage(key,{id:item[0],dark:state.darkMode,effect:effectControl.value});
+  a2mBackdrop.update();
+  if(persist&&key)a2mSaveAppearance();
   const grid=document.getElementById('a2mAppearanceGrid');
   if(grid)grid.querySelectorAll('button[data-appearance]').forEach(b=>{
     const selected=b.dataset.appearance===item[0];b.setAttribute('aria-pressed',String(selected));b.querySelector('b').textContent=selected?'Ativo':'';
@@ -5077,6 +5192,8 @@ function a2mAppearanceApply(id,persist=false,dark=state.darkMode){
 function a2mAppearanceLoad(){
   const key=a2mAppearanceKey();
   const saved=key?loadStorage(key,null):null;
+  const strength=(v,d)=>Number.isFinite(v)?Math.min(100,Math.max(0,v)):d;
+  a2mStrengths={light:strength(saved?.strengths?.light,15),dark:strength(saved?.strengths?.dark,30)};
   a2mEffectSet(saved?.effect);
   a2mAppearanceApply(saved?.id,false,saved?.dark===true);
 }
@@ -5100,7 +5217,7 @@ function a2mAppearanceOpen(){
     const status=document.createElement('b');status.textContent=id===a2mAppearanceId?'Ativo':'';label.append(status);b.append(tile,label);grid.append(b);
     b.addEventListener('click',()=>a2mAppearanceApply(id,true));
   });
-  d.showModal();d.scrollTop=0;
+  d.showModal();d.scrollTop=0;a2mBackdrop.sync();
 }
 function a2mAppearanceClose(){const d=document.getElementById('a2mAppearance');if(d.open)d.close();}
 document.getElementById('a2mAppearanceClose').addEventListener('click',a2mAppearanceClose);
