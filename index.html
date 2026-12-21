@@ -4651,7 +4651,7 @@ async function refreshGoalCount(){
     if(isSupervisor()){
       const {data,error}=await sb.from('a2m_productivity').select('username,target').eq('period',snapshot.period);
       if(!error&&Array.isArray(data)){
-        count=new Set(data.filter(row=>row.username&&Number(row.target)>0).map(row=>row.username)).size;
+        count=new Set(data.filter(row=>row.username&&Number(row.target)>0&&!(snapshot.period===PROD_SHARED_PERIOD&&row.username===PROD_SHARED_SUCCESSOR&&data.some(x=>x.username===PROD_SHARED_OWNER&&Number(x.target)>0))).map(row=>row.username)).size;
       }
     }else{
       const {data,error}=await sb.rpc('a2m_monthly_goal_count',{p_period:snapshot.period});
@@ -5387,6 +5387,39 @@ const PROD_DEVELOPMENTS=["SPR","SER","SPM","PORTO ALTO","PYRENEUS","PORTO 2 LIFE
 const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
 const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
 // Identificadores de produtividade nunca são acrescentados ao cadastro de acesso.
+// Sucessão de carteira: somente dezembro/2026. A meta permanece única e os recebimentos são individuais.
+const PROD_SHARED_PERIOD='2026-12-01', PROD_SHARED_OWNER='nylramar.silva', PROD_SHARED_SUCCESSOR='jessica.franco';
+const prodSharedMember=(period,username)=>period===PROD_SHARED_PERIOD&&[PROD_SHARED_OWNER,PROD_SHARED_SUCCESSOR].includes(username);
+function prodSharedNormalize(rows,strict=false){
+ const a=rows.find(r=>r.period===PROD_SHARED_PERIOD&&r.username===PROD_SHARED_OWNER&&r.target!=null&&r.recovered!=null);
+ const b=rows.find(r=>r.period===PROD_SHARED_PERIOD&&r.username===PROD_SHARED_SUCCESSOR&&r.target!=null&&r.recovered!=null);
+ if(!a||!b){if(strict&&(a||b))throw Error('Dezembro/2026: importe os registros de Nylramar e Jéssica juntos para consolidar a carteira.');return rows;}
+ if(strict&&(!(Number(a.target)>0)||Number(b.target)>0&&Math.abs(Number(a.target)-Number(b.target))>.03))throw Error('A meta de dezembro da carteira Nylramar/Jéssica diverge. Confira a planilha.');
+ if(strict&&b.developments?.some(d=>d.target>0&&Math.abs(d.target-(a.developments?.find(x=>x.name===d.name)?.target??-1))>.03))throw Error('As metas por empreendimento da carteira Nylramar/Jéssica divergem.');
+ return rows.map(r=>r===b?{...r,target:0,developments:Array.isArray(r.developments)?r.developments.map(d=>({...d,target:0})):r.developments}:r);
+}
+function prodSharedGroup(rows,period,development='all'){
+ if(period!==PROD_SHARED_PERIOD)return null;
+ const a=rows.find(r=>r.period===period&&r.username===PROD_SHARED_OWNER&&r.target!=null&&r.recovered!=null),b=rows.find(r=>r.period===period&&r.username===PROD_SHARED_SUCCESSOR&&r.target!=null&&r.recovered!=null);
+ if(!a||!b||!(Number(a.target)>0))return null;
+ const metrics=r=>development==='all'?r:r.developments?.find(d=>d.name===development);
+ const x=metrics(a),y=metrics(b);if(!x||!y||![x.target,x.recovered,y.recovered].every(v=>v!=null&&Number.isFinite(Number(v))))return null;
+ const target=Number(x.target),nylra=Number(x.recovered),jessica=Number(y.recovered);
+ return {target,recovered:roundMoney(nylra+jessica),nylra,jessica,label:'Nylramar + Jéssica'};
+}
+function prodSharedSection(group){
+ if(!group)return '';
+ return `<div class="mg-section"><div class="mg-subhead"><div><h4>Meta compartilhada · Nylramar + Jéssica</h4><p class="mg-muted">Continuidade da carteira em dezembro de 2026. Uma meta, recebimentos separados.</p></div></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Meta compartilhada</th><th>Nylramar</th><th>Jéssica</th><th>Total recuperado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody><tr><td>${money(group.target)}</td><td>${money(group.nylra)}</td><td>${money(group.jessica)}</td><td class="mg-positive">${money(group.recovered)}</td><td>${money(Math.max(0,group.target-group.recovered))}</td><td>${pct(group.recovered,group.target)}${bar(group.recovered,group.target)}</td></tr></tbody></table></div></div>`;
+}
+function prodSharedIndividual(row,group){
+ const own=row.recovered;
+ return `<div class="mg-kpis"><div class="mg-kpi"><span>Meta compartilhada</span><strong>${money(group.target)}</strong></div><div class="mg-kpi"><span>Recebido individual</span><strong class="mg-positive">${money(own)}</strong></div><div class="mg-kpi"><span>Recuperado da carteira</span><strong class="mg-positive">${money(group.recovered)}</strong></div><div class="mg-kpi"><span>Falta recuperar da carteira</span><strong>${money(Math.max(0,group.target-group.recovered))}</strong></div><div class="mg-kpi"><span>Atingimento da carteira</span><strong>${pct(group.recovered,group.target)}</strong>${bar(group.recovered,group.target)}</div></div>`;
+}
+function prodSharedDetail(rows,period,person,development='all'){
+ const group=prodSharedGroup(rows,period,development);if(!group)return '';
+ return `<div class="mg-section"><h4>Produtividade por empreendimento · carteira compartilhada</h4><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta compartilhada</th><th>Recebido individual</th><th>Recuperado da carteira</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const g=prodSharedGroup(rows,period,n);if(!g)return `<tr><th>${escapeHtml(n)}</th><td colspan="5">Sem detalhamento</td></tr>`;return `<tr><th>${escapeHtml(n)}</th><td>${money(g.target)}</td><td>${money(person===PROD_SHARED_OWNER?g.nylra:g.jessica)}</td><td>${money(g.recovered)}</td><td>${money(Math.max(0,g.target-g.recovered))}</td><td>${pct(g.recovered,g.target)}</td></tr>`;}).join('')}</tbody></table></div></div>`;
+}
+
 const PROD_ONLY='meta:';
 const PROD_MANAGERS=new Set(['ana.pedreira','jessica.franco','paulo.neto','douglas.silva']);
 const prodOnly=id=>typeof id==='string' && id.startsWith(PROD_ONLY);
@@ -5426,7 +5459,7 @@ function prodImportRows(period,items,previous){
  // A substituição só alcança a competência escolhida, inclusive para nomes sem conta.
  const ids=new Set([...Object.keys(AUTH_USERS),...current.keys()]);
  for(const r of previous)if(r.period===period&&prodOnly(r.username))ids.add(r.username);
- return [...ids].map(username=>current.get(username)||{period,username,target:null,recovered:null,developments:null});
+ return prodSharedNormalize([...ids].map(username=>current.get(username)||{period,username,target:null,recovered:null,developments:null}),true);
 }
 function prodPreviewInfo(draft){
  const valid=draft.rows.filter(r=>r.target!==null);
@@ -5435,7 +5468,7 @@ function prodPreviewInfo(draft){
  const count=valid.filter(r=>r.target>0).length;
  return '<p class="mg-muted">'+count+' com meta positiva · Recebido: '+money(valid.reduce((a,b)=>a+b.recovered,0))+'</p>'+
  (extra?'<p class="mg-muted">Somente produtividade, sem criar acesso: '+extra+'.</p>':'')+
- (managers?'<p class="mg-muted">Gestão: '+managers+'. Valores incluídos nos totais. Confira se são recebimentos individuais.</p>':'');
+ (managers?'<p class="mg-muted">Gestão: '+managers+'. Valores incluídos nos totais. Confira se são recebimentos individuais.</p>':'')+prodSharedSection(prodSharedGroup(draft.rows,draft.period));
 }
 function individualUser(){
  const selected=prodState.person;
@@ -5586,10 +5619,11 @@ function renderProductivity(){
  if(!canViewPersonalProductivity())return '';
  const admin=isGoalAdmin(), person=individualUser(), months=[...new Set([...prodState.rows.map(r=>r.period),...(prodState.month?[prodState.month]:[])])].sort().reverse(), month=prodState.month||months[0]||'';
  const row=prodState.rows.find(x=>x.username===person&&x.period===month), draft=prodState.draft;
+ const shared=prodSharedMember(month,person)?prodSharedGroup(prodState.rows,month):null;
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Produtividade detalhada</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
  ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${prodOptions(prodState.rows).map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
- ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+prodCards(row)+prodDevelopments(row)+'</div>'}
+ ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+(shared&&row?prodSharedIndividual(row,shared)+prodSharedDetail(prodState.rows,month,person):prodCards(row)+prodDevelopments(row))+'</div>'}
  ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} colaboradores identificados</strong>${prodPreviewInfo(draft)}<p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(prodDisplay(r.username))}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
 function paintProductivity(){paintSummary();const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
@@ -5613,7 +5647,7 @@ async function refreshProductivity(){
    return isGoalAdmin()?q:q.eq('username',prodUser());
   },()=>gen===prodState.generation);
   if(gen!==prodState.generation)return;
-  prodState.rows=data;prodState.loaded=true;prodState.error='';
+  prodState.rows=prodSharedNormalize(data);prodState.loaded=true;prodState.error='';
  }
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
@@ -5893,36 +5927,45 @@ const isSupervisor=()=>state.authenticated&&['douglas.silva','jessica.franco'].i
 const supState={month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:0};
 let supervisionRows=[];
 function resetSupervision(){Object.assign(supState,{month:'',person:'all',development:'all'});}
-function supSource(){return isSupervisor()?supervisionRows:[];}
+function supSource(){return isSupervisor()?prodSharedNormalize(supervisionRows):[];}
 function supValue(row,development){if(!row)return null;if(development==='all')return row.target==null||row.recovered==null?null:{target:Number(row.target),recovered:Number(row.recovered)};const d=(Array.isArray(row.developments)?row.developments:[]).find(x=>x?.name===development);return d&&d.target!=null&&d.recovered!=null?{target:Number(d.target),recovered:Number(d.recovered)}:null;}
 function supRows(month,person,development){return supSource().filter(r=>r.period===month&&(person==='all'||person===r.username)).map(r=>({...r,metric:supValue(r,development)}));}
 function supSum(rows){return rows.reduce((a,r)=>{if(r.metric){a.target+=r.metric.target;a.recovered+=r.metric.recovered;a.count++;}return a;},{target:0,recovered:0,count:0});}
+function supAggregate(month,person,development){
+ const group=prodSharedMember(month,person)?prodSharedGroup(supSource(),month,development):null;
+ return group?{target:group.target,recovered:group.recovered,count:1}:supSum(supRows(month,person,development));
+}
+function supGoalRows(rows,group,person){
+ const ordinary=rows.filter(r=>r.metric?.target>0&&!(group&&prodSharedMember(r.period,r.username)));
+ return group&&group.target>0&&(person==='all'||prodSharedMember(PROD_SHARED_PERIOD,person))?[...ordinary,{username:PROD_SHARED_OWNER,label:group.label,metric:{target:group.target,recovered:group.recovered}}]:ordinary;
+}
 const supPct=(v,t)=>t>0?pct(v,t):'—';
 const supWidth=(v,max)=>Math.max(0,Math.min(100,max>0?v/max*100:0)).toFixed(2);
 function renderSupervision(){
  if(!isSupervisor())return '';
  const source=supSource(),months=[...new Set(source.map(r=>r.period))].sort().reverse(),month=months.includes(supState.month)?supState.month:months[0]||'';
- supState.month=month;const person=supState.person,development=supState.development,rows=supRows(month,person,development),valid=rows.filter(r=>r.metric),total=supSum(rows),withGoal=valid.filter(r=>r.metric.target>0),hit=withGoal.filter(r=>r.metric.recovered>=r.metric.target).length;
+ supState.month=month;const person=supState.person,development=supState.development,rows=supRows(month,person,development),valid=rows.filter(r=>r.metric),shared=(person==='all'||prodSharedMember(month,person))?prodSharedGroup(source,month,development):null,selectedShared=!!shared&&person!=='all',total=supAggregate(month,person,development),withGoal=supGoalRows(valid,shared,person),hit=withGoal.filter(r=>r.metric.recovered>=r.metric.target).length;
  const ranking=[...valid].sort((a,b)=>b.metric.recovered-a.metric.recovered||a.username.localeCompare(b.username));
  const max=Math.max(1,...ranking.map(r=>r.metric.recovered));const rateRows=[...withGoal].sort((a,b)=>b.metric.recovered/b.metric.target-a.metric.recovered/a.metric.target);const maxRate=Math.max(100,...rateRows.map(r=>r.metric.recovered/r.metric.target*100));
- const trend=months.filter(m=>m<=month).slice(0,6).reverse().map(m=>({month:m,...supSum(supRows(m,person,development))}));const maxTrend=Math.max(1,...trend.flatMap(r=>[r.target,r.recovered]));
+ const trend=months.filter(m=>m<=month).slice(0,6).reverse().map(m=>({month:m,...supAggregate(m,person,development)}));const maxTrend=Math.max(1,...trend.flatMap(r=>[r.target,r.recovered]));
  const opts=(items,selected)=>items.map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===selected?'selected':''}>${escapeHtml(v)}</option>`).join('');
  const metric=(icon,label,value,sub)=>`<div class="mg-kpi"><span><i data-lucide="${icon}"></i>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
- const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(prodDisplay(r.username))}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
+ const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(r.label||prodDisplay(r.username))}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
  const status=m=>!m?'Sem dados':m.target<=0?'Sem meta':m.recovered>=m.target?'Meta atingida':'Em andamento';
  return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento dos agentes</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
  <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...prodOptions(source)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
  ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
- <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',total.count+' colaboradores com dados')}${metric('wallet','Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
+ <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',selectedShared?'Uma carteira compartilhada':withGoal.length+' metas com valor positivo')}${metric('wallet',selectedShared?'Recebimentos da carteira':'Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
+ ${prodSharedSection(shared)}
  <div class="sup-charts"><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Recebimentos por agente</h4></div><div class="sup-bars">${bars(ranking,r=>r.metric.recovered,money,max,()=>false)}</div><p class="sup-legend">Valores acumulados na competência selecionada.</p></section><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Atingimento por agente</h4></div><div class="sup-bars">${bars(rateRows,r=>r.metric.recovered/r.metric.target*100,v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',maxRate,r=>r.metric.recovered>=r.metric.target)}</div><p class="sup-legend">Meta atingida: 100% ou mais. Contas sem meta não entram neste gráfico.</p></section></div>
  <section class="mg-section"><div class="mg-subhead"><h4>Evolução mensal</h4><small class="mg-muted">Até 6 competências publicadas</small></div><div class="sup-bars">${trend.map(r=>`<div class="sup-trend-row"><span>${escapeHtml(labelMonth(r.month))}</span><div class="sup-dual"><div class="sup-track"><div class="sup-fill target" style="width:${supWidth(r.target,maxTrend)}%"></div></div><div class="sup-track"><div class="sup-fill actual" style="width:${supWidth(r.recovered,maxTrend)}%"></div></div></div><strong>${r.count?money(r.recovered):'—'}</strong></div>`).join('')}</div><p class="sup-legend">Cinza: meta · Verde-petróleo: recebido. Comparação de valores acumulados publicados, não de dias equivalentes.</p></section>
- <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(r=>{const m=r.metric;return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(prodDisplay(r.username))}</button></th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td><td>${status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
- ${person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(prodDisplay(person))}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
+ <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(r=>{const m=r.metric,linked=!!shared&&prodSharedMember(month,r.username);return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(prodDisplay(r.username))}</button></th><td>${linked?(r.username===PROD_SHARED_OWNER?money(m.target)+' (compartilhada)':'Vinculada à carteira'):m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${linked?'—':m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${linked?'—':m?supPct(m.recovered,m.target):'—'}</td><td>${linked?'Meta compartilhada':status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
+ ${selectedShared?prodSharedDetail(source,month,person,development):person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(prodDisplay(person))}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
  <section class="mg-section" data-csat-panel="supervision">${csatPanel(true)}</section><div class="access-info"><i data-lucide="info"></i><p>Fonte: aba PRODUTIVIDADE MM.AAAA. Os totais gerais usam os consolidados da planilha, que podem divergir da soma por empreendimento. Sem dados não equivale a zero. O painel não contém comissões nem registros de transações individuais.</p></div></div>`;
 }
 function paintSupervision(){if(isSupervisor()&&state.view==='supervisao'){document.getElementById('mainContent').innerHTML=renderSupervision();if(window.lucide)window.lucide.createIcons();}}
 document.addEventListener('change',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const key={supMonth:'month',supPerson:'person',supDevelopment:'development'}[e.target.id];if(key){supState[key]=e.target.value;paintSupervision();}});
-document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).map(r=>({Competência:month,Colaborador:prodDisplay(r.username),Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':r.metric?Math.max(0,r.metric.target-r.metric.recovered):null}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
+document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).map(r=>({Competência:month,Colaborador:prodDisplay(r.username),Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':prodSharedMember(month,r.username)&&prodSharedGroup(supSource(),month,supState.development)?null:r.metric?Math.max(0,r.metric.target-r.metric.recovered):null,Carteira:prodSharedMember(month,r.username)?'Nylramar + Jéssica':''}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');const g=prodSharedGroup(supSource(),month,supState.development);if(g&&(supState.person==='all'||prodSharedMember(month,supState.person)))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Competência:month,Carteira:g.label,Empreendimento:supState.development,Meta:g.target,Nylramar:g.nylra,Jéssica:g.jessica,Recebido:g.recovered,'Falta recuperar':Math.max(0,g.target-g.recovered),Atingimento:g.target>0?g.recovered/g.target:null}]),'Meta compartilhada');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
 
 function clearSupervision(){supervisionRows=[];Object.assign(supState,{month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:supState.generation+1});}
 async function refreshSupervision(){
@@ -6275,10 +6318,10 @@ function s5model(){
  const month=months.includes(prodState.month)?prodState.month:months[0];
  const records=months.filter(m=>m<=month).reverse().map(period=>{
   const r=p.find(x=>x.period===period),s=c.find(x=>x.period===period);
-  const v=r?.recovered==null?null:Number(r.recovered),t=r?.target==null?null:Number(r.target);
+  const v=r?.recovered==null?null:Number(r.recovered),shared=prodSharedMember(period,user)?prodSharedGroup(prodState.rows,period):null,t=shared?shared.target:r?.target==null?null:Number(r.target),progress=shared?shared.recovered:v;
   const n=s?csatCount(s):0;
-  const values=[v,s?.total==null?null:Number(s.total),n?Number(csatPercent(s.n4+s.n5,n).replace(',','.').replace('%','')):null,t>0&&v!=null?v/t*100:null,t!=null&&v!=null?Math.max(0,t-v):null];
-  return {period,values,labels:[t!=null?'Meta de '+money(t):'Sem meta', 'Total da Monitoria','Meta coletiva de 84,5%','Meta de 100%','Saldo da meta']};
+  const values=[v,s?.total==null?null:Number(s.total),n?Number(csatPercent(s.n4+s.n5,n).replace(',','.').replace('%','')):null,t>0&&progress!=null?progress/t*100:null,t!=null&&progress!=null?Math.max(0,t-progress):null];
+  return {period,values,labels:[shared?'Recebido individual · carteira compartilhada':t!=null?'Meta de '+money(t):'Sem meta', 'Total da Monitoria','Meta coletiva de 84,5%',shared?'Atingimento da carteira':'Meta de 100%',shared?'Saldo da carteira':'Saldo da meta']};
  });
  return {user,months,month,records};
 }
