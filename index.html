@@ -4737,6 +4737,11 @@ function releaseExcelWorker(){
   idleExcelWorker=null;
 }
 async function readImportWorkbook(file,productivity){
+  // A produtividade precisa das fórmulas originais, inclusive quando o XLSX não tem cache.
+  if(productivity){
+    if(!window.XLSX)throw Error('Leitor Excel indisponível. Recarregue a página.');
+    return window.XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:true,sheetStubs:true,cellStyles:false});
+  }
   try{
     const wb=await new Promise((resolve,reject)=>{
       const worker=idleExcelWorker?.worker??new Worker('./excel-worker.js?v=1');
@@ -4759,21 +4764,11 @@ async function readImportWorkbook(file,productivity){
       worker.onerror=worker.onmessageerror=()=>finish(null);
       try{worker.postMessage({file,productivity});}catch{finish(null);}
     });
-    // O Calamine retorna valores. Para metas vazias, conferir também as fórmulas no SheetJS.
-    if(productivity){
-      for(const sheet of Object.values(wb.Sheets)){
-        for(const [row,cells] of Object.entries(sheet.rows)){
-          if(!/^META INDIVIDUAL\*?$/.test(prodKey(cells[0])))continue;
-          const target=sheet.rows[+row+1]?.[1];
-          if(!String(target??'').trim() || Number(target)===0)throw Error('Conferir fórmulas de metas.');
-        }
-      }
-    }
     return {...wb,calamine:true};
   }catch{
     console.warn('Leitura XLSX em modo JavaScript.');
     if(!window.XLSX)throw Error('Leitor Excel indisponível. Recarregue a página.');
-    const options=productivity?{type:'array',cellFormula:true,cellStyles:false}:{type:'array'};
+    const options={type:'array'};
     return window.XLSX.read(await file.arrayBuffer(),options);
   }
 }
@@ -5448,13 +5443,90 @@ function individualUser(){
 }
 function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
 function prodKey(x){return normalizeText(String(x??'')).trim().replace(/\s+/g,' ').toUpperCase();}
+// Resolve only numeric formulas used by the productivity import, without executing workbook code.
+function productivityFormulaReader(workbook){
+ const sheets=new Map(workbook.SheetNames.map(name=>[name.toUpperCase(),name]));
+ const memo=new Map(),active=new Set(),utils=window.XLSX.utils;
+ let steps=0;
+ const fail=message=>{throw Error(message);};
+ const numeric=v=>{
+  if(v===undefined||v===null||v==='')return 0;
+  if(typeof v==='boolean')return Number(v);
+  if(typeof v==='number'&&Number.isFinite(v))return v;
+  if(typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(v.trim()))return Number(v);
+  return fail('referência não numérica');
+ };
+ function resolve(sheetName,address){
+  if(++steps>200000)fail('limite de cálculo excedido');
+  const name=sheets.get(sheetName.toUpperCase());
+  if(!name)fail('aba não encontrada: '+sheetName);
+  address=address.replace(/\$/g,'').toUpperCase();
+  const pos=utils.decode_cell(address);
+  if(pos.r<0||pos.r>=1048576||pos.c<0||pos.c>=16384)fail('referência inválida: '+address);
+  const cell=workbook.Sheets[name]?.[address];
+  if(!cell)return undefined;
+  if(!cell.f){if(cell.t==='e')fail('erro do Excel em '+name+'!'+address);return cell.t==='z'?undefined:cell.v;}
+  const key=name+'!'+address;
+  if(memo.has(key))return memo.get(key);
+  if(active.has(key))fail('referência circular: '+key);
+  if(active.size>=100)fail('limite de dependências excedido');
+  active.add(key);
+  try{
+   const result=evaluate(String(cell.f),name);
+   if(!Number.isFinite(result))fail('resultado não finito');
+   memo.set(key,result);return result;
+  }catch(e){throw Error('Não foi possível calcular '+key+': '+e.message);}
+  finally{active.delete(key);}
+ }
+ function evaluate(formula,sheetName){
+  const source=formula.trim().replace(/^=/,'');
+  if(source.length>10000)fail('fórmula muito longa');
+  const token=/\s*(?:('(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_.]*)!|(\$?[A-Za-z]{1,3}\$?[1-9][0-9]*)(?![A-Za-z0-9_.(])|((?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_.]*)|([+\-*/^%(),:;]))/y;
+  let cursor=0,items=[];
+  while(cursor<source.length){token.lastIndex=cursor;const m=token.exec(source);if(!m)fail('sintaxe ou função não suportada');cursor=token.lastIndex;
+   items.push(m[1]?{sheet:m[1].startsWith("'")?m[1].slice(1,-1).replace(/''/g,"'"):m[1]}:m[2]?{ref:m[2]}:m[3]?{num:Number(m[3])}:m[4]?{fn:m[4].toUpperCase()}:m[5]);
+   if(items.length>2000)fail('fórmula muito complexa');
+  }
+  let i=0;
+  const take=t=>items[i]===t?(i++,true):false;
+  const expect=t=>{if(!take(t))fail('esperado '+t);};
+  const scalar=v=>{if(Array.isArray(v))fail('intervalo fora de função');return numeric(v);};
+  const reference=(defaultSheet)=>{let name=items[i]?.sheet;if(name!==undefined)i++;const address=items[i++]?.ref;if(!address)fail('referência de célula inválida');return {name:name??defaultSheet,address};};
+  function primary(){
+   if(take('(')){const v=expression();expect(')');return v;}
+   const t=items[i];if(!t)fail('fórmula incompleta');
+   if(t.num!==undefined){i++;return t.num;}
+   if(t.ref||t.sheet){const a=reference(sheetName);if(!take(':'))return numeric(resolve(a.name,a.address));
+    const b=reference(a.name);if(a.name.toUpperCase()!==b.name.toUpperCase())fail('intervalo entre abas não suportado');
+    const p=utils.decode_cell(a.address.replace(/\$/g,'')),q=utils.decode_cell(b.address.replace(/\$/g,''));
+    if((Math.abs(q.r-p.r)+1)*(Math.abs(q.c-p.c)+1)>10000)fail('intervalo muito grande');
+    const out=[];for(let r=Math.min(p.r,q.r);r<=Math.max(p.r,q.r);r++)for(let c=Math.min(p.c,q.c);c<=Math.max(p.c,q.c);c++){const v=resolve(a.name,utils.encode_cell({r,c}));if(typeof v==='number')out.push(v);else if(v!==undefined&&v!==null&&typeof v!=='string'&&typeof v!=='boolean')fail('valor inválido no intervalo');}return out;
+   }
+   if(t.fn){i++;expect('(');const args=[];if(!take(')')){do{args.push(expression());}while(take(',')||take(';'));expect(')');}
+    const values=args.flat().map(numeric);
+    switch(t.fn){case 'SUM':case 'SOMA':return values.reduce((s,v)=>s+v,0);case 'MIN':return values.length?Math.min(...values):0;case 'MAX':return values.length?Math.max(...values):0;
+     case 'ROUND':case 'ARRED':{if(args.length!==2)fail('ROUND exige dois argumentos');const v=scalar(args[0]),d=scalar(args[1]);if(!Number.isInteger(d)||Math.abs(d)>15)fail('precisão inválida');const f=10**d;return Math.sign(v)*Math.round((Math.abs(v)+Number.EPSILON)*f)/f;}
+     default:fail('função não suportada: '+t.fn);
+    }
+   }
+   fail('expressão inválida');
+  }
+  function unary(){if(take('+'))return scalar(unary());if(take('-'))return -scalar(unary());let v=primary();while(take('%'))v=scalar(v)/100;return v;}
+  function power(){let v=unary();while(take('^'))v=scalar(v)**scalar(unary());return v;}
+  function product(){let v=power();while(items[i]==='*'||items[i]==='/'){const op=items[i++],n=scalar(power());if(op==='/'&&n===0)fail('divisão por zero');v=op==='*'?scalar(v)*n:scalar(v)/n;if(!Number.isFinite(v))fail('resultado não finito');}return v;}
+  function expression(){let v=product();while(items[i]==='+'||items[i]==='-'){const op=items[i++],n=scalar(product());v=op==='+'?scalar(v)+n:scalar(v)-n;}return v;}
+  const v=expression();if(i!==items.length)fail('sintaxe não suportada');return scalar(v);
+ }
+ return (name,r,c)=>resolve(name,utils.encode_cell({r,c}));
+}
 function parseProductivity(workbook,engine=null){
  const options=workbook.SheetNames.map(n=>({n,m:n.match(/^\s*PRODUTIVIDADE\s+(0[1-9]|1[0-2])\.(20\d{2})\s*$/i)})).filter(x=>x.m);
  if(!options.length)throw Error('Aba PRODUTIVIDADE MM.AAAA não encontrada.');
  if(options.length!==1)throw Error('Mantenha apenas uma aba PRODUTIVIDADE MM.AAAA no arquivo de importação.');
  const {n,m}=options[0], sheet=workbook.Sheets[n], period=m[2]+'-'+m[1]+'-01';
  const hasFormula=(r,c)=>!workbook.calamine&&!!sheet[window.XLSX.utils.encode_cell({r,c})]?.f;
- const get=workbook.calamine?(r,c)=>sheet.rows[r]?.[c-7]:(r,c)=>sheet[window.XLSX.utils.encode_cell({r,c})]?.v;
+ const resolve=workbook.calamine?null:productivityFormulaReader(workbook);
+ const get=workbook.calamine?(r,c)=>sheet.rows[r]?.[c-7]:(r,c)=>resolve(n,r,c);
  const endRow=workbook.calamine?sheet.end:window.XLSX.utils.decode_range(sheet['!ref']).e.r; if(endRow>20000)throw Error('Aba acima do limite de linhas.');
  const found=new Map(), warnings=[],known=prodKnown(prodState.rows),names=new Set();
  // Não publicar parcialmente quando outro bloco preenchido estiver danificado.
@@ -5477,7 +5549,7 @@ function parseProductivity(workbook,engine=null){
   if(missingTarget&&(!recovered||hasFormula(r+1,8)))throw Error('Meta sem valor para '+label+'. Confira a planilha.');
   const target=missingTarget?0:roundMoney(amount(targetCell));
   if(missingTarget)warnings.push(prodDisplay(username)+' tem recebimento sem meta e não entra no divisor.');
-  const balance=get(r+1,10);if(!balanceMatches(engine,target,recovered,balance))throw Error('Saldo inconsistente ou fórmula sem resultado salvo: '+label+'.');
+  const balance=get(r+1,10);if(!(balanceMatches(engine,target,recovered,balance)||balanceMatches(engine,recovered,target,balance)))throw Error('Saldo inconsistente: '+label+'.');
   if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
   const byName=new Map();
   for(let i=0;i<8;i++){
@@ -5486,7 +5558,7 @@ function parseProductivity(workbook,engine=null){
    const rawTarget=get(r-3,c);
    const t=target===0&&!String(rawTarget??'').trim()&&!hasFormula(r-3,c)?0:roundMoney(amount(rawTarget)),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
    if(missingTarget&&t>0)throw Error('Há metas por empreendimento sem meta consolidada para '+label+'.');
-   if(!balanceMatches(engine,t,v,b))throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Salve a planilha recalculada.');
+   if(!(balanceMatches(engine,t,v,b)||balanceMatches(engine,v,t,b)))throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Confira os valores de origem.');
    byName.set(name,{name,target:t,recovered:v});
   }
   const developments=PROD_DEVELOPMENTS.map(name=>byName.get(name));
