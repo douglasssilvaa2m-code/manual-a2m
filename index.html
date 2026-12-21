@@ -1255,31 +1255,54 @@ html:not(.dark) #appShell #mainContent .dashboard-grid :is(.mg-kpis,.access-kpis
  #mainContent .dashboard-grid .csat-cards>.mg-kpi{grid-column:span 1;padding:12px;overflow-wrap:anywhere}
  #mainContent .dashboard-grid .csat-cards>.mg-kpi:first-child{grid-column:1/-1}
 }
-.csat-history{min-width:0;max-width:100%}
-.csat-history figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.94rem;font-weight:700}
-.csat-history figcaption span{font-size:.76rem;color:var(--pv-muted);font-weight:600}
-.csat-history figcaption span:before{content:"";display:inline-block;width:24px;border-top:2px dashed var(--md-primary);vertical-align:middle;margin-right:6px}
-.csat-scroll{overflow-x:auto;display:flex;flex-direction:row-reverse}
-.csat-plot{flex:none;width:100%;height:175px;position:relative;margin:35px 2px 38px 0;color:var(--md-primary)}
-.csat-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.csat-plot .axis,.csat-plot time,.csat-dot{position:absolute;transform:translate(-50%,-50%);font-size:11px;white-space:nowrap;color:var(--pv-muted)}
-.csat-plot .axis{left:0;transform:translateY(-50%)}
-.csat-plot time{top:calc(100% + 21px);font-weight:600}
-.csat-dot{width:12px;height:12px;border:2px solid var(--pv-card);border-radius:50%;background:var(--md-primary);box-shadow:0 0 0 1px var(--md-primary)}
-.csat-dot b{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:12px;background:var(--pv-card);color:var(--pv-text);border-radius:6px;padding:1px 4px}
-.csat-dot:hover,.csat-dot:focus-visible{outline:5px solid color-mix(in srgb,var(--md-primary) 20%,transparent)}
-@container(max-width:550px){
- .csat-plot{width:calc(100% - 9px);margin:45px 9px 68px 0}
- .csat-dot b{font-size:10px;padding:1px;letter-spacing:-.35px}
- .csat-plot .axis{font-size:9px}
- .csat-plot time{font-size:10px}
- .csat-dot{width:9px;height:9px}
-}
-@container(max-width:355px){
- .csat-plot time{font-size:9px;top:calc(100% + 35px)}
- .csat-plot time:nth-of-type(even){top:calc(100% + 50px)}
- .csat-plot time:nth-of-type(even)+.csat-dot b{bottom:auto;top:13px}
- .csat-dot b{font-size:9px}
+.csat-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.23fr);gap:16px;margin:16px 0;color:var(--pv-text);font-variant-numeric:tabular-nums}
+.csat-panels .mg-section{min-width:0;margin:0;padding:20px;container-type:inline-size}
+.csat-panels figcaption,.csat-grade,.csat-read{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.csat-panels figcaption{font-weight:750;font-size:15px;letter-spacing:-.025em}
+.csat-panels figcaption small,.csat-panels .csat-note{color:var(--pv-muted);font-size:11px;font-weight:550;letter-spacing:0}
+.csat-grade{font-size:12px;margin:16px 0 6px;font-weight:600}
+.csat-grade span{display:flex;align-items:center;gap:8px}
+.csat-grade span:before{content:'';background:var(--grade);width:9px;height:9px;border-radius:50%}
+.csat-grade b{margin-left:auto}
+.csat-grade em{color:var(--pv-muted);font-style:normal;text-align:right;min-width:61px}
+.csat-meter{border-radius:9px;height:9px;background:color-mix(in srgb,var(--pv-text) 7%,transparent)}
+.csat-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(95deg,var(--grade),color-mix(in srgb,var(--grade) 76%,white));transform-origin:left;animation:csatGrow .75s ease-out both}
+@keyframes csatGrow{from{transform:scaleX(0)}}
+.csat-goal:before{content:'';display:inline-block;width:20px;border-top:2px dashed var(--md-primary);vertical-align:middle;margin-right:6px}
+.csat-ringbox{display:flex;align-items:center;justify-content:space-evenly;gap:16px;min-height:232px;margin-top:10px}
+.csat-ring{width:min(49%,195px);aspect-ratio:1;position:relative;display:grid;place-content:center;text-align:center}
+.csat-ring svg{position:absolute;inset:0;height:100%;width:100%;overflow:visible}
+.csat-ring strong,.csat-read strong{font-size:clamp(22px,6cqw,32px);letter-spacing:-.055em;line-height:1.25}
+.csat-arc{animation:csatFill 1s ease-out both;filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--md-primary) 22%,transparent))}
+@keyframes csatFill{from{stroke-dashoffset:100}}
+.csat-details{display:grid;justify-items:start;gap:9px;font-size:13px}
+.csat-details strong{font-size:19px;letter-spacing:-.035em}
+.csat-state{display:inline-block;padding:5px 9px;border-radius:12px;font-size:11px;font-weight:700;background:var(--md-surface-container);color:var(--pv-text)}
+.csat-state.up{background:#def7ed;color:#095b41}.csat-state.down{background:#ffede6;color:#953514}
+.csat-read{margin-top:12px;min-height:44px}
+.csat-read div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.csat-area{position:relative;height:143px;margin:22px 25px 32px 48px;color:var(--md-primary)}
+.csat-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.csat-area .tick,.csat-area time{position:absolute;font-size:11px;color:var(--pv-muted);white-space:nowrap;transform:translate(-50%,-50%)}
+.csat-area .tick{right:calc(100% + 10px);transform:translateY(-50%)}
+.csat-area time{top:calc(100% + 21px)}
+.csat-area .csat-point{position:absolute;width:30px;height:30px;padding:0;transform:translate(-50%,-50%);border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.csat-point:before{content:'';width:11px;height:11px;border-radius:50%;background:var(--md-primary);border:2px solid var(--pv-card);box-shadow:0 0 0 1px var(--md-primary),0 0 9px var(--md-primary);transition:transform .2s}
+.csat-point:is(:hover,:focus-visible,[aria-pressed=true]):before{transform:scale(1.4)}
+.csat-point:focus-visible{outline:2px solid var(--md-primary);border-radius:50%}
+.csat-area time.active{font-weight:800;color:var(--md-primary)}
+.csat-area path.line{animation:csatTrace .85s ease-out both}
+@keyframes csatTrace{from{opacity:0}to{opacity:1}}
+@container(max-width:850px){.csat-panels{grid-template-columns:minmax(0,1fr)}}
+@container(max-width:440px){
+ .csat-panels .mg-section{padding:14px}
+ .csat-ringbox{flex-direction:column;padding:8px 0;gap:10px}
+ .csat-ring{width:155px}
+ .csat-details{justify-items:center;gap:4px;text-align:center}
+ .csat-area{margin:20px 14px 32px 35px}
+ .csat-area time,.csat-area .tick{font-size:10px}
+ .csat-area .csat-point{width:26px}
+ .csat-read{gap:5px}
 }
 </style>
 </head>
@@ -5574,33 +5597,76 @@ const csatPercent=(n,d)=>{
 const csatAvg=r=>csatCount(r)?((r.n1+2*r.n2+3*r.n3+4*r.n4+5*r.n5)/csatCount(r)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 function resetCsat(){Object.assign(csatState,{rows:[],teamPeriod:'',period:'',loaded:false,loading:false,error:'',generation:csatState.generation+1});}
 function csatMetric(name,value,sub=''){return '<div class="mg-kpi"><span>'+name+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
-function csatHistory(all,month){
- const rows=all.filter(r=>r.period<=month).sort((a,b)=>a.period.localeCompare(b.period)).slice(-6);
- const points=rows.map((r,i)=>{
-  const n=csatCount(r),good=r.n4+r.n5;
-  return {x:12+88*(i+.5)/rows.length,y:n?100-100*good/n:null,label:csatPercent(good,n),n,period:r.period};
- });
- const ticks=[0,25,50,75,100];
- let path='',prev=null,labels='';
- for(const p of points){
-  const date=escapeHtml(labelMonth(p.period)),short=date.slice(0,3)+'/'+p.period.slice(2,4);
-  labels+='<time datetime="'+escapeHtml(p.period)+'" style="left:'+p.x+'%">'+short+'</time>';
-  if(p.y===null){prev=null;continue}
-  const next=prev&&new Date(Date.UTC(+prev.slice(0,4),+prev.slice(5,7),1)).toISOString().slice(0,10)===p.period;
-  path+=(next?'L':'M')+p.x+' '+p.y+' ';
-  prev=p.period;
-  const info=date+' · '+p.label+' · '+p.n+' avaliações';
-  labels+='<span class="csat-dot" tabindex="0" title="'+info+'" aria-label="'+info+'" style="left:'+p.x+'%;top:'+p.y+'%"><b>'+p.label+'</b></span>';
- }
- return `<figure class="mg-section csat-history"><figcaption>Evolução mensal do CSAT<span>Meta coletiva de 84,5%</span></figcaption>
- <div class="csat-scroll"><div class="csat-plot">
- <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="currentColor">
- ${ticks.map(t=>'<path d="M12 '+t+'H100" opacity=".15" vector-effect="non-scaling-stroke"/>').join('')}
- <path d="M12 15.5H100" vector-effect="non-scaling-stroke" stroke-dasharray="6 5" stroke-width="1.6" opacity=".75"/>
- <path d="${path}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
- ${ticks.map(t=>'<span class="axis" style="top:'+t+'%">'+(100-t)+'%</span>').join('')}${labels}</div></div>
- ${points.some(p=>p.y===null)?'<p class="mg-muted">Meses sem avaliações ficam sem ponto no gráfico.</p>':''}</figure>`;
+function csatDistribution(counts,n){
+ const labels=['Péssima','Ruim','Regular','Boa','Ótima'],colors=['#dc4759','#ed8433','#dfad24','#7db642','#10976e'];
+ return '<figure class="mg-section"><figcaption>Distribuição das notas<small>'+n+' avaliações</small></figcaption>'+[5,4,3,2,1].map(k=>{
+  const v=counts['n'+k];
+  return `<div style="--grade:${colors[k-1]}"><div class="csat-grade"><span>${labels[k-1]}</span><b>${v}</b><em>${csatPercent(v,n)}</em></div><div class="csat-meter"><i style="width:${n?100*v/n:0}%"></i></div></div>`;
+ }).join('')+'</figure>';
 }
+function csatHistory(all,month){
+ const groups=new Map();
+ for(const r of all){
+  if(r.period>month||!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(r.period))continue;
+  const p=groups.get(r.period)||{period:r.period,n:0,good:0};
+  p.n+=csatCount(r);p.good+=r.n4+r.n5;groups.set(r.period,p);
+ }
+ const list=[...groups.keys()].sort().slice(-6).map(key=>groups.get(key));
+ const points=list.map((p,i)=>{
+  const rate=csatPercent(p.good,p.n),value=p.n?100*p.good/p.n:null;
+  const diff=p.good*1000-p.n*845;
+  const status=!p.n?'Sem avaliações':!diff?'Na meta':(diff>0?'Acima':'Abaixo')+' da meta';
+  const name=escapeHtml(labelMonth(p.period));
+  return {...p,rate,value,name,status,kind:!p.n?'':diff>=0?'up':'down',x:list.length===1?50:i*100/(list.length-1),y:100-value};
+ });
+ const last=points.at(-1),valid=points.filter(p=>p.n);
+ const head='<figure class="mg-section csat-history"><figcaption>Evolução mensal do CSAT<small class="csat-goal">Meta coletiva de 84,5%</small></figcaption>';
+ if(!valid.length)return head+'<p class="mg-muted">Sem avaliações nas competências disponíveis.</p></figure>';
+ if(points.length===1){
+  return head+`<div class="csat-ringbox"><div class="csat-ring"><svg viewBox="0 0 140 140" fill="none" stroke-width="11" aria-hidden="true">
+  <circle cx="70" cy="70" r="59" stroke="var(--pv-text)" opacity=".09"/>
+  <circle class="csat-arc" transform="rotate(-90 70 70)" cx="70" cy="70" r="59" stroke="var(--md-primary)" stroke-linecap="${last.good?'round':'butt'}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${last.y}"/>
+  <path transform="rotate(304.2 70 70)" d="M70 3V20" stroke="var(--pv-card)" stroke-width="4"/><path transform="rotate(304.2 70 70)" d="M70 3V20" stroke="var(--pv-text)" stroke-width="1.6"/></svg>
+  <strong>${last.rate}</strong><span class="csat-note">CSAT</span></div>
+  <div class="csat-details"><strong>${last.name}</strong><span class="csat-state ${last.kind}">${last.status}</span><span>${last.good} de ${last.n} avaliações</span><span class="csat-note">com notas 4 e 5</span></div></div></figure>`;
+ }
+ const bottom=Math.max(0,Math.floor((Math.min(84.5,...valid.map(p=>p.value))-5)/10)*10);
+ const y=v=>(100-v)*100/(100-bottom);
+ const ticks=[100,(100+bottom)/2,bottom];
+ const id='csatWash'+(state.view==='supervisao'?'Team':'Personal');
+ let paths='',dots='',prev=null,path='',start=0;
+ function finish(){
+  if(prev&&prev.x!==start)paths+=`<path fill="url(#${id})" d="${path} L${prev.x} 100 H${start} Z"/><path class="line" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" d="${path}"/>`;
+  prev=null;
+ }
+ for(const p of points){
+  dots+=`<time datetime="${p.period}" class="${p===last?'active':''}" style="left:${p.x}%">${p.name.slice(0,3)}</time>`;
+  if(!p.n){finish();continue}
+  if(prev&&new Date(Date.UTC(+prev.period.slice(0,4),+prev.period.slice(5,7),1)).toISOString().slice(0,10)!==p.period)finish();
+  if(!prev){start=p.x;path='M'+p.x+' '+y(p.value)}
+  else {const mid=(prev.x+p.x)/2;path+=' C'+mid+' '+y(prev.value)+' '+mid+' '+y(p.value)+' '+p.x+' '+y(p.value)}
+  prev=p;
+  dots+=`<button type="button" class="csat-point" style="left:${p.x}%;top:${y(p.value)}%" data-rate="${p.rate}" data-period-label="${p.name}" data-kind="${p.kind}" data-status="${p.status}" aria-label="${p.name}, ${p.rate}, ${p.status}" title="${p.name} · ${p.good} de ${p.n} · ${p.rate}" aria-pressed="${p===last}"></button>`;
+ }
+ finish();
+ return head+`<div class="csat-read" aria-live="polite"><div><strong>${last.rate}</strong><span class="csat-note">${last.name}</span></div><span class="csat-state ${last.kind}">${last.status}</span></div>
+ <div class="csat-area"><svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="${id}" x2="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".34"/><stop offset="100%" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs>
+ ${ticks.map(t=>'<path d="M0 '+y(t)+'H100" stroke="currentColor" opacity=".17" vector-effect="non-scaling-stroke"/>').join('')}
+ ${paths}<path d="M0 ${y(84.5)}H100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 5" opacity=".8" vector-effect="non-scaling-stroke"/></svg>
+ ${ticks.map(t=>'<span class="tick" style="top:'+y(t)+'%">'+t+'%</span>').join('')}${dots}</div>
+ <p class="csat-note">${valid.length===points.length?'Selecione um ponto para consultar o mês.':'Meses sem avaliações ficam sem ponto no gráfico.'}</p></figure>`;
+}
+function csatInspect(e){
+ const b=e.target.closest?.('.csat-point');
+ if(!b||b.getAttribute('aria-pressed')==='true')return;
+ const root=b.closest('.csat-history'),read=root.querySelector('.csat-read');
+ root.querySelectorAll('.csat-point').forEach(p=>p.setAttribute('aria-pressed',String(p===b)));
+ root.querySelectorAll('time').forEach(el=>el.classList.toggle('active',el===b.previousElementSibling));
+ read.querySelector('strong').textContent=b.dataset.rate;
+ read.querySelector('.csat-note').textContent=b.dataset.periodLabel;
+ const badge=read.querySelector('.csat-state');badge.className='csat-state '+b.dataset.kind;badge.textContent=b.dataset.status;
+}
+for(const type of ['click','focusin','pointerover'])document.addEventListener(type,csatInspect);
 function csatPanel(supervision=false){
  if(supervision?!isSupervisor():!csatPersonal())return '';
  const person=individualUser();
@@ -5619,12 +5685,9 @@ function csatPanel(supervision=false){
  const counts=rows.reduce((a,r)=>{for(const k of ['total','n1','n2','n3','n4','n5','answered','resolved','critical'])a[k]+=r[k];return a;},{total:0,n1:0,n2:0,n3:0,n4:0,n5:0,answered:0,resolved:0,critical:0});
  const n=csatCount(counts);
  let content=header+filter+'<div class="mg-kpis csat-cards">'+csatMetric('CSAT',csatPercent(counts.n4+counts.n5,n),(counts.n4+counts.n5)+' de '+n+' avaliações com notas 4 e 5')+csatMetric('Avaliações',n)+csatMetric('Média',csatAvg(counts),'De 1 a 5')+csatMetric('Resolutividade',csatPercent(counts.resolved,counts.answered),counts.resolved+' de '+counts.answered+' respostas')+csatMetric('Pontos de atenção',counts.critical,'Nota 1 ou 2, ou necessidade não atendida')+'</div>';
+ content+='<div class="csat-panels">'+csatDistribution(counts,n)+csatHistory(all,month)+'</div>';
  if(supervision){
   content+='<div class="mg-scroll"><table class="mg-table"><thead><tr><th>Operador</th><th>CSAT</th><th>Avaliações</th><th>Média</th><th>Resolutividade</th><th>Pontos de atenção</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+escapeHtml(AUTH_USERS[r.username]||r.username)+'</th><td>'+csatPercent(r.n4+r.n5,csatCount(r))+'</td><td>'+csatCount(r)+'</td><td>'+csatAvg(r)+'</td><td>'+csatPercent(r.resolved,r.answered)+'</td><td>'+r.critical+'</td></tr>').join('')+'</tbody></table></div>';
- }else{
-  const labels=['Péssima','Ruim','Regular','Boa','Ótima'];
-  content+='<div class="mg-section"><h4>Distribuição das notas</h4>'+[5,4,3,2,1].map(k=>'<div class="sup-bar-row"><span>'+labels[k-1]+'</span><div class="sup-track"><div class="sup-fill" style="width:'+(n?100*counts['n'+k]/n:0)+'%"></div></div><strong>'+counts['n'+k]+'</strong></div>').join('')+'</div>';
-  content+=csatHistory(all,month);
  }
  return content+'<p class="mg-muted">Indicadores consolidados da Monitoria · Percentuais truncados em duas casas decimais, sem arredondamento.</p>';
 }
