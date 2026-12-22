@@ -233,6 +233,11 @@ if (window.tailwind) {
   }
   .shake { animation: shake 0.32s ease-in-out; }
   .fade-in { animation: fadeIn 0.22s var(--m3-standard); }
+  .access-view.fade-in, .sup-view.fade-in { animation: fadeInPosition 0.22s var(--m3-standard); }
+  @keyframes fadeInPosition {
+    from { transform: translateY(6px); }
+    to { transform: translateY(0); }
+  }
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
