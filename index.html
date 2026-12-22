@@ -1305,6 +1305,44 @@ html:not(.dark) #appShell #mainContent .dashboard-grid :is(.mg-kpis,.access-kpis
  .csat-read{gap:5px}
 }
 </style>
+<style id="a2m-paper-motion">
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:ease-in-out}
+.s5card .s5area,.s5card .s5stroke,.csat-meter i{animation:none}
+.paperBars{display:flex;align-items:flex-end;justify-content:space-between;gap:5%}
+.paperBars>i{display:block;flex:1;height:92%;border-radius:5px;background:color-mix(in srgb,currentColor 9%,transparent);position:relative}
+.paperBars b{display:block;width:100%;position:absolute;bottom:0;left:0;background:currentColor;opacity:.42;border-radius:inherit;transform-origin:bottom}
+.paperBars i:last-child b{opacity:1}
+.paperScore{display:flex;align-items:center;gap:10px}
+.paperScore>span{font-size:11px;line-height:1.35;letter-spacing:-.015em;color:var(--pv-muted)}
+.paperScore b{display:block;font-size:14px;color:var(--tone);font-weight:700;white-space:nowrap}
+.paperDial{flex:none;width:52px;height:52px;overflow:visible}
+.paperDial line{stroke:currentColor;stroke-linecap:round}
+.paperDial .paperCheck{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:4}
+.csat-cards .mg-kpi:first-child{position:relative;container-type:inline-size}
+.csat-cards .paperDial{position:absolute;top:13px;right:13px;width:42px;height:42px;color:var(--md-primary)}
+@container(max-width:158px){.csat-cards .paperDial{width:30px;height:30px;top:9px;right:9px}}
+.paperGoal{display:flex;flex-direction:column;justify-content:center;gap:7px}
+.paperGoal>i{display:block;position:relative;height:21px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);mask-image:repeating-linear-gradient(90deg,black 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)}
+.paperGoal>span{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--pv-muted);line-height:1}
+.paperGoal b,.mg-bar>span,.csat-meter i,.sup-fill{position:relative;transform-origin:left;overflow:hidden}
+.paperGoal b{display:block;height:100%;background:currentColor;border-radius:3px}
+:is(.paperRun .paperGoal b,.paperRun .mg-bar>span,.paperRun .csat-meter i,.paperRun .sup-fill):after{content:"";position:absolute;inset:0 auto 0 -55%;width:52%;background:linear-gradient(90deg,transparent,#fff9,transparent);animation:paperSweep 1.65s calc(.65s + var(--paper-delay)) 2 ease-in-out both}
+@keyframes paperSweep{to{left:102%}}
+@container(max-width:500px){.paperScore{justify-content:center}.paperScore>span{display:none}.paperGoal>i{height:18px}.paperGoal>span{font-size:9px}.paperBars>i{border-radius:4px}}
+@container(max-width:310px){.s5card .s5plot{width:28%;height:44px;bottom:24px}.s5card strong{font-size:clamp(16px,6.9cqw,21px)}.s5card small{font-size:10px}.s5card .paperDial{height:42px;width:42px}}
+.mg-kpi strong{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){:is(.paperRun .paperGoal b,.paperRun .mg-bar>span,.paperRun .csat-meter i,.paperRun .sup-fill):after,.fxwave g{animation:none!important}}
+.paperBars>i:only-child{max-width:18%}
+.paperBars>i:hover b{opacity:1}
+.paperFirst{display:flex;align-items:center;color:var(--pv-muted);font-size:11px}
+.paperRun .paperDial line{animation:paperTick .16s calc(var(--paper-delay) + 150ms + var(--tick) * 18ms) ease-out backwards}
+@keyframes paperTick{from{opacity:.06}}
+@media screen and (prefers-reduced-motion:no-preference){
+ .paperRun strong[data-counting]{position:relative;color:transparent!important}
+ .paperRun strong[data-counting]::before{content:attr(data-counting);position:absolute;inset:0;color:var(--paper-ink);white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){.paperRun .paperDial line{animation:none}#paperPlay{display:none}}
+</style>
 <style id="a2m-pip-layout">
 /* Pip — espaço reservado somente quando o personagem está disponível. */
 #loginScreen.a2m-has-pip:not(.hidden) {
@@ -1616,6 +1654,10 @@ html:not(.dark) #appShell #mainContent .dashboard-grid :is(.mg-kpis,.access-kpis
                 </div>
               </div>
               <div class="profile-actions"><button type="button" id="editorOpen" class="profile-row profile-action" hidden><i data-lucide="file-pen-line" class="profile-icon"></i><span>Gerenciar conteúdo</span></button>
+                <button type="button" id="paperPlay" class="profile-row profile-action">
+                  <i data-lucide="rotate-ccw" class="profile-icon" aria-hidden="true"></i>
+                  <span>Repetir animações</span>
+                </button>
                 <button type="button" id="profileSearchBtn" class="profile-row profile-action">
                   <i data-lucide="search" class="profile-icon" aria-hidden="true"></i>
                   <span>Buscar no manual</span><kbd class="workspace-kbd">Ctrl K</kbd>
@@ -5278,7 +5320,15 @@ const modeControl=document.getElementById('a2mDarkMode');
 modeControl.addEventListener('change',()=>a2mAppearanceApply(a2mAppearanceId,true,modeControl.checked));
 let a2mAppearanceId=A2M_APPEARANCES[0][0];
 function a2mAppearanceKey(){return verifiedUser?.id?'a2m_appearance_'+verifiedUser.id:null;}
+let appearanceRevision=0;
 function a2mAppearanceApply(id,persist=false,dark=state.darkMode){
+  const revision=++appearanceRevision;
+  const apply=()=>{if(revision===appearanceRevision)applyAppearanceNow(id,persist,dark)};
+  if(!persist||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches||
+     (dark===state.darkMode&&id===a2mAppearanceId))return apply();
+  document.startViewTransition(apply);
+}
+function applyAppearanceNow(id,persist,dark){
   const item=A2M_APPEARANCES.find(x=>x[0]===id)||A2M_APPEARANCES[0];
   a2mAppearanceId=item[0];
   modeControl.checked=state.darkMode=dark===true;
@@ -5756,7 +5806,10 @@ const csatPercent=(n,d)=>{
 };
 const csatAvg=r=>csatCount(r)?((r.n1+2*r.n2+3*r.n3+4*r.n4+5*r.n5)/csatCount(r)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 function resetCsat(){Object.assign(csatState,{rows:[],teamPeriod:'',period:'',loaded:false,loading:false,error:'',generation:csatState.generation+1});}
-function csatMetric(name,value,sub=''){return '<div class="mg-kpi"><span>'+name+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
+function csatMetric(name,value,sub=''){
+ const rate=name==='CSAT'?parseFloat(value.replace(',','.')):NaN;
+ return '<div class="mg-kpi"><span>'+name+'</span><strong>'+value+'</strong><small>'+sub+'</small>'+(Number.isFinite(rate)?paperGauge(rate):'')+'</div>';
+}
 function csatDistribution(counts,n){
  const labels=['Péssima','Ruim','Regular','Boa','Ótima'],colors=['#dc4759','#ed8433','#dfad24','#7db642','#10976e'];
  return '<figure class="mg-section"><figcaption>Distribuição das notas<small>'+n+' avaliações</small></figcaption>'+[5,4,3,2,1].map(k=>{
@@ -6393,8 +6446,7 @@ function s5html(){
  return '<div class="s5head"><div class="summaryHeading"><h3>Minha produtividade</h3><button type="button" data-view="individual" class="followLink" aria-label="Ver detalhes do acompanhamento individual">Ver detalhes <i data-lucide="arrow-up-right"></i></button></div><div class="s5controls">'+people+(options?'<select aria-label="Competência do resumo" id="s5month">'+options+'</select>':'')+'</div></div><div class="s5grid">'+s5names.map((title,i)=>{
   const value=last?.values[i],source=i===1||i===2?csatState:prodState;
   const desc=source.error?'Falha na atualização':Number.isFinite(value)?last.labels[i]:source.loading||!source.loaded?'Carregando…':'Sem dados no período';
-  const arr=records.map(x=>x.values[i]).filter(Number.isFinite).slice(-12);
-  return '<button type="button" class="s5card" data-s5="'+i+'" style="--hue:'+s5colors[i]+'" aria-haspopup="dialog"><span class="s5title"><span><i data-lucide="'+s5icons[i]+'"></i></span>'+title+'</span><strong>'+s5format(i,value)+'</strong><small>'+desc+'</small>'+(arr.length>1&&Number.isFinite(value)?s5plot(arr,'s5grad'+i):'')+'</button>'
+  return '<button type="button" class="s5card" data-s5="'+i+'" style="--hue:'+s5colors[i]+'" aria-haspopup="dialog"><span class="s5title"><span><i data-lucide="'+s5icons[i]+'"></i></span>'+title+'</span><strong>'+s5format(i,value)+'</strong><small>'+desc+'</small>'+paperPlot(i,value,records)+'</button>'
  }).join('')+'</div>'
 }
 function paintSummary(){
@@ -6450,19 +6502,164 @@ document.addEventListener('change',e=>{
 
 const fxMotion=matchMedia('(prefers-reduced-motion:reduce)')
 const fxWave='<svg class="fxwave" aria-hidden="true" viewBox="0 0 600 260" preserveAspectRatio="none"><defs><linearGradient id="fxg"><stop stop-color="var(--palette-mid)" stop-opacity="0"/><stop offset=".46" stop-color="var(--palette-mid)"/><stop offset=".73" stop-color="#fff1bd"/><stop offset="1" stop-color="var(--palette-mid)"/></linearGradient></defs>'+[0,1].map(q=>'<g>'+Array.from({length:45},(_,i)=>'<path d="M-10 '+(210+i)+' C170 '+(80+q*150-i*3)+' 235 '+(70+i*6)+' 365 '+(121+i*.7)+' S535 '+(-120+i*6+q*90)+' 655 '+(74+i*3)+'" stroke="url(#fxg)" stroke-width=".95" fill="none" opacity="'+(.14+.55*Math.sin(i*Math.PI/45))+'"/>').join('')+'</g>').join('')+Array.from({length:55},(_,i)=>'<circle cx="'+(120+i*57%483)+'" cy="'+(i*i*23%253)+'" r="'+(i%4*.46+.25)+'" fill="#fff6ce" opacity=".7"/>').join('')+'</svg>'
-function fxPaint(){
- const hero=document.querySelector('.dashboard-intro')
- if(hero&&!hero.querySelector('.fxwave'))hero.insertAdjacentHTML('afterbegin',fxWave)
- if(fxMotion.matches)return
- document.querySelectorAll('.mg-kpi strong:not([data-fx]),.s5card strong:not([data-fx])').forEach(el=>{el.dataset.fx='1';const end=el.textContent.trim(),match=end.match(/^([^0-9]*)([\d.,]+)(%?)$/);if(!match||el.children.length)return
- const value=Number(match[2].replaceAll('.','').replace(',','.')),digits=match[2].split(',')[1]?.length||0,fmt=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits})
- if(!Number.isFinite(value))return
- const ob=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)return;ob.disconnect();const start=performance.now()
- function run(t){if(!el.isConnected)return;let n=Math.min(1,Math.max(0,(t-start)/870));el.textContent=n===1?end:match[1]+fmt.format(value*(1-(1-n)**3))+match[3];if(n<1)requestAnimationFrame(run)}requestAnimationFrame(run)})
- ob.observe(el)})
+// Os gráficos recebem a mesma série filtrada dos cartões e do histórico.
+function paperGauge(value){
+ const lit=Math.round(value*.6);
+ let svg='<svg class="paperDial" viewBox="0 0 100 100" aria-hidden="true">';
+ for(let i=0;i<60;i++){
+  const major=i%5===0;
+  svg+='<line x1="50" y1="'+(major?2:4)+'" x2="50" y2="14" stroke-width="'+(major?3:2.25)+'" transform="rotate('+i*6+' 50 50)" opacity="'+(i<lit?1:.16)+'" style="--tick:'+i+'"/>';
+ }
+ const symbol=value>=84.5?'M38 50l8 8 16-17':'M50 38v24m-10-10 10 10 10-10';
+ return svg+'<circle cx="50" cy="50" r="26" fill="currentColor" opacity=".10"/><path class="paperCheck" d="'+symbol+'"/></svg>';
 }
-const fxWatch=new MutationObserver(items=>{if(items.some(it=>[...it.addedNodes].some(x=>x.nodeType===1)))fxPaint()})
-fxWatch.observe(document.getElementById('mainContent'),{childList:true,subtree:true});fxPaint()
+function paperPlot(i,value,records){
+ if(!Number.isFinite(value))return '';
+ const series=records.filter(r=>Number.isFinite(r.values[i])).slice(-12);
+ if(i===1){
+  const scale=Math.max(1,...series.map(x=>x.values[i]));
+  return '<span class="s5plot paperBars" aria-hidden="true">'+series.map(x=>'<i title="'+labelMonth(x.period)+' · '+s5format(i,x.values[i])+'"><b style="height:'+x.values[i]/scale*100+'%"></b></i>').join('')+'</span>';
+ }
+ if(i===2){
+  const diff=Math.round(value*100)-8450;
+  const points=(Math.abs(diff)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const label=diff===0?'<b>Na meta</b>':'<b>'+(diff>0?'+':'−')+points+' p.p.</b>'+(diff>0?'acima':'abaixo')+' da meta';
+  return '<span class="s5plot paperScore">'+paperGauge(value)+'<span>'+label+'</span></span>';
+ }
+ if(i===3){
+  const width=Math.max(0,Math.min(100,value));
+  return '<span class="s5plot paperGoal" aria-hidden="true"><i><b style="width:'+width+'%"></b></i><span><span>0%</span><span>50%</span><span>100%</span></span></span>';
+ }
+ return series.length>1?s5plot(series.map(x=>x.values[i]),'s5grad'+i):'<span class="s5plot paperFirst">Início do histórico</span>';
+}
+
+// Apenas apresentação. A troca de perfil, de competência ou de página recria os elementos.
+const fxPaint=(()=>{
+ const main=document.getElementById('mainContent');
+ const targets='.dashboard-intro,.s5card,.dashboard-metrics .m3-kpi,.mg-kpi,.recovery-goals .mg-table tbody tr,.sup-bars,.csat-panels>.mg-section,.calendar-month,.calendar-holiday';
+ const seen=new WeakSet(),jobs=new WeakMap();
+ const reduced=()=>fxMotion.matches||!Element.prototype.animate||!window.IntersectionObserver;
+ const ease='cubic-bezier(.22,.68,.28,1)';
+ function counter(node,delay,job){
+  if(!node||node.children.length)return;
+  const final=node.textContent;
+  const match=final.match(/^([^0-9]*)([0-9.,]+)(%?)$/);
+  if(!match)return;
+  const number=Number(match[2].replaceAll('.','').replace(',','.'));
+  if(!Number.isFinite(number)||number===0)return;
+  const digits=match[2].split(',')[1]?.length||0;
+  const fmt=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+  node.style.setProperty("--paper-ink",getComputedStyle(node).color);
+  const start=performance.now()+delay;
+  // Mantém o texto original disponível para leitores de tela, cópia e impressão.
+  function show(now){
+   if(!node.isConnected||now>=start+1200||reduced()){
+    node.removeAttribute('data-counting');
+    return;
+   }
+   const k=Math.max(0,(now-start)/1200);
+   node.dataset.counting=match[1]+fmt.format(number*(1-(1-k)**3))+match[3];
+   job.frame=requestAnimationFrame(show);
+  }
+  show(performance.now());
+ }
+ function cancel(el){
+  const job=jobs.get(el);
+  if(!job)return;
+  cancelAnimationFrame(job.frame);
+  job.animations.forEach(a=>a.cancel());
+  el.querySelector('[data-counting]')?.removeAttribute('data-counting');
+  el.classList.remove('paperRun');
+  jobs.delete(el);
+ }
+ function play(el,delay){
+  cancel(el);
+  if(reduced())return;
+  const job={animations:[],frame:0};
+  jobs.set(el,job);
+  function tween(node,frames,duration,lag=0,easing=ease){
+   if(node)job.animations.push(node.animate(frames,{duration,delay:delay+lag,easing,fill:'backwards'}));
+  }
+  el.style.setProperty('--paper-delay',delay+'ms');
+  el.classList.add('paperRun');
+  const row=el.matches('tr');
+  tween(el,[{opacity:0,transform:row?'translateY(12px)':'translateY(22px) scale(.955)'},{opacity:1,transform:'none'}],row?550:650);
+  if(el.matches('.mg-kpi,.s5card'))counter(el.querySelector('strong'),delay+110,job);
+  tween(el.querySelector('.s5stroke'),[{strokeDashoffset:1},{strokeDashoffset:0}],1500,160,'ease-in-out');
+  tween(el.querySelector('.s5area'),[{opacity:0},{opacity:1}],950,450);
+  el.querySelectorAll('.paperBars b').forEach((bar,i)=>tween(bar,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],600,240+i*80,'cubic-bezier(.333,1.5,.667,1)'));
+  tween(el.querySelector('.paperCheck'),[{opacity:0},{opacity:1}],360,920);
+  el.querySelectorAll('.paperGoal b,.mg-bar>span,.csat-meter i,.sup-fill').forEach((bar,i)=>{
+   tween(bar,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],1000,170+Math.min(i,8)*120);
+  });
+  tween(el.querySelector('.csat-area svg'),[{clipPath:'inset(-20px 100% -20px -20px)'},{clipPath:'inset(-20px)'}],1350,200);
+  const arc=el.querySelector('.csat-arc');
+  if(arc)tween(arc,[{strokeDashoffset:100},{strokeDashoffset:arc.getAttribute('stroke-dashoffset')}],1250,160);
+  if(el.matches('.calendar-month'))el.querySelectorAll('button').forEach((day,i)=>tween(day,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],380,70+i*18));
+ }
+ const observer=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+  let delay=0;
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting||!target.isConnected)continue;
+   observer.unobserve(target);
+   play(target,delay);
+   delay=Math.min(560,delay+80);
+  }
+ });
+ function paint(replay=false){
+  const hero=main.querySelector('.dashboard-intro');
+  if(hero&&!hero.querySelector('.fxwave'))hero.insertAdjacentHTML('afterbegin',fxWave);
+  if(replay)observer?.disconnect();
+  for(const el of main.querySelectorAll(targets)){
+   if(!replay&&seen.has(el))continue;
+   seen.add(el);
+   if(replay)cancel(el);
+   if(!reduced())observer.observe(el);
+  }
+ }
+ const watch=new MutationObserver(items=>{
+  let added=false;
+  for(const mutation of items){
+   for(const node of mutation.removedNodes){
+    if(node.nodeType!==1||node.isConnected||!node.matches('section,div,article,button,table,tbody,tr,figure'))continue;
+    if(seen.has(node))observer?.unobserve(node);
+    node.querySelectorAll(targets).forEach(el=>observer?.unobserve(el));
+   }
+   for(const node of mutation.addedNodes){
+    if(node.nodeType===1&&node.matches('section,div,article,button,table,tbody,tr,figure'))added=true;
+   }
+  }
+  if(added)paint();
+ });
+ watch.observe(main,{childList:true,subtree:true});
+ fxMotion.addEventListener?.('change',()=>paint(true));
+ document.getElementById('paperPlay').addEventListener('click',()=>{
+  setProfileOpen(false);document.getElementById('profileButton').focus({preventScroll:true});
+  paint(true);
+ });
+ // O atalho continua abrindo o feriado mostrado. Pausa durante leitura e interação.
+ setInterval(()=>{
+  if(!state.authenticated||state.view!=='home'||document.hidden||reduced())return;
+  const card=main.querySelector('[data-holiday-headsup]');
+  if(!card||card.matches(':hover,:focus-within')||document.querySelector('dialog[open],#headsupModal:not(.hidden)'))return;
+  const rect=card.getBoundingClientRect();
+  if(rect.bottom<=0||rect.top>=innerHeight)return;
+  const today=toIsoDate(new Date());
+  const dates=HOLIDAYS.filter(h=>h.date>=today&&h.scope!=='facultativo').slice(0,3);
+  if(dates.length<2)return;
+  const i=(dates.findIndex(h=>h.date===card.dataset.holidayHeadsup)+1)%dates.length;
+  const next=dates[i],heading=card.querySelector('.font-display'),detail=card.querySelector('.text-xs.m3-muted');
+  if(!heading||!detail)return;
+  card.dataset.holidayHeadsup=next.date;
+  card.querySelector('.dashboard-metric-tag').textContent=getScopeMeta(next.scope).label;
+  heading.textContent=formatIsoBR(next.date);
+  detail.textContent=(i===0?'Próximo feriado: ':'')+next.name;
+  card.title=detail.textContent;
+  for(const node of [heading,detail])node.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600,easing:ease});
+ },5500);
+ return paint;
+})();
+fxPaint();
 document.addEventListener('pointermove',e=>{const el=e.target.closest('.m3-kpi,.mg-kpi,.profile-identity,.dashboard-intro,.s5card');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--fx',e.clientX-r.left+'px');el.style.setProperty('--fy',e.clientY-r.top+'px');el.style.setProperty('--tilt',((e.clientX-r.left)/r.width-.5)*18+'deg')})
 document.addEventListener('pointerover',e=>{const el=e.target.closest('.m3-kpi,.mg-kpi');if(!el||el.contains(e.relatedTarget)||fxMotion.matches)return
 for(let i=0;i<10;i++){const dot=document.createElement('i');dot.style.cssText='position:absolute;pointer-events:none;width:3px;height:3px;border-radius:50%;background:var(--md-primary);left:'+Math.random()*94+'%;top:'+(15+Math.random()*80)+'%';el.append(dot);dot.animate([{opacity:0},{opacity:.6,offset:.4},{opacity:0,transform:'translate(8px,-36px)'}],{duration:800+Math.random()*600}).onfinish=()=>dot.remove()}})
