@@ -1305,6 +1305,60 @@ html:not(.dark) #appShell #mainContent .dashboard-grid :is(.mg-kpis,.access-kpis
  .csat-read{gap:5px}
 }
 </style>
+<style id="a2m-pip-layout">
+/* Pip — espaço reservado somente quando o personagem está disponível. */
+#loginScreen.a2m-has-pip:not(.hidden) {
+  --pip-size: .69;
+  min-height: 100svh;
+  padding-top: calc(env(safe-area-inset-top,0px) + var(--pip-size) * 208px + 20px);
+  padding-bottom: clamp(22px, 100svh - 905px, 164px);
+}
+#loginScreen.a2m-has-pip #loginCard { position:relative; overflow:visible }
+#a2mLoginPip {
+  position:absolute; z-index:3; top:0; left:77%; width:200px; height:0;
+  margin-left:-100px; pointer-events:none; user-select:none;
+  transform-origin:100px 0; transform:scale(var(--pip-size));
+}
+#headsupModal > #a2mLoginPip { left:50%; z-index:1 }
+#loginScreen.a2m-has-pip #loginForm .relative > svg { z-index:1 }
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled::before {
+  content:""; display:inline-block; width:16px; height:16px; border-radius:50%;
+  border:2px solid currentColor; border-right-color:transparent;
+  animation:a2mPipSpin .7s linear infinite;
+}
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled svg { display:none }
+@keyframes a2mPipSpin { to { transform:rotate(360deg) } }
+@media (max-width:560px) {
+  #loginScreen.a2m-has-pip:not(.hidden) { --pip-size:.575; padding-top:calc(env(safe-area-inset-top,0px) + 155px) }
+  #loginScreen.a2m-has-pip #loginCard { padding:26px 23px; border-radius:31px }
+  #loginScreen.a2m-has-pip #loginCard h1 { font-size:clamp(18px,5.65vw,24px) }
+  #loginScreen #a2mLoginPip { left:75% }
+}
+@media (max-height:790px) {
+  #loginScreen.a2m-has-pip:not(.hidden) { --pip-size:.55; padding-top:calc(env(safe-area-inset-top,0px) + 133px); padding-bottom:16px }
+  #loginScreen.a2m-has-pip #loginCard { padding-block:24px }
+  #loginScreen.a2m-has-pip #loginCard img { width:54px; height:54px; margin-bottom:10px }
+  #loginScreen.a2m-has-pip #loginCard > .mb-6 { margin-bottom:17px }
+  #loginScreen.a2m-has-pip #loginCard > .mt-6 { margin-top:17px; padding-top:12px }
+}
+@media (max-height:700px) {
+  #loginScreen.a2m-has-pip:not(.hidden) { --pip-size:.46; padding-top:calc(env(safe-area-inset-top,0px) + 116px); padding-bottom:12px }
+  #loginScreen.a2m-has-pip #loginCard { padding-block:18px }
+  #loginScreen.a2m-has-pip #loginCard img { width:45px; height:45px; margin-bottom:7px }
+  #loginScreen.a2m-has-pip #loginCard > .mb-6 { margin-bottom:12px }
+  #loginScreen.a2m-has-pip #loginForm > * + * { margin-top:12px }
+  #loginScreen.a2m-has-pip #loginCard > .mt-6 { margin-top:12px; padding-top:10px }
+  #loginScreen.a2m-has-pip #loginCard p { font-size:12px; line-height:1.3 }
+}
+@media (max-width:380px) {
+  #loginScreen.a2m-has-pip #loginCard { padding-inline:17px }
+  #loginScreen.a2m-has-pip #loginCard > .mt-6 { font-size:10px }
+  #loginScreen #a2mLoginPip { left:72% }
+}
+@media (prefers-reduced-motion:reduce) {
+  #loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled::before { animation:none }
+}
+</style>
 </head>
 <body>
 <canvas id="a2mBackdrop" aria-hidden="true"></canvas>
@@ -6525,6 +6579,504 @@ function importParticles(title,initial,valid=()=>true){
 
 const authReady=initSecureAuth();
 installFlutedLogin();
+</script>
+<script id="a2m-pip-login">
+/* Pip acompanha o formulário existente. Nenhum envio, alteração de campo ou acesso à senha. */
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const screen = byId('loginScreen'), card = byId('loginCard'), form = byId('loginForm');
+  const user = byId('loginUser'), password = byId('loginPass'), toggle = byId('togglePassVisBtn');
+  const submit = form?.querySelector('button[type=submit]'), error = byId('loginError');
+  const modal = byId('headsupModal'), panel = modal?.querySelector('.m3-headsup');
+  if (!submit || !card.attachShadow || byId('a2mLoginPip')) return;
+  const host = document.createElement('div');
+  host.id = 'a2mLoginPip';
+  host.setAttribute('aria-hidden','true');
+  const shadow = host.attachShadow({mode:'open'});
+  shadow.innerHTML = `<style>:host{--led-dark:#0a0a0b;--pip-green:#8ff0c2}*{box-sizing:border-box}
+.pip {
+  position: absolute;
+  left: 640px;
+  top: 292px;
+  width: 200px;
+  height: 190px;
+  transform-origin: 100px 190px;
+}
+.antenna {
+  position: absolute;
+  left: 96px;
+  top: -32px;
+  width: 8px;
+  height: 38px;
+  transform-origin: 4px 38px;
+}
+.stem {
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 4px;
+  height: 34px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #c9c5bc, #e4e1da 50%, #bdb8ae);
+}
+.ball {
+  position: absolute;
+  left: -7px;
+  top: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 18%, #eeebe5 46%, #c8c3b9 100%);
+}
+.glow {
+  position: absolute;
+  left: -7px;
+  top: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #f2fff9 0 16%, #8ff0c2 52%, #3fbf86 100%);
+  opacity: 0;
+}
+.halo {
+  position: absolute;
+  left: -23px;
+  top: -26px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(143, 240, 194, 0.55), rgba(143, 240, 194, 0) 70%);
+  opacity: 0;
+}
+.ear {
+  position: absolute;
+  top: 54px;
+  width: 22px;
+  height: 60px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #cfcbc2 0%, #ebe8e2 55%, #f6f4f0 100%);
+}
+.earLeft {
+  left: -12px;
+}
+.earRight {
+  right: -12px;
+  transform: scaleX(-1);
+}
+.earSlot {
+  position: absolute;
+  left: 6px;
+  top: 24px;
+  width: 6px;
+  height: 12px;
+  border-radius: 3px;
+  background: #bfbab0;
+}
+.earLight {
+  position: absolute;
+  left: 6px;
+  top: 24px;
+  width: 6px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--pip-green);
+  opacity: 0;
+}
+.head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 172px;
+  border-radius: 74px;
+  background: radial-gradient(140% 120% at 30% 16%, #ffffff 0%, #f4f2ee 36%, #e2dfd8 78%, #d3cfc6 100%);
+  box-shadow:
+    inset -12px -16px 28px rgba(70, 60, 40, 0.12),
+    inset 10px 12px 20px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.04);
+}
+.spec {
+  position: absolute;
+  left: 30px;
+  top: 10px;
+  width: 84px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%);
+  filter: blur(2px);
+}
+.bezel {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 172px;
+  height: 132px;
+  border-radius: 56px;
+  background: linear-gradient(160deg, #2a2b2e, #111214 60%, #1c1d20);
+}
+.screen {
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  width: 164px;
+  height: 124px;
+  border-radius: 52px;
+  background: radial-gradient(120% 120% at 50% 40%, #121316 0%, var(--led-dark) 70%);
+  overflow: hidden;
+}
+.led,
+.ledGlow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 164px;
+  height: 124px;
+}
+.ledGlow {
+  filter: blur(4px);
+  opacity: 0.75;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 52px;
+  background:
+    radial-gradient(120% 80% at 30% -10%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 30%);
+}
+.arc {
+  position: absolute;
+  left: 22px;
+  top: 8px;
+  width: 96px;
+  height: 30px;
+  border-radius: 50%;
+  border-top: 2px solid rgba(255, 255, 255, 0.18);
+  transform: rotate(-8deg);
+}
+.hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 32px;
+  z-index: 6;
+}
+.palm {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: radial-gradient(130% 130% at 30% 18%, #ffffff 0%, #f0eee9 45%, #d8d4cb 100%);
+  box-shadow:
+    inset -3px -5px 9px rgba(70, 60, 40, 0.13),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.9);
+}
+.finger {
+  position: absolute;
+  top: 4px;
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.robot{position:absolute;top:0;width:200px;left:0;height:0;transform-origin:100px 0;pointer-events:none;z-index:5;--tint:color-mix(in srgb,var(--palette-mid) 44%,#eee)}
+.robot:not(.front){clip-path:inset(-300px -130px 0 -130px)}
+.robot.front{z-index:11}
+.robot .pip{left:0;top:-138px;will-change:transform}
+.robot .hand{left:-640px;top:-430px;filter:drop-shadow(1px 3px 2px #120e121a)}
+.robot .head{background:radial-gradient(140% 120% at 30% 16%,#fff 0%,#f7f6f3 36%,var(--tint) 78%,#d3cfc6)}
+.robot .ear{background:linear-gradient(90deg,var(--palette-mid),var(--tint) 55%,#fafafa)}
+.robot .ball{background:radial-gradient(circle at 34% 30%,#fff 0 18%,#fff8 32%,var(--palette-mid) 60%,var(--a2m-accent))}
+.robot .earSlot{background:var(--a2m-accent)}
+</style><div class="robot" aria-hidden="true"><div class="pip" data-part="pip">
+          <div class="ear earLeft">
+            <i class="earSlot"></i>
+            <b class="earLight" data-part="earLight"></b>
+          </div>
+          <div class="ear earRight">
+            <i class="earSlot"></i>
+            <b class="earLight" data-part="earLight"></b>
+          </div>
+          <div class="antenna" data-part="antenna">
+            <div class="stem"></div>
+            <div class="halo" data-part="halo"></div>
+            <div class="ball"></div>
+            <div class="glow" data-part="glow"></div>
+          </div>
+          <div class="head">
+            <div class="spec"></div>
+            <div class="bezel"></div>
+            <div class="screen">
+              <canvas class="ledGlow" data-part="ledGlow" width="328" height="248"></canvas>
+              <canvas class="led" data-part="led" width="328" height="248"></canvas>
+              <div class="glass"></div>
+              <div class="arc"></div>
+            </div>
+          </div>
+        </div>
+
+        </div><div class="robot front" aria-hidden="true"><div class="hand" data-part="hand">
+      <div class="palm"></div>
+      <div class="finger" style="left:16px"></div>
+      <div class="finger" style="left:24px"></div>
+      <div class="finger" style="left:32px"></div>
+    </div>
+<div class="hand" data-part="hand">
+      <div class="palm"></div>
+      <div class="finger" style="left:16px"></div>
+      <div class="finger" style="left:24px"></div>
+      <div class="finger" style="left:32px"></div>
+    </div>
+</div>`;
+  const part = selector => shadow.querySelector(selector);
+  const face = part('.led').getContext('2d'), blur = part('.ledGlow').getContext('2d');
+  if (!face?.roundRect || !blur) return;
+  const pip = part('.pip'), antenna = part('.antenna'), light = part('.glow'), halo = part('.halo');
+  const ears = [...shadow.querySelectorAll('.earLight')], hands = [...shadow.querySelectorAll('.hand')];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const now = () => performance.now()/1000;
+  const visible = node => !node.classList.contains('hidden');
+  const REST = [[648,420],[792,420]], COVER = [[684,352],[748,352]];
+  var TAU = Math.PI * 2;
+  var cl = (v) => Math.min(1, Math.max(0, v));
+  var L = (a, b, k) => a + (b - a) * k;
+  var sm = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  var hash = (i) => {
+    const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  
+  
+  var COLS = 19;
+  var ROWS = 14;
+  var PITCH = 8;
+  var DOT = 5.4;
+  var RADIUS = 1.8;
+  var GLOW_R = 4.2;
+  var OX = (164 - (COLS - 1) * PITCH) / 2;
+  var OY = (124 - (ROWS - 1) * PITCH) / 2;
+  var SCREEN = { w: 164, h: 124, dpr: 2 };
+  var UNLIT = "rgba(255,255,255,.04)";
+  var LIT = (v) => `rgba(246,244,236,${v})`;
+  var GLOW = (v) => `rgba(220,255,236,${v * 0.8})`;
+  var E = {
+    idle: ["..###..", ".#####.", "#######", "#######", "#######", "#######", ".#####.", "..###..", "......."],
+    blink: [".......", ".......", ".......", ".......", "#######", ".......", ".......", ".......", "......."],
+    read: [".......", ".......", ".......", ".#####.", "#######", "#######", ".#####.", ".......", "......."],
+    star: ["...#...", "...#...", "..###..", "#######", "..###..", "..#.#..", ".#...#.", ".......", "......."],
+    heart: [".......", ".##.##.", "#######", "#######", ".#####.", "..###..", "...#...", ".......", "......."],
+    happy: [".......", ".......", "..###..", ".#...#.", "#.....#", ".......", ".......", ".......", "......."],
+    sleepy: [".......", ".......", ".......", ".......", ".......", "#######", ".#####.", ".......", "......."],
+    shy: [".......", ".......", ".......", ".......", ".#####.", "#######", ".......", ".......", "......."],
+    cross: ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#", ".......", "......."],
+    off: [".......", ".......", ".......", ".......", ".......", ".......", ".......", ".......", "......."]
+  };
+  var RING = [
+    [3, 1],
+    [5, 2],
+    [6, 4],
+    [5, 6],
+    [3, 7],
+    [1, 6],
+    [0, 4],
+    [1, 2]
+  ];
+  var EYE_COLS = [2, 10];
+  function bitmap(name, gx, gy, t, mask) {
+    const g = new Float32Array(COLS * ROWS);
+    EYE_COLS.forEach((ex, ei) => {
+      if (mask && mask[ei]) return;
+      if (name == "load") {
+        RING.forEach(([c, r], j) => {
+          const ph = ((j / 8 - t * 1.6) % 1 + 1) % 1, v = 0.25 + 0.75 * Math.pow(1 - ph, 3), x = ex + c, y = 3 + r;
+          g[y * COLS + x] = v;
+        });
+        return;
+      }
+      const b = E[name];
+      for (let r = 0; r < 9; r++)
+        for (let c = 0; c < 7; c++)
+          if (b[r][c] == "#") {
+            const x = ex + c + gx, y = 2 + r + gy;
+            if (x >= 0 && x < COLS && y >= 0 && y < ROWS) g[y * COLS + x] = 1;
+          }
+    });
+    return g;
+  }
+  function drawLED(led, glow, A, B, k) {
+    [led, glow].forEach((c) => {
+      c.setTransform(SCREEN.dpr, 0, 0, SCREEN.dpr, 0, 0);
+      c.clearRect(0, 0, SCREEN.w, SCREEN.h);
+    });
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++) {
+        const i = y * COLS + x, kk = sm(cl((k - hash(i) * 0.4) / 0.6)), v = L(A[i], B[i], kk), px = OX + x * PITCH, py = OY + y * PITCH;
+        led.fillStyle = UNLIT;
+        led.beginPath();
+        led.roundRect(px - DOT / 2, py - DOT / 2, DOT, DOT, RADIUS);
+        led.fill();
+        if (v > 0.01) {
+          led.fillStyle = LIT(v);
+          led.beginPath();
+          led.roundRect(px - DOT / 2, py - DOT / 2, DOT, DOT, RADIUS);
+          led.fill();
+          glow.fillStyle = GLOW(v);
+          glow.beginPath();
+          glow.arc(px, py, GLOW_R, 0, TAU);
+          glow.fill();
+        }
+      }
+  }
+  var FIXED = ["sleepy", "happy", "heart", "star", "load", "shy", "cross"];
+  var free = (n) => !FIXED.includes(n);
+  function body(m,poses,angle,red,green){
+   const {ty,rot,sx=1,sy=1}=m
+   pip.style.transform='translateY('+ty+'px) rotate('+rot+'deg) scale('+sx+','+sy+')'
+   antenna.style.transform='rotate('+angle+'deg)'
+   const g=Math.max(red,green)
+   light.style.opacity=g;halo.style.opacity=g*.9
+   light.style.background=red?'radial-gradient(circle at 36% 32%,#fff1ef 0 16%,#ff7a6e 52%,#e5484d 100%)':''
+   halo.style.background=red?'radial-gradient(circle,rgba(255,110,100,.55),rgba(255,110,100,0) 70%)':''
+   ears.forEach(e=>{e.style.opacity=g;e.style.background=red?'#ff6b61':'#8ff0c2'})
+   hands.forEach((h,i)=>{
+    const [x,y,k]=poses[i]
+    const lift=Math.min(0,ty*.1)*(1-k)
+    h.style.transform='translate('+(x+rot*.6*(1-k))+'px,'+(y+lift+ty*k)+'px) rotate('+((i?-1:1)*-14*k)+'deg) scale('+(1+.35*k)+')'
+   })
+  }
+
+  let raf = 0, lastFrame = 0, lastInput = now(), typedAt = -10, errorAt = -10;
+  let prev = 'idle', look = 'idle', since = 0, cover = 0, reading = false;
+  let hover = false, gazeX = 0, gazeY = 0, lean = 0;
+  let busy = false, confirmedAt = -10, celebrating = false, jumpAt = 0;
+  const active = () => !document.hidden && (visible(screen) || celebrating);
+  function schedule() {
+    if (!raf && active()) raf = requestAnimationFrame(draw);
+  }
+  function input() {
+    lastInput = now();
+    schedule();
+  }
+  function positionGreeting() {
+    if (!celebrating) return;
+    // O aviso já aberto continua independente da animação.
+    const top = panel.offsetTop;
+    host.style.top = top + 'px';
+    host.style.setProperty('--pip-size', String(Math.max(0,Math.min(.58,(top-8)/229))));
+  }
+  function resetGreeting() {
+    celebrating = false;
+    host.removeAttribute('style');
+    if (host.parentNode !== card) card.append(host);
+  }
+  function draw() {
+    raf = 0;
+    if (!active()) return;
+    const n = now(), dt = Math.min(.08,n-lastFrame), still = motion.matches;
+    lastFrame = n;
+    const focus = document.activeElement, elapsed = n-jumpAt, bad = n-errorAt, key = n-typedAt;
+    const hide = focus===password || focus===toggle || (password.type==='text' && !password.matches(':placeholder-shown'));
+    const over = hover || focus===submit;
+    const read = focus===user && reading && key<1.2;
+    const want = celebrating ? 'heart' : busy ? 'load' : bad<1.8 ? 'cross' :
+      hide ? 'shy' : read ? 'read' : over ? 'star' :
+      !still && n-lastInput>5 ? 'sleepy' : !still && n%4.6<.11 ? 'blink' : 'idle';
+    if (look !== want) { prev = look; look = want; since = n; }
+    const mix = still || celebrating ? 1 : cl((n-since)/(want==='blink'||prev==='blink' ? .075 : .29));
+    const gx = read ? -2 + cl((user.selectionStart || 0)/13)*3.4 : gazeX;
+    const gy = read ? 2 : gazeY;
+    const pixels = exp => bitmap(exp, free(exp)?Math.round(gx):0, free(exp)?Math.round(gy):0, still?0:n);
+    drawLED(face,blur,pixels(prev),pixels(want),mix);
+
+    const target = want==='shy' ? 1 : 0;
+    cover = still || celebrating ? target : cl(cover + (target?1:-1)*dt/.32);
+    const c = sm(cover), poses = REST.map(([x,y],i)=>[L(x,COVER[i][0],c),L(y,COVER[i][1],c),c]);
+    let ty = 2*Math.sin(n*Math.PI)+8*c, rot = lean, sq = 0;
+    if (want==='cross') rot += 9*Math.sin(bad*TAU*2.2)*Math.exp(-2.2*bad);
+    if (key<.16) ty -= 3*Math.sin(Math.PI*key/.16);
+    if (want==='star') ty -= 12*sm(cl((n-since)/.22));
+    if (want==='sleepy') ty += 24*sm(cl((n-since)/.6));
+    if (celebrating) {
+      const u = cl(elapsed/.6);
+      ty = -36*Math.sin(u*Math.PI);
+      rot = 0;
+      sq = .05*Math.sin(3*u*Math.PI);
+    }
+    if (still) ty = rot = sq = 0;
+    const green = want==='star'||celebrating ? 1 : busy ? (still?1:.65+.35*Math.sin(n*TAU*2.4)) : 0;
+    body({ty,rot,sx:1+sq,sy:1-sq},poses,-rot*1.4+(still?0:2*Math.sin(n*3)),want==='cross'?1:0,green);
+    // Em repouso ou com movimento reduzido, só redesenha diante de um evento.
+    if (celebrating ? !still && elapsed<.62 :
+        (want==='cross'||read||(!still && (want!=='sleepy'||n-since<.7)))) schedule();
+  }
+  function sync() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (visible(screen)) {
+      if (celebrating) resetGreeting();
+      confirmedAt = -10;
+      busy = submit.disabled;
+      if (busy) errorAt = -10;
+    } else {
+      if (busy && !visible(error)) confirmedAt = now();
+      busy = hover = reading = false;
+      typedAt = errorAt = -10;
+      gazeX = gazeY = lean = cover = 0;
+      if (celebrating && !visible(modal)) resetGreeting();
+    }
+    input();
+  }
+  screen.addEventListener('pointermove',e=>{
+    if (!visible(screen)) return;
+    const r = host.getBoundingClientRect();
+    const dx = e.clientX-r.left-r.width/2, dy = e.clientY-r.top+r.width*.28;
+    const d = Math.max(110,Math.hypot(dx,dy));
+    gazeX = 2.4*dx/d; gazeY = 2.4*dy/d;
+    lean = Math.max(-1,Math.min(1,dx/230))*5;
+    input();
+  },{passive:true});
+  screen.addEventListener('pointerleave',()=>{hover=false; gazeX=gazeY=lean=0; input();});
+  submit.addEventListener('pointerenter',e=>{hover=e.pointerType!=='touch';input();});
+  submit.addEventListener('pointerleave',()=>{hover=false;input();});
+  for (const name of ['focusin','focusout','pointerdown','change']) form.addEventListener(name,input);
+  form.addEventListener('input',e=>{
+    reading = e.target===user;
+    typedAt = now();
+    errorAt = -10;
+    input();
+  });
+  new MutationObserver(input).observe(password,{attributes:true,attributeFilter:['type']});
+  new MutationObserver(()=>{
+    errorAt = visible(error)?now():-10;
+    schedule();
+  }).observe(error,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  const classes = {attributes:true,attributeFilter:['class']};
+  const stateObserver = new MutationObserver(sync);
+  stateObserver.observe(submit,{attributes:true,attributeFilter:['disabled']});
+  stateObserver.observe(screen,classes);
+  if (panel) new MutationObserver(()=>{
+    if (!visible(modal) || visible(screen)) {
+      if (celebrating) { resetGreeting(); sync(); }
+      return;
+    }
+    if (now()-confirmedAt>2 || !panel.querySelector('[data-lucide="sparkles"],[data-lucide="cake"]')) return;
+    confirmedAt = -10;
+    celebrating = true;
+    jumpAt = now();
+    modal.append(host);
+    positionGreeting();
+    schedule();
+  }).observe(modal,classes);
+  window.addEventListener('resize',positionGreeting);
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener?.('change',sync);
+  if (visible(error)) errorAt=now();
+  card.append(host);
+  screen.classList.add('a2m-has-pip');
+  sync();
+})();
 </script>
 </body>
 </html>
