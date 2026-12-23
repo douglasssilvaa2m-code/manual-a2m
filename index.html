@@ -6237,7 +6237,12 @@ async function importProductivity(file){
     const [wb,engine]=await Promise.all([readImportWorkbook(file,true),loadImportMath()]);
     await indicator.step('Validando os indicadores');
     if(gen!==prodState.generation||!isGoalAdmin())return;
-    const draft=parseProductivity(wb,engine);if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
+    const draft =
+      wb.SheetNames.includes('Resumo') &&
+      wb.SheetNames.includes('Pagamentos')
+        ? parsePagamentos(wb, engine)
+        : parseProductivity(wb, engine);
+    if(gen===prodState.generation&&isGoalAdmin())prodState.draft=draft;}
  catch(e){if(gen===prodState.generation)prodState.error=String(e.message||e);}
  finally{indicator?.close(prodState.draft&&gen===prodState.generation?'Prévia pronta':null);if(gen===prodState.generation){prodState.busy=false;paintProductivity();}}
 }
