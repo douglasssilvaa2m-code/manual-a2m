@@ -1426,8 +1426,6 @@ html:is([data-studio=kyoto],[data-studio=noir],[data-studio=paper]) #mainContent
 html[data-studio][data-a2m-palette] #appShell #mainContent .dashboard-intro :is(.dashboard-principle,.dashboard-greeting,.fxlabel){color:var(--studio-text)!important}
 html[data-studio] #appShell #mainContent .dashboard-intro .dashboard-shortcuts button,html[data-studio] #appShell #mainContent .mg-primary{background:var(--studio-brand)!important;color:var(--studio-on)!important;border-radius:999px}
 html[data-studio] #mainContent .s5card{--tone:var(--studio-brand)}
-html[data-studio] #mainContent .s5card:nth-child(even) .s5plot{color:var(--studio-detail);--tone:var(--studio-detail)}
-html[data-studio] #mainContent .paperBars i:last-child{background:var(--studio-detail)}
 @media(max-width:695px){
  html[data-studio] #appShell #mainContent .s5grid .s5card{padding:14px;border-radius:17px}
  html[data-studio] #appShell #mainContent .s5grid .s5card[data-s5="3"],html[data-studio] #appShell #mainContent #monthlyGoalPanel .mg-kpis .mg-kpi:last-child{grid-column:1/-1;order:-1;background:var(--studio-brand)!important;--tone:var(--studio-on);color:var(--studio-on)!important}
@@ -1436,7 +1434,70 @@ html[data-studio] #mainContent .paperBars i:last-child{background:var(--studio-d
  html[data-studio] #mainContent .paperGoal>i,html[data-studio] #monthlyGoalPanel .mg-kpi .mg-bar{height:7px;background:color-mix(in srgb,var(--studio-on) 24%,transparent)}
  html[data-studio] #monthlyGoalPanel .mg-kpi .mg-bar>span{background:var(--studio-on)}
 }
+html[data-studio] #appShell #mainContent .dashboard-intro .dashboard-principle strong{color:inherit;letter-spacing:normal}
+html[data-studio] .fxwave stop[offset=".73"]{stop-color:var(--studio-detail)}
+html[data-studio] .fxwave circle{fill:var(--studio-detail)}
+html[data-studio] #appShell #mainContent .dashboard-intro .dashboard-shortcuts button:not(:first-child){background:var(--studio-fill)!important;color:var(--studio-text)!important;border:1px solid color-mix(in srgb,var(--studio-text) 30%,transparent)}
+html[data-studio] #appShell #mainContent .dashboard-intro .dashboard-shortcut-icon{color:inherit;background:color-mix(in srgb,currentColor 11%,transparent)}
+html[data-studio] #mainContent .s5card .s5plot{--tone:var(--studio-brand);color:var(--tone)}
+html[data-studio] #mainContent .s5card[data-s5="4"] .s5plot{--tone:var(--studio-detail)}
+html[data-studio] .s5detail{--tone:var(--studio-brand)!important;background:var(--studio-panel);color:var(--studio-text)}
+html[data-studio] .s5detail[data-series="4"] .s5plot{color:var(--studio-detail)}
+html[data-studio] svg.s5plot{overflow:visible}
+.s5end{display:none}
+html[data-studio] .s5end{display:block;fill:currentColor;stroke:currentColor;stroke-width:7;vector-effect:non-scaling-stroke}
+html[data-studio] .s5area{fill:currentColor;fill-opacity:.15}
+html[data-studio] .s5stroke{stroke-width:2.7}
+html[data-studio] #mainContent .paperBars>i{background:transparent;border-radius:5px}
+html[data-studio] .paperBars>i b{opacity:.36}
+html[data-studio] .paperBars>i:nth-last-child(4) b,html[data-studio] .paperBars>i:hover b{opacity:1}
+html[data-studio] .paperBars>i:last-child b{opacity:1;background:var(--studio-detail)}
+html[data-studio] .paperGoal>i{mask-image:none;height:9px;border-radius:99px}
+html[data-studio] .paperGoal b{border-radius:inherit}
+html[data-studio] .sup-fill.hit{background:var(--studio-detail)}
+html[data-studio] .csat-area svg>path[stroke-dasharray]{stroke:var(--studio-detail);opacity:1}
+html[data-studio] .dashboard-metric-icon,html[data-studio] .s5title>span{border-radius:50%;background:var(--a2m-raised);color:var(--studio-brand)}
+html[data-studio] #mainContent .dashboard-metric-grid .m3-kpi:nth-child(even) .dashboard-metric-icon{background:color-mix(in srgb,var(--studio-detail) 23%,var(--studio-panel));color:var(--studio-text)}
+html[data-studio=soft]:not(.dark) #appShell #mainContent .dashboard-shortcuts button,html[data-studio=soft]:not(.dark) #floatingDock{box-shadow:var(--studio-shadow);border:none}
+html[data-studio=aurora] #appShell #mainContent .s5card{background:color-mix(in srgb,var(--studio-text) 7%,transparent)!important}
+html[data-studio] #appShell #mainContent .dashboard-intro .fxlabel{display:inline-flex;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--studio-detail) 17%,var(--studio-panel));letter-spacing:.06em}
+html[data-studio] .fxlabel:before{content:"";margin:auto 6px auto 0;background:var(--studio-detail);width:6px;height:6px;border-radius:50%}
+@media(max-width:695px){
+ html[data-studio] #appShell #mainContent .dashboard-grid .dashboard-intro{padding:15px;gap:12px}
+ html[data-studio] #appShell #mainContent .dashboard-intro .fxlabel{display:none}
+ html[data-studio] #mainContent .dashboard-intro .dashboard-principle{font-size:12px;line-height:1.4;margin-top:7px}
+ html[data-studio] #mainContent .dashboard-intro #dashboardTitle{font-size:21px}
+ html[data-studio] #mainContent .dashboard-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+ html[data-studio] #appShell #mainContent .dashboard-shortcuts button{padding:6px 2px;min-width:0;min-height:54px;justify-content:center;flex-direction:column;gap:3px;border-radius:15px;font-size:11px;line-height:1.25}
+ html[data-studio] #mainContent .dashboard-shortcuts button span:last-child{font-size:0}
+ html[data-studio] .dashboard-shortcuts button span:last-child:after{content:attr(data-compact);font-size:11px;letter-spacing:0}
+ html[data-studio] #mainContent .dashboard-shortcuts .dashboard-shortcut-icon{height:21px;width:21px}
+ html[data-studio] #appShell #mainContent .s5grid .s5card[data-s5="3"]{background:var(--studio-brand)!important;box-shadow:0 9px 20px color-mix(in srgb,var(--studio-brand) 23%,transparent)}
+ html[data-studio] #mainContent .s5grid .s5card[data-s5="3"] .paperGoal{--tone:var(--studio-on);margin-top:10px}
+ html[data-studio] #mainContent .s5card[data-s5="3"] .paperGoal>span{display:none}
+ html[data-studio] #mainContent .s5card[data-s5="3"] .s5title>span{background:color-mix(in srgb,var(--studio-on) 16%,transparent)}
+ html[data-studio] #mainContent .s5grid .s5card strong{margin-top:6px}
+ html[data-studio] #floatingDock{width:min(90vw,410px);justify-content:space-evenly;padding:7px;box-shadow:0 4px 22px #0002;background:var(--studio-panel)!important}
+ html[data-studio] #floatingDock button{flex:1;min-width:0;max-width:55px}
+}
+
+html[data-studio] [data-grade="5"]{--grade:var(--studio-brand)!important}
+html[data-studio] [data-grade="4"]{--grade:color-mix(in srgb,var(--studio-brand) 68%,var(--studio-panel))!important}
+html[data-studio] [data-grade="3"]{--grade:color-mix(in srgb,var(--studio-text) 45%,var(--studio-panel))!important}
+html[data-studio] [data-grade="2"]{--grade:color-mix(in srgb,var(--studio-detail) 70%,var(--studio-panel))!important}
+html[data-studio] [data-grade="1"]{--grade:var(--studio-detail)!important}
+html[data-studio] .csat-meter i{background:var(--grade)}
+html[data-studio] .s5detail input{accent-color:var(--studio-brand)}
+html[data-studio] .s5detail[data-series="4"] input{accent-color:var(--studio-detail)}
+html[data-studio] #mainContent .s5card[data-s5="3"] .s5plot{color:var(--studio-brand)}
+@media(max-width:695px){
+ html[data-studio] #mainContent .s5grid .s5card:not([data-s5="3"]){padding:11px 14px!important}
+ html[data-studio] #mainContent .s5grid .s5card:not([data-s5="3"]) .s5title>span{height:24px;width:24px}
+ html[data-studio] #mainContent .s5grid .s5card:not([data-s5="3"]) .s5title svg{height:15px;width:15px}
+ html[data-studio] #mainContent .s5grid .s5card:not([data-s5="3"]) .s5plot{height:48px;bottom:20px}
+}
 </style>
+
 </head>
 <body>
 <canvas id="a2mBackdrop" aria-hidden="true"></canvas>
@@ -3258,15 +3319,15 @@ function renderHomeView() {
         <div class="dashboard-shortcuts">
           <button type="button" data-view="scripts">
             <span class="dashboard-shortcut-icon"><i data-lucide="copy" class="w-5 h-5" aria-hidden="true"></i></span>
-            <span>Abrir Scripts</span>
+            <span data-compact="Scripts">Abrir Scripts</span>
           </button>
           <button type="button" data-view="feriados">
             <span class="dashboard-shortcut-icon"><i data-lucide="calendar-heart" class="w-5 h-5" aria-hidden="true"></i></span>
-            <span>Calendário & Datas</span>
+            <span data-compact="Calendário">Calendário & Datas</span>
           </button>
           <button type="button" data-view="prazos">
             <span class="dashboard-shortcut-icon"><i data-lucide="calculator" class="w-5 h-5" aria-hidden="true"></i></span>
-            <span>Calculadora de Prazos</span>
+            <span data-compact="Prazos">Calculadora de Prazos</span>
           </button>
         </div>
       </section>
@@ -5878,7 +5939,7 @@ function csatDistribution(counts,n){
  const labels=['Péssima','Ruim','Regular','Boa','Ótima'],colors=['#dc4759','#ed8433','#dfad24','#7db642','#10976e'];
  return '<figure class="mg-section"><figcaption>Distribuição das notas<small>'+n+' avaliações</small></figcaption>'+[5,4,3,2,1].map(k=>{
   const v=counts['n'+k];
-  return `<div style="--grade:${colors[k-1]}"><div class="csat-grade"><span>${labels[k-1]}</span><b>${v}</b><em>${csatPercent(v,n)}</em></div><div class="csat-meter"><i style="width:${n?100*v/n:0}%"></i></div></div>`;
+  return `<div data-grade="${k}" style="--grade:${colors[k-1]}"><div class="csat-grade"><span>${labels[k-1]}</span><b>${v}</b><em>${csatPercent(v,n)}</em></div><div class="csat-meter"><i style="width:${n?100*v/n:0}%"></i></div></div>`;
  }).join('')+'</figure>';
 }
 function csatHistory(all,month){
@@ -6479,7 +6540,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 const s5names=['Valor recuperado','Atendimentos','CSAT','Meta atingida','Falta recuperar'],s5icons=['banknote','headphones','smile','target','flag'],s5colors=['#23876d','#557fc2','#c4842c','#895ac4','#ce535a']
 function s5plot(arr,id){
  const lo=Math.min(...arr),hi=Math.max(...arr),d=arr.map((x,j)=>(j?'L':'M')+(3+194*j/(arr.length-1)).toFixed(2)+' '+(52-46*(x-lo)/(hi-lo||1)).toFixed(2)).join(' ')
- return '<svg class="s5plot" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="s5area" d="'+d+' L197 60H3Z" fill="url(#'+id+')"/><path class="s5stroke" pathLength="1" d="'+d+'"/></svg>'
+ return '<svg class="s5plot" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="s5area" d="'+d+' L197 60H3Z" fill="url(#'+id+')"/><path class="s5stroke" pathLength="1" d="'+d+'"/><circle class="s5end" cx="197" cy="'+d.split(" ").pop()+'" r=".15"/></svg>'
 }
 function s5model(){
  const user=individualUser();
@@ -6522,12 +6583,16 @@ function paintSummary(){
 function s5detail(i){
  const {user,records}=s5model(),rows=records.filter(r=>Number.isFinite(r.values[i])).slice(-12);
  const dialog=document.createElement('dialog');
- dialog.className='s5detail';dialog.style.setProperty('--tone',s5colors[i]);dialog.setAttribute('aria-labelledby','s5heading');
+ dialog.className='s5detail';dialog.dataset.series=i;dialog.style.setProperty('--tone',s5colors[i]);dialog.setAttribute('aria-labelledby','s5heading');
  dialog.innerHTML='<div class="s5between"><h3 id="s5heading">'+s5names[i]+'</h3><button aria-label="Fechar">×</button></div><small>'+escapeHtml(prodDisplay(user))+' · Histórico mensal</small>'+
  (rows.length?'<output></output><small class="s5note"></small>'+(rows.length>1?s5plot(rows.map(r=>r.values[i]),'s5large')+'<input aria-label="Competência" type="range" min="0" max="'+(rows.length-1)+'" value="'+(rows.length-1)+'"><div class="s5between"><small>'+labelMonth(rows[0].period)+'</small><small>'+labelMonth(rows.at(-1).period)+'</small></div>':''):'<p>Sem histórico disponível até esta competência.</p>');
  document.body.append(dialog);
  const input=dialog.querySelector('input');
- function show(){const j=input?+input.value:0,r=rows[j];dialog.querySelector('output').textContent=s5format(i,r.values[i]);dialog.querySelector('.s5note').textContent=labelMonth(r.period)+' · '+r.labels[i];if(input){input.setAttribute('aria-valuetext',labelMonth(r.period));dialog.querySelector('.s5area').style.clipPath='inset(0 '+(100-100*j/(rows.length-1))+'% 0 0)'}}
+ function show(){const j=input?+input.value:0,r=rows[j];dialog.querySelector('output').textContent=s5format(i,r.values[i]);dialog.querySelector('.s5note').textContent=labelMonth(r.period)+' · '+r.labels[i];if(input){
+  const dot=dialog.querySelector('.s5end'),line=dialog.querySelector('.s5stroke');
+  const point=line.getAttribute('d').slice(1).split('L')[j].split(' ');
+  dot.setAttribute('cx',point[0]);dot.setAttribute('cy',point[1]);
+  input.setAttribute('aria-valuetext',labelMonth(r.period));dialog.querySelector('.s5area').style.clipPath='inset(0 '+(100-100*j/(rows.length-1))+'% 0 0)'}}
  if(input)input.oninput=show;if(rows.length)show();
  dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()
 }
