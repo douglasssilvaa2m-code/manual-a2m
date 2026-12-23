@@ -5023,7 +5023,7 @@ function parseGoalRows(rows,engine=null){
   const totalGroups=groups.filter(g=>norm(g.label)==='total');const bands=groups.filter(g=>norm(g.label)!=='total');
   if(totalGroups.length!==1||!bands.length||new Set(bands.map(g=>norm(g.label))).size!==bands.length)throw Error('Faixas ou bloco Total inválidos.');
   const totalGroup=totalGroups[0], entries=[];let total=null, footer='';
-  function readGroup(row,g,required){const m=amount(row[g.meta],!required),r=amount(row[g.recovered],true);if(m===null&&r!==null)throw Error('Recuperado sem meta em '+g.label);return {meta:m===null?null:roundMoney(m),recovered:m===null?null:roundMoney(r??0)};}
+  function readGroup(row,g,required){const m=amount(row[g.meta],!required),r=amount(row[g.recovered],true);if(m===null&&r===null)return {meta:null,recovered:null};return {meta:roundMoney(m??0),recovered:roundMoney(r??0)};}
   for(const row of rows.slice(head+1)){
     const name=String(row[0]??'').trim();if(!name){if(row.slice(1).some(v=>v!==null&&v!==undefined&&v!==''))throw Error('Linha de dados sem condomínio.');continue;}
     if(norm(name).startsWith('filtros aplicados')){footer=name;continue;}

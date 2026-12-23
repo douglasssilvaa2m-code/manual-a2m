@@ -54,6 +54,16 @@ function workbook(rows) {
     return result;
   }
   assert.equal((await check(goals,true)).payload.total.meta,30.5);
+  const recoveredWithoutGoal=structuredClone(goals);
+  recoveredWithoutGoal[3]=['B',null,1,20,1];
+  recoveredWithoutGoal[4]=['Total',10.5,5,30.5,5];
+  const imported=await check(recoveredWithoutGoal,true);
+  assert.deepEqual(imported.payload.rows[1].bands[0],{label:'Faixa',meta:0,recovered:1});
+  assert.equal(imported.payload.total.recovered,5);
+  const allWithoutGoal=structuredClone(recoveredWithoutGoal);
+  allWithoutGoal[2][1]=null;allWithoutGoal[4][1]=null;
+  assert.deepEqual((await check(allWithoutGoal,true)).payload.total.bands[0],{label:'Faixa',meta:0,recovered:5});
+  await check([...recoveredWithoutGoal.slice(0,-1),['Total',10.5,4,30.5,5]],true,/Total da faixa/);
   await check([...goals.slice(0,-1),['Total',11,4,30.5,5]],true,/Total da faixa/);
   await check([...goals.slice(0,-1),['Total',10.5,4,32,5]],true,/Total de meta/);
   assert.deepEqual((await check(block,false)).missing,['Outro']);
@@ -84,5 +94,5 @@ function workbook(rows) {
   await check([...block,...partial],false,/Resumo individual/);
   await check([...block,...extra.slice(0,4)],false,/Resumo individual/);
   await check([...block,...extra.slice(0,5)],false,/Resumo individual/);
-  console.log('OK: 16 cenários XLSX em WASM e JavaScript');
+  console.log('OK: 19 cenários XLSX em WASM e JavaScript');
 })();
