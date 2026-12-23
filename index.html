@@ -5632,7 +5632,34 @@ document.addEventListener('keydown', e => {
 });
 
 // A2M - produtividade individual por empreendimento, sem comissoes.
-const PRODUCTIVITY_NAMES = {'NYLRA':'nylramar.silva','NYLRAMAR':'nylramar.silva','RANIELE':'raniele.amorim','DOUGLAS':'douglas.silva','AMANDA':'amanda.soares','EDUARDA':'eduarda.caldeira','MAYKON':'maykon.dinis','PAULO':'paulo.neto','JESSICA FRANCO':'jessica.franco','JESSICA':'jessica.franco','ANA':'ana.pedreira','ANA PEDREIRA':'ana.pedreira'};
+const PRODUCTIVITY_NAMES = {
+  'NYLRA': 'nylramar.silva',
+  'NYLRAMAR': 'nylramar.silva',
+  'NYLRA.SILVA': 'nylramar.silva',
+  'NYLRAMAR.SILVA': 'nylramar.silva',
+  'RANIELE': 'raniele.amorim',
+  'RANIELE.AMORIM': 'raniele.amorim',
+  'DOUGLAS': 'douglas.silva',
+  'DOUGLAS.SSILVA': 'douglas.silva',
+  'DOUGLAS.SILVA': 'douglas.silva',
+  'DOUGLAS DOS SANTOS SILVA': 'douglas.silva',
+  'AMANDA': 'amanda.soares',
+  'AMANDA.SOARES': 'amanda.soares',
+  'AMANDA.SOARESS': 'amanda.soares',
+  'EDUARDA': 'eduarda.caldeira',
+  'EDUARDA.CALDEIRA': 'eduarda.caldeira',
+  'MAYKON': 'maykon.dinis',
+  'MAYKON.SILVA': 'maykon.dinis',
+  'MAYKON.DINIS': 'maykon.dinis',
+  'PAULO': 'paulo.neto',
+  'PAULO.NETO': 'paulo.neto',
+  'JESSICA': 'jessica.franco',
+  'JESSICA FRANCO': 'jessica.franco',
+  'JESSICA.FRANCO': 'jessica.franco',
+  'ANA': 'ana.pedreira',
+  'ANA PEDREIRA': 'ana.pedreira',
+  'ANA.PEDREIRA': 'ana.pedreira'
+};
 const PROD_DEVELOPMENTS=["SPR","SER","SPM","PORTO ALTO","PYRENEUS","PORTO 2 LIFE","BEACH","GRAN VALLEY"];
 const PROD_DEVELOPMENT_ALIASES=Object.freeze({"GAV PARK":"SPR","GAV EXCLUSIVE":"SER","GAV PREMIUM":"SPM","GAV PORTO ALTO":"PORTO ALTO","GAV PYRENEUS RESIDENCE":"PYRENEUS","GAV PORTO 2 LIFE":"PORTO 2 LIFE","GAV BEACH":"BEACH","GAV GRAN VALLEY":"GRAN VALLEY"});
 const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
