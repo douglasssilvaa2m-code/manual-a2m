@@ -1670,7 +1670,7 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
         </span>
       </button>
       <button type="button" id="accessNav" hidden data-view="acessos" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Monitoramento de acessos"><span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="nav-label">Monitoramento de acessos</span></span></button>
-      <button type="button" id="supervisionNav" hidden data-view="supervisao" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Acompanhamento dos agentes"><span class="flex items-center gap-3"><i data-lucide="chart-no-axes-column-increasing" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="nav-label">Acompanhamento dos agentes</span></span></button>
+      <button type="button" id="supervisionNav" hidden data-view="supervisao" class="nav-view-btn w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition-all" aria-label="Acompanhamento da equipe"><span class="flex items-center gap-3"><i data-lucide="chart-no-axes-column-increasing" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span class="nav-label">Acompanhamento da equipe</span></span></button>
     </nav>
 
     <!-- Direct Section Shortcuts -->
@@ -2036,7 +2036,7 @@ const SECTIONS = [
       {
         type: 'list',
         items: [
-          'Estabelecer um padrão único de atendimento para todos os consultores.',
+          'Estabelecer um padrão único de atendimento para todos os Assistentes de Negociação.',
           'Reduzir erros operacionais, retrabalho, informações divergentes e falhas de acompanhamento.',
           'Definir responsabilidades, critérios de atuação e situações que exigem direcionamento à supervisão.',
           'Servir como material de consulta, integração e orientação contínua da equipe.'
@@ -2095,22 +2095,22 @@ const SECTIONS = [
       {
         type: 'text',
         heading: '3.2. Mensagens de áudio',
-        text: 'O atendimento deverá ocorrer prioritariamente por mensagens escritas. O consultor somente deverá enviar áudio quando o cliente deixar expressamente claro que prefere ou solicita esse formato.'
+        text: 'O atendimento deverá ocorrer prioritariamente por mensagens escritas. O Assistente de Negociação somente deverá enviar áudio quando o cliente deixar expressamente claro que prefere ou solicita esse formato.'
       },
       {
         type: 'text',
         heading: '3.3. Tempo de espera',
-        text: 'O cliente não deverá permanecer por tempo excessivo sem retorno. Se a consulta ou validação demandar tempo, o consultor deverá informar que está verificando a solicitação e atualizar o cliente sempre que necessário.'
+        text: 'O cliente não deverá permanecer por tempo excessivo sem retorno. Se a consulta ou validação demandar tempo, o Assistente de Negociação deverá informar que está verificando a solicitação e atualizar o cliente sempre que necessário.'
       },
       {
         type: 'text',
         heading: '3.4. Atendimento sem resposta do cliente',
-        text: 'Se o cliente deixar de responder, o consultor deverá realizar <strong>uma tentativa de contato</strong>. Não havendo retorno, poderá encerrar o atendimento, registrando o encerramento conforme o procedimento interno.'
+        text: 'Se o cliente deixar de responder, o Assistente de Negociação deverá realizar <strong>uma tentativa de contato</strong>. Não havendo retorno, poderá encerrar o atendimento, registrando o encerramento conforme o procedimento interno.'
       },
       {
         type: 'text',
         heading: '3.5. Demandas fora da competência da A2M',
-        text: 'O consultor deverá explicar, de forma cordial, que a solicitação não está dentro das atribuições da A2M e orientar o cliente a procurar o canal ou departamento responsável. Não deverá assumir tratativas ou fornecer informações sem validação.'
+        text: 'O Assistente de Negociação deverá explicar, de forma cordial, que a solicitação não está dentro das atribuições da A2M e orientar o cliente a procurar o canal ou departamento responsável. Não deverá assumir tratativas ou fornecer informações sem validação.'
       }
     ]
   },
@@ -2154,7 +2154,7 @@ const SECTIONS = [
         type: 'subsection',
         heading: '5.1. Validade dos acionamentos',
         items: [
-          'Os acionamentos por e-mail, SMS, ligação e ASC terão validade de <strong>3 (três) dias úteis</strong> para fins de atribuição ao consultor, contados a partir do primeiro acionamento no mês.',
+          'Os acionamentos por e-mail, SMS, ligação e ASC terão validade de <strong>3 (três) dias úteis</strong> para fins de atribuição ao Assistente de Negociação, contados a partir do primeiro acionamento no mês.',
           'A contagem reinicia no dia da importação da nova base.',
           'Acionamentos realizados exclusivamente pelo Cobmais (ligação e SMS) poderão não ser reconhecidos como acionamento válido, conforme os critérios internos.'
         ]
@@ -2162,7 +2162,7 @@ const SECTIONS = [
       {
         type: 'text',
         heading: '5.2. Clientes vinculados',
-        text: 'Deverão ser verificados todos os meios de contato previstos: e-mail, SMS, ligação e ASC. Caso não haja o registro de todos os meios exigidos, o atendimento ficará com o consultor para o qual a demanda foi direcionada.'
+        text: 'Deverão ser verificados todos os meios de contato previstos: e-mail, SMS, ligação e ASC. Caso não haja o registro de todos os meios exigidos, o atendimento ficará com o Assistente de Negociação para o qual a demanda foi direcionada.'
       },
       {
         type: 'subsection',
@@ -2174,7 +2174,7 @@ const SECTIONS = [
       {
         type: 'text',
         heading: '5.4. Ligações sem atendimento efetivo',
-        text: 'Quando uma ligação não resultar em atendimento efetivo e não houver acionamento prévio válido, caso o cliente retorne, o atendimento será realizado pelo consultor que receber a ligação.'
+        text: 'Quando uma ligação não resultar em atendimento efetivo e não houver acionamento prévio válido, caso o cliente retorne, o atendimento será realizado pelo Assistente de Negociação que receber a ligação.'
       },
       {
         type: 'callout',
@@ -2191,7 +2191,7 @@ const SECTIONS = [
     shortTitle: 'Acordos e agendamentos',
     categories: ['negociacao'],
     icon: 'handshake',
-    summary: 'Prazo padrão de 10 dias corridos, renovação, checagem total de cotas, novo agendamento e acordo de outro consultor.',
+    summary: 'Prazo padrão de 10 dias corridos, renovação, checagem total de cotas, novo agendamento e acordo de outro Assistente de Negociação.',
     blocks: [
       {
         type: 'subsection',
@@ -2213,14 +2213,14 @@ const SECTIONS = [
       },
       {
         type: 'text',
-        heading: '6.3. Agendamento sem acompanhamento do consultor',
-        text: 'Se havia agendamento, o consultor responsável não compareceu à tratativa na data prevista e não houve atendimento efetivo, outro consultor poderá prosseguir caso o cliente entre em contato solicitando o boleto para aquela data.'
+        heading: '6.3. Agendamento sem acompanhamento do Assistente de Negociação',
+        text: 'Se havia agendamento, o Assistente de Negociação responsável não compareceu à tratativa na data prevista e não houve atendimento efetivo, outro Assistente de Negociação poderá prosseguir caso o cliente entre em contato solicitando o boleto para aquela data.'
       },
       {
         type: 'callout',
         tone: 'gold',
-        label: '6.4. Acordo de outro consultor',
-        text: 'Se houver necessidade de gerar boleto de acordo pertencente à tratativa de outro consultor, a supervisão deverá ser comunicada.'
+        label: '6.4. Acordo de outro Assistente de Negociação',
+        text: 'Se houver necessidade de gerar boleto de acordo pertencente à tratativa de outro Assistente de Negociação, a supervisão deverá ser comunicada.'
       },
       {
         type: 'subsection',
@@ -2229,7 +2229,7 @@ const SECTIONS = [
           '<strong>Formas de pagamento:</strong> pagamento <strong>à vista</strong> ou <strong>parcelado</strong>.',
           '<strong>Entrada no parcelamento:</strong> contempla entrada de <strong>30% do valor total da dívida</strong>.',
           '<strong>Valor mínimo das parcelas:</strong> as parcelas <strong>não podem ser inferiores ao valor mensal do condomínio</strong>.',
-          '<strong>Responsabilidade pelas propostas:</strong> fica a cargo do <strong>assistente de negociação</strong> efetuar as propostas de <strong>débitos judiciais ou administrativos</strong>.'
+          '<strong>Responsabilidade pelas propostas:</strong> fica a cargo do <strong>Assistente de Negociação</strong> efetuar as propostas de <strong>débitos judiciais ou administrativos</strong>.'
         ]
       }
     ]
@@ -2264,8 +2264,8 @@ const SECTIONS = [
   {
     id: 's8',
     num: '08',
-    title: 'Gestão de E-mails e Reporte Interno (Supervisão e Analistas)',
-    shortTitle: 'E-mails e supervisão/analista',
+    title: 'Gestão de E-mails e Reporte Interno (Supervisora e Analista Jurídico)',
+    shortTitle: 'E-mails e reporte interno',
     categories: ['rotina'],
     icon: 'mail',
     summary: 'Centralização de respostas na supervisão, regra de cópia (CC) em envios operacionais e alinhamento com WhatsApp.',
@@ -2273,10 +2273,10 @@ const SECTIONS = [
       {
         type: 'list',
         items: [
-          'Os consultores não devem responder diretamente aos e-mails recebidos de clientes. Essa tratativa é centralizada na gestão.',
-          'Ao receber um e-mail diretamente de um cliente (destinado exclusivamente ao seu endereço), o consultor deve encaminhá-lo ou sinalizá-lo imediatamente à supervisão ou aos analistas, abstendo-se de responder ou emitir qualquer posicionamento por conta própria.',
-          'Caso a mensagem seja recebida pela caixa de entrada geral (chave de contato), a gestão assumirá o atendimento ou fará o devido direcionamento ao agente responsável.',
-          'Os consultores poderão enviar e-mails quando houver necessidade operacional, desde que incluam a supervisão em cópia (CC).',
+          'Os Assistentes de Negociação não devem responder diretamente aos e-mails recebidos de clientes. Essa tratativa é centralizada na gestão.',
+          'Ao receber um e-mail diretamente de um cliente (destinado exclusivamente ao seu endereço), o Assistente de Negociação deve encaminhá-lo ou sinalizá-lo imediatamente à Supervisora ou ao Analista Jurídico, abstendo-se de responder ou emitir qualquer posicionamento por conta própria.',
+          'Caso a mensagem seja recebida pela caixa de entrada geral (chave de contato), a gestão assumirá o atendimento ou fará o devido direcionamento ao Assistente de Negociação responsável.',
+          'Os Assistentes de Negociação poderão enviar e-mails quando houver necessidade operacional, desde que incluam a supervisão em cópia (CC).',
           'O envio deverá conter contexto, histórico e informações suficientes para permitir a análise e o acompanhamento.',
           'Quando o e-mail estiver relacionado a atendimento em andamento no WhatsApp, a existência dessa comunicação deverá ser registrada e sinalizada à supervisão, evitando duplicidade ou perda de informação.'
         ]
@@ -2306,14 +2306,14 @@ const SECTIONS = [
         type: 'subsection',
         heading: '9.2. Intervalo para almoço e pausas de lanche',
         items: [
-          '<strong>Almoço diário (1 hora e 12 minutos):</strong> a saída para o intervalo de almoço é obrigatória. Em caso de eventualidade que impeça o cumprimento do horário previsto, o consultor deverá comunicar a liderança/supervisão.',
+          '<strong>Almoço diário (1 hora e 12 minutos):</strong> a saída para o intervalo de almoço é obrigatória. Em caso de eventualidade que impeça o cumprimento do horário previsto, o Assistente de Negociação deverá comunicar a liderança/supervisão.',
           '<strong>Pausa de lanche (manhã e tarde):</strong> <strong>15 (quinze) minutos</strong> no período da manhã e <strong>15 (quinze) minutos</strong> no período da tarde.'
         ]
       },
       {
         type: 'subsection',
         heading: '9.3. Organização antes do encerramento (15 minutos finais)',
-        intro: 'Nos <strong>15 (quinze) minutos</strong> que antecedem o encerramento da jornada, o consultor deverá organizar os atendimentos e revisar:',
+        intro: 'Nos <strong>15 (quinze) minutos</strong> que antecedem o encerramento da jornada, o Assistente de Negociação deverá organizar os atendimentos e revisar:',
         items: [
           'Conversas sem resposta ou sem encerramento;',
           'Clientes aguardando retorno;',
@@ -2321,7 +2321,7 @@ const SECTIONS = [
           'Registros de acordos e agendamentos;',
           'Atendimentos que necessitem de continuidade no próximo expediente.'
         ],
-        outro: 'Ao final dessa revisão, o consultor deverá encerrar os atendimentos concluídos e esvaziar as pendências já resolvidas ou devidamente encaminhadas.'
+        outro: 'Ao final dessa revisão, o Assistente de Negociação deverá encerrar os atendimentos concluídos e esvaziar as pendências já resolvidas ou devidamente encaminhadas.'
       },
       {
         type: 'callout',
@@ -2361,7 +2361,7 @@ const SECTIONS = [
       {
         type: 'list',
         items: [
-          'As regras deste manual deverão ser observadas por todos os consultores.',
+          'As regras deste manual deverão ser observadas por todos os Assistentes de Negociação.',
           'Os atendimentos poderão ser avaliados quanto à cordialidade, clareza, correção das informações, cumprimento dos procedimentos e qualidade dos registros.',
           'A liderança precisa ser comunicada em todas as situações que se fizerem necessárias — incluindo ausências, atrasos longos, demandas internas, falhas, dúvidas ou situações não previstas — para orientação e eventual atualização deste manual.'
         ]
@@ -2378,7 +2378,7 @@ const SCRIPTS = [
     tag: 'Início',
     hasVars: true,
     template: '{SAUDACAO}, Sr.(a) {NOME}. Tudo bem? Me chamo {AGENTE}, vou dar continuidade ao seu atendimento e verificar as informações para auxiliá-lo(a).',
-    raw: 'Boa tarde, Sr.(a) [NOME]. Tudo bem? Me chamo [AGENTE], vou dar continuidade ao seu atendimento e verificar as informações para auxiliá-lo(a).'
+    raw: 'Boa tarde, Sr.(a) [NOME]. Tudo bem? Me chamo [SEU NOME], vou dar continuidade ao seu atendimento e verificar as informações para auxiliá-lo(a).'
   },
   {
     id: 'sc2',
@@ -2470,10 +2470,10 @@ const QUICK_SCENARIOS = [
   {
     id: 'q5',
     icon: 'users',
-    title: 'Acordo de outro consultor',
+    title: 'Acordo de outro Assistente de Negociação',
     badge: 'Seção 06',
     sectionId: 's6',
-    answer: 'Precisa gerar boleto de acordo pertencente à tratativa de outro consultor? Comunique a supervisão antes de prosseguir.',
+    answer: 'Precisa gerar boleto de acordo pertencente à tratativa de outro Assistente de Negociação? Comunique a supervisão antes de prosseguir.',
     scriptId: null
   },
   {
@@ -2605,10 +2605,10 @@ const LEGAL_TOPICS = [
       '<strong>Pagamento à vista ou parcelado:</strong> opções disponíveis conforme o perfil do débito.',
       '<strong>Entrada obrigatória:</strong> o parcelamento contempla uma <strong>entrada de 30% do valor total da dívida</strong>.',
       '<strong>Valor mínimo da parcela:</strong> as parcelas <strong>não podem ser inferiores ao valor mensal do condomínio</strong>.',
-      '<strong>Propostas de débitos judiciais ou administrativos:</strong> fica a cargo do <strong>assistente de negociação</strong> efetuar as propostas.'
+      '<strong>Propostas de débitos judiciais ou administrativos:</strong> fica a cargo do <strong>Assistente de Negociação</strong> efetuar as propostas.'
     ],
     outro: '',
-    guidance: 'Conferir sempre o valor mensal vigente da taxa condominial antes de simular parcelas, garantindo a entrada de 30% e que nenhuma parcela fique abaixo da cota mensal. A condução e apresentação das propostas (administrativas ou judiciais) cabe ao assistente de negociação.'
+    guidance: 'Conferir sempre o valor mensal vigente da taxa condominial antes de simular parcelas, garantindo a entrada de 30% e que nenhuma parcela fique abaixo da cota mensal. A condução e apresentação das propostas (administrativas ou judiciais) cabe ao Assistente de Negociação.'
   },
   {
   "id": "leg_jud",
@@ -2621,11 +2621,11 @@ const LEGAL_TOPICS = [
   "listHeading": "Etapas do procedimento",
   "items": [
     "<strong class=\"judicial-step-title\">1. Identificação do processo ajuizado</strong><span class=\"judicial-step-body\">No CobMais, os clientes com cobrança condominial judicializada são identificados pela tag <span class=\"judicial-tag\">COBRANÇA DE CONDOMÍNIO JUDICIALIZADA</span>.</span>",
-    "<strong class=\"judicial-step-title\">2. Atendimento e negociação</strong><span class=\"judicial-step-body\">Em contatos ativos ou receptivos, se o cliente manifestar interesse em firmar um acordo, o agente pode prosseguir com a negociação e, em paralelo, encaminhar os dados do cliente ao setor jurídico para análise do processo.</span>",
-    "<strong class=\"judicial-step-title\">3. Análise processual</strong><span class=\"judicial-step-body\">O setor jurídico analisa, <strong>no decorrer do mesmo dia</strong>, o andamento do processo, as movimentações e eventuais particularidades que possam afetar a negociação. O agente deve aguardar a devolutiva antes de formalizar a proposta.</span>",
-    "<strong class=\"judicial-step-title\">4. Formalização da proposta</strong><span class=\"judicial-step-body\">Após a devolutiva do jurídico, o agente formaliza a proposta de pagamento à vista ou parcelado e a encaminha ao setor jurídico com o telefone e o e-mail atualizados do cliente.<br><br>A partir do recebimento da proposta, o setor jurídico tem até <strong>48 horas</strong> para dar retorno e preparar a documentação do acordo.<br><br>O agente deve informar ao cliente que, por haver um processo em andamento, o acordo será submetido à homologação judicial. O protocolo ocorrerá após a preparação da documentação e a assinatura de todas as partes.</span>",
-    "<strong class=\"judicial-step-title\">5. Assinatura das partes</strong><span class=\"judicial-step-body\">A documentação será enviada ao e-mail do cliente para assinatura eletrônica. A assinatura do titular da unidade é obrigatória. O agente deve acompanhar a tratativa até que todas as partes tenham assinado.</span>",
-    "<strong class=\"judicial-step-title\">6. Envio dos boletos e protocolo judicial</strong><span class=\"judicial-step-body\">Após a conclusão de todas as assinaturas, cada responsável deve cumprir a sua etapa.<br><br><strong>Agente de cobrança</strong> — Emite e envia ao cliente o boleto de pagamento à vista ou, em caso de parcelamento, o boleto de entrada e os boletos das demais parcelas.<br><br><strong>Analista jurídico</strong> — Protocola o acordo no processo para homologação e encaminha ao cliente o comprovante de protocolo.</span>"
+    "<strong class=\"judicial-step-title\">2. Atendimento e negociação</strong><span class=\"judicial-step-body\">Em contatos ativos ou receptivos, se o cliente manifestar interesse em firmar um acordo, o Assistente de Negociação pode prosseguir com a negociação e, em paralelo, encaminhar os dados do cliente ao setor jurídico para análise do processo.</span>",
+    "<strong class=\"judicial-step-title\">3. Análise processual</strong><span class=\"judicial-step-body\">O setor jurídico analisa, <strong>no decorrer do mesmo dia</strong>, o andamento do processo, as movimentações e eventuais particularidades que possam afetar a negociação. O Assistente de Negociação deve aguardar a devolutiva antes de formalizar a proposta.</span>",
+    "<strong class=\"judicial-step-title\">4. Formalização da proposta</strong><span class=\"judicial-step-body\">Após a devolutiva do jurídico, o Assistente de Negociação formaliza a proposta de pagamento à vista ou parcelado e a encaminha ao setor jurídico com o telefone e o e-mail atualizados do cliente.<br><br>A partir do recebimento da proposta, o setor jurídico tem até <strong>48 horas</strong> para dar retorno e preparar a documentação do acordo.<br><br>O Assistente de Negociação deve informar ao cliente que, por haver um processo em andamento, o acordo será submetido à homologação judicial. O protocolo ocorrerá após a preparação da documentação e a assinatura de todas as partes.</span>",
+    "<strong class=\"judicial-step-title\">5. Assinatura das partes</strong><span class=\"judicial-step-body\">A documentação será enviada ao e-mail do cliente para assinatura eletrônica. A assinatura do titular da unidade é obrigatória. O Assistente de Negociação deve acompanhar a tratativa até que todas as partes tenham assinado.</span>",
+    "<strong class=\"judicial-step-title\">6. Envio dos boletos e protocolo judicial</strong><span class=\"judicial-step-body\">Após a conclusão de todas as assinaturas, cada responsável deve cumprir a sua etapa.<br><br><strong>Assistente de Negociação</strong> — Emite e envia ao cliente o boleto de pagamento à vista ou, em caso de parcelamento, o boleto de entrada e os boletos das demais parcelas.<br><br><strong>Analista Jurídico</strong> — Protocola o acordo no processo para homologação e encaminha ao cliente o comprovante de protocolo.</span>"
   ],
   "outro": "",
   "guidance": "A emissão dos boletos deverá ocorrer somente após a conclusão das assinaturas de todas as partes envolvidas."
@@ -2638,7 +2638,7 @@ const LEGAL_SUMMARY_TABLE = [
   { topicId: 'leg3', assunto: 'Suspensão de utilização', fundamentacao: 'Convenção 7.3.1', previsao: 'Inadimplência superior a 90 dias' },
   { topicId: 'leg4', assunto: 'Encargos contratuais', fundamentacao: 'Contrato 6.1', previsao: 'Atualização, juros e multa de 2%' },
   { topicId: 'leg4', assunto: 'Hipóteses de inadimplemento', fundamentacao: 'Contrato 6.2', previsao: 'Atrasos e descumprimento das obrigações previstas' },
-  { topicId: 'leg_neg', assunto: 'Termos de negociação', fundamentacao: 'Critérios A2M', previsao: 'À vista ou parcelado: entrada de 30%, parcela ≥ taxa mensal do condomínio; propostas pelo assistente de negociação (judiciais ou administrativos)' },
+  { topicId: 'leg_neg', assunto: 'Termos de negociação', fundamentacao: 'Critérios A2M', previsao: 'À vista ou parcelado: entrada de 30%, parcela ≥ taxa mensal do condomínio; propostas pelo Assistente de Negociação (judiciais ou administrativos)' },
   {"topicId": "leg_jud", "assunto": "Tratativa de débitos judicializados", "fundamentacao": "Procedimento interno A2M", "previsao": "Análise no mesmo dia, devolutiva jurídica em até 48 horas e, após todas as assinaturas, envio dos boletos e protocolo para homologação."}
 ];
 
@@ -2744,9 +2744,15 @@ const AUTH_USERS = {
   'raniele.amorim': 'Raniele'
 };
 const AUTH_ROLE_LABELS = Object.freeze({
-  'douglas.silva': 'Administrador',
+  'amanda.soares': 'Assistente de Negociação',
   'ana.pedreira': 'Gerente',
-  'jessica.franco': 'Supervisora'
+  'douglas.silva': 'Administrador',
+  'eduarda.caldeira': 'Assistente de Negociação',
+  'jessica.franco': 'Supervisora',
+  'maykon.dinis': 'Assistente de Negociação',
+  'nylramar.silva': 'Assistente de Negociação',
+  'paulo.neto': 'Analista Jurídico',
+  'raniele.amorim': 'Assistente de Negociação'
 });
 const SUPABASE_URL = 'https://cgzndyygzoobepoylcgj.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KSiaX57oxttHBi2cH_hW6Q_gZezVD2h';
@@ -2857,7 +2863,7 @@ function fallbackCopy(text) {
 function getResolvedScript(sc) {
   if (!sc.hasVars) return sc.raw;
   const nome = state.clientName.trim() || '[NOME]';
-  const agente = state.agentName.trim() || '[AGENTE]';
+  const agente = state.agentName.trim() || '[SEU NOME]';
   return sc.template
     .replace('{SAUDACAO}', state.greeting)
     .replace('{NOME}', nome)
@@ -2873,7 +2879,7 @@ function getResolvedScriptHtml(sc) {
     : `<span class="px-2 py-0.5 rounded-full m3-tonal-high m3-text font-mono text-xs">[NOME]</span>`;
   const agenteHtml = agente
     ? `<span style="background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);" class="px-2 py-0.5 rounded-full font-bold">${escapeHtml(agente)}</span>`
-    : `<span class="px-2 py-0.5 rounded-full m3-tonal-high m3-text font-mono text-xs">[AGENTE]</span>`;
+    : `<span class="px-2 py-0.5 rounded-full m3-tonal-high m3-text font-mono text-xs">[SEU NOME]</span>`;
   const saudHtml = `<span style="color: var(--md-tertiary);" class="font-bold">${escapeHtml(state.greeting)}</span>`;
   return escapeHtml(sc.template)
     .replace('{SAUDACAO}', saudHtml)
@@ -3235,11 +3241,11 @@ function closeMobileSidebar() {
 function updateHeaderTitle() {
   const titles = {
     individual: ['Acompanhamento individual','Produtividade, satisfação e recuperação'],
-    supervisao: ['Acompanhamento dos agentes', 'Supervisão · Indicadores individuais'],
+    supervisao: ['Acompanhamento da equipe', 'Supervisão · Indicadores individuais'],
     acessos: ['Monitoramento de acessos', 'Área administrativa · Histórico de sessões'],
     home: ['Painel Rápido', 'A2M Assessoria Jurídica Condominial · Goiânia-GO · Uso interno'],
     normas: ['Normas & Procedimentos', 'Leitura organizada por seção — sem cansaço visual'],
-    juridico: ['Base Jurídica · Fundamentação Contratual e Condominial', 'Inadimplência, encargos, cláusulas contratuais e orientações ao agente'],
+    juridico: ['Base Jurídica · Fundamentação Contratual e Condominial', 'Inadimplência, encargos, cláusulas contratuais e orientações ao Assistente de Negociação'],
     scripts: ['Central de Scripts', 'Personalize seu nome e copie os 7 modelos oficiais em 1 clique'],
     feriados: ['Calendário A2M · Feriados & Aniversariantes', 'Feriados de Goiânia-GO (2026–2027) e aniversários da equipe'],
     prazos: ['Jornada & Calculadora de Prazos', 'Horários do expediente, pausas, meta de CSAT e cálculo de dias úteis']
@@ -3556,7 +3562,7 @@ function renderSectionBodyBlocks(sec) {
       return `
         <div class="space-y-3">
           <div style="background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);" class="flex flex-wrap items-center justify-between gap-2 p-4 rounded-[20px]">
-            <p class="text-xs sm:text-sm font-medium">Quer personalizar <strong>[NOME]</strong> e <strong>[AGENTE]</strong> automaticamente?</p>
+            <p class="text-xs sm:text-sm font-medium">Quer personalizar <strong>[NOME]</strong> e <strong>[SEU NOME]</strong> automaticamente?</p>
             <button type="button" data-view="scripts" style="background-color: var(--md-primary); color: var(--md-on-primary);" class="px-4 py-2 rounded-full text-xs font-bold">Abrir Central de Scripts →</button>
           </div>
           ${SCRIPTS.map(sc => `
@@ -3916,7 +3922,7 @@ function renderJuridicoView() {
             <div style="background-color: var(--md-warning-bg); color: var(--md-warning-text);" class="p-4 sm:p-5 rounded-[22px] flex items-start gap-3">
               <i data-lucide="shield-alert" class="w-5 h-5 shrink-0 mt-0.5"></i>
               <div class="text-sm leading-relaxed">
-                <strong class="font-display block mb-0.5">${activeTopic.id==='leg_jud'?'Atenção':'Orientação ao agente'}</strong>
+                <strong class="font-display block mb-0.5">${activeTopic.id==='leg_jud'?'Atenção':'Orientação ao Assistente de Negociação'}</strong>
                 <span>${activeTopic.guidance}</span>
               </div>
             </div>
@@ -3958,7 +3964,7 @@ function renderScriptsView() {
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="agentNameInput" class="block text-[11px] font-extrabold uppercase tracking-wider m3-muted mb-1.5">Seu nome ([AGENTE])</label>
+            <label for="agentNameInput" class="block text-[11px] font-extrabold uppercase tracking-wider m3-muted mb-1.5">Seu nome ([SEU NOME])</label>
             <input id="agentNameInput" type="text" value="${escapeHtml(state.agentName)}" placeholder="Ex.: Douglas" class="w-full px-4 py-2.5 rounded-2xl m3-tonal m3-text text-sm border m3-border focus:outline-none">
           </div>
           <div>
@@ -4433,7 +4439,7 @@ function buildPrintContainer() {
           <p style="font-size: 12.5px; margin: 4px 0;">${t.intro}</p>
           ${t.items.length ? `<ul style="font-size: 12.5px; margin: 4px 0 4px 18px; list-style: disc;">${t.items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
           ${t.outro ? `<p style="font-size: 12.5px; margin: 4px 0;">${t.outro}</p>` : ''}
-          <p style="font-size: 12px; background: #fef3c7; padding: 6px 10px; border-left: 3px solid #b99655; margin-top: 4px;"><strong>Orientação ao agente:</strong> ${t.guidance}</p>
+          <p style="font-size: 12px; background: #fef3c7; padding: 6px 10px; border-left: 3px solid #b99655; margin-top: 4px;"><strong>Orientação ao Assistente de Negociação:</strong> ${t.guidance}</p>
         </div>
       `).join('')}
       <p style="font-size: 12px; background: #faf7f0; padding: 8px 10px; border-left: 3px solid #b99655;"><strong>Regra de Ouro:</strong> ${LEGAL_GOLDEN_RULE}</p>
@@ -4647,7 +4653,7 @@ document.addEventListener('click', e => {
   if (copyLegalBtn) {
     const t = LEGAL_TOPICS.find(x => x.id === copyLegalBtn.dataset.copyLegal);
     if (t) {
-      const txt = `${t.num}. ${t.title}\nFundamentação: ${t.basis}\nOrientação ao agente: ${t.guidance}`;
+      const txt = `${t.num}. ${t.title}\nFundamentação: ${t.basis}\nOrientação ao Assistente de Negociação: ${t.guidance}`;
       copyText(txt, `Resumo de "${t.shortTitle}" copiado!`,copyLegalBtn);
     }
     return;
@@ -4844,10 +4850,10 @@ function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(
 let goalCountRequest=0;
 function goalReference(snapshot){
   const n=goalState.agentCount;
-  if(n===undefined)return 'Consultando agentes com meta…';
+  if(n===undefined)return 'Consultando metas individuais…';
   if(n===null)return 'Referência individual indisponível';
-  if(n===0)return 'Nenhum agente com meta no mês';
-  return 'Referência individual ('+n+(n===1?' agente':' agentes')+') · '+money(snapshot.payload.total.meta/n);
+  if(n===0)return 'Nenhum colaborador com meta no mês';
+  return 'Referência individual ('+n+(n===1?' meta individual':' metas individuais')+') · '+money(snapshot.payload.total.meta/n);
 }
 async function refreshGoalCount(){
   const snapshot=goalState.snapshot;
@@ -6040,7 +6046,7 @@ function csatPanel(supervision=false){
  let content=header+filter+'<div class="mg-kpis csat-cards">'+csatMetric('CSAT',csatPercent(counts.n4+counts.n5,n),(counts.n4+counts.n5)+' de '+n+' avaliações com notas 4 e 5')+csatMetric('Avaliações',n)+csatMetric('Média',csatAvg(counts),'De 1 a 5')+csatMetric('Resolutividade',csatPercent(counts.resolved,counts.answered),counts.resolved+' de '+counts.answered+' respostas')+csatMetric('Pontos de atenção',counts.critical,'Nota 1 ou 2, ou necessidade não atendida')+'</div>';
  content+='<div class="csat-panels">'+csatDistribution(counts,n)+csatHistory(all,month)+'</div>';
  if(supervision){
-  content+='<div class="mg-scroll"><table class="mg-table"><thead><tr><th>Operador</th><th>CSAT</th><th>Avaliações</th><th>Média</th><th>Resolutividade</th><th>Pontos de atenção</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+escapeHtml(AUTH_USERS[r.username]||r.username)+'</th><td>'+csatPercent(r.n4+r.n5,csatCount(r))+'</td><td>'+csatCount(r)+'</td><td>'+csatAvg(r)+'</td><td>'+csatPercent(r.resolved,r.answered)+'</td><td>'+r.critical+'</td></tr>').join('')+'</tbody></table></div>';
+  content+='<div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>CSAT</th><th>Avaliações</th><th>Média</th><th>Resolutividade</th><th>Pontos de atenção</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+escapeHtml(AUTH_USERS[r.username]||r.username)+'</th><td>'+csatPercent(r.n4+r.n5,csatCount(r))+'</td><td>'+csatCount(r)+'</td><td>'+csatAvg(r)+'</td><td>'+csatPercent(r.resolved,r.answered)+'</td><td>'+r.critical+'</td></tr>').join('')+'</tbody></table></div>';
  }
  return content+'<p class="mg-muted">Indicadores consolidados da Monitoria · Percentuais truncados em duas casas decimais, sem arredondamento.</p>';
 }
@@ -6199,12 +6205,12 @@ function renderSupervision(){
  const metric=(icon,label,value,sub)=>`<div class="mg-kpi"><span><i data-lucide="${icon}"></i>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
  const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(r.label||prodDisplay(r.username))}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
  const status=m=>!m?'Sem dados':m.target<=0?'Sem meta':m.recovered>=m.target?'Meta atingida':'Em andamento';
- return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento dos agentes</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
+ return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento da equipe</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
  <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...prodOptions(source)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
  ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted motion-load" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
  <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',selectedShared?'Uma carteira compartilhada':withGoal.length+' metas com valor positivo')}${metric('wallet',selectedShared?'Recebimentos da carteira':'Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
  ${prodSharedSection(shared)}
- <div class="sup-charts"><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Recebimentos por agente</h4></div><div class="sup-bars">${bars(ranking,r=>r.metric.recovered,money,max,()=>false)}</div><p class="sup-legend">Valores acumulados na competência selecionada.</p></section><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Atingimento por agente</h4></div><div class="sup-bars">${bars(rateRows,r=>r.metric.recovered/r.metric.target*100,v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',maxRate,r=>r.metric.recovered>=r.metric.target)}</div><p class="sup-legend">Meta atingida: 100% ou mais. Contas sem meta não entram neste gráfico.</p></section></div>
+ <div class="sup-charts"><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Recebimentos por colaborador</h4></div><div class="sup-bars">${bars(ranking,r=>r.metric.recovered,money,max,()=>false)}</div><p class="sup-legend">Valores acumulados na competência selecionada.</p></section><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Atingimento por colaborador</h4></div><div class="sup-bars">${bars(rateRows,r=>r.metric.recovered/r.metric.target*100,v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',maxRate,r=>r.metric.recovered>=r.metric.target)}</div><p class="sup-legend">Meta atingida: 100% ou mais. Contas sem meta não entram neste gráfico.</p></section></div>
  <section class="mg-section"><div class="mg-subhead"><h4>Evolução mensal</h4><small class="mg-muted">Até 6 competências publicadas</small></div><div class="sup-bars">${trend.map(r=>`<div class="sup-trend-row"><span>${escapeHtml(labelMonth(r.month))}</span><div class="sup-dual"><div class="sup-track"><div class="sup-fill target" style="width:${supWidth(r.target,maxTrend)}%"></div></div><div class="sup-track"><div class="sup-fill actual" style="width:${supWidth(r.recovered,maxTrend)}%"></div></div></div><strong>${r.count?money(r.recovered):'—'}</strong></div>`).join('')}</div><p class="sup-legend">Cinza: meta · Verde-petróleo: recebido. Comparação de valores acumulados publicados, não de dias equivalentes.</p></section>
  <section class="mg-section"><div class="mg-subhead"><div><h4>Desempenho individual</h4><p class="mg-muted">Selecione um nome para detalhar o colaborador.</p></div><button id="supExport" class="mg-button" ${supState.loading||!supState.loaded||supState.error||!valid.length?"disabled":""}>Exportar Excel</button></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recebido</th><th>Falta recuperar</th><th>Atingimento</th><th>Status</th></tr></thead><tbody>${valid.length?valid.map(r=>{const m=r.metric,linked=!!shared&&prodSharedMember(month,r.username);return `<tr><th><button class="sup-row-button" data-sup-person="${escapeHtml(r.username)}">${escapeHtml(prodDisplay(r.username))}</button></th><td>${linked?(r.username===PROD_SHARED_OWNER?money(m.target)+' (compartilhada)':'Vinculada à carteira'):m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${linked?'—':m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${linked?'—':m?supPct(m.recovered,m.target):'—'}</td><td>${linked?'Meta compartilhada':status(m)}</td></tr>`}).join(''):'<tr><td colspan="6">Nenhum registro publicado.</td></tr>'}</tbody></table></div></section>
  ${selectedShared?prodSharedDetail(source,month,person,development):person!=='all'?`<section class="mg-section"><div class="mg-subhead"><h4>Detalhamento por empreendimento · ${escapeHtml(prodDisplay(person))}</h4></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Realizado</th><th>Falta recuperar</th><th>Atingimento</th></tr></thead><tbody>${PROD_DEVELOPMENTS.filter(n=>development==='all'||n===development).map(n=>{const m=supValue(source.find(r=>r.period===month&&r.username===person),n);return `<tr><th>${escapeHtml(n)}</th><td>${m?money(m.target):'—'}</td><td>${m?money(m.recovered):'—'}</td><td>${m?money(Math.max(0,m.target-m.recovered)):'—'}</td><td>${m?supPct(m.recovered,m.target):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
@@ -6359,6 +6365,33 @@ const edSafeData=v=>{
  if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>!['__proto__','constructor','prototype'].includes(k)).map(([k,x])=>[k,edSafeData(x)]));
  return v;
 };
+// Normalize legacy job titles in internal content without changing identifiers or template variables.
+function manualJobTitles(group,rows){
+ const labels=new Set(['title','shortTitle','summary','heading','label','intro','outro','body','text','desc','answer','guidance','items','template','raw','content','message']);
+ function titles(t){
+  return t.split(/(<[^>]*>|\{AGENTE\})/g).map((part,i)=>i%2?part:part
+   .replace(/\[AGENTE\]/g,'[SEU NOME]')
+   .replace(/\bSupervisão e Analistas\b/gi,'Supervisora e Analista Jurídico')
+   .replace(/\bsupervisão\/analista\b/gi,'reporte interno')
+   .replace(/à supervisão ou aos analistas\b/gi,'à Supervisora ou ao Analista Jurídico')
+   .replace(/\b(?:consultor(?:es|as)|agentes(?: de (?:atendimento|cobrança|negociação))?|assistentes de negociação)\b/gi,'Assistentes de Negociação')
+   .replace(/\b(?:consultor(?:a)?|agente(?: de (?:atendimento|cobrança|negociação))?|assistente de negociação)\b/gi,'Assistente de Negociação')
+   .replace(/\banalista jurídico\b/gi,'Analista Jurídico')
+  ).join('');
+ }
+ // Keep the legacy {AGENTE} interpolation token working in personalized scripts.
+ function walk(v,key=''){
+  if(typeof v==='string')return labels.has(key)?titles(v):v;
+  if(Array.isArray(v))return v.map(x=>walk(x,key));
+  if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,k)]));
+  return v;
+ }
+ return rows.map(row=>{
+  if(group!=='juridico'||['leg_jud','leg_neg'].includes(row.id))return walk(row);
+  // Preserve legal and contractual source text; only internal guidance is nomenclature.
+  return {...row,guidance:typeof row.guidance==='string'?titles(row.guidance):row.guidance};
+ });
+}
 function edValidate(group,rows){
  if(!Array.isArray(rows)||!rows.length||rows.length>200)throw Error('Conteúdo inválido.');
  const ids=new Set();
@@ -6370,7 +6403,7 @@ function edValidate(group,rows){
   if(group==='scripts'&&typeof (x.raw??x.template)!=='string')throw Error('Script inválido.');
  }
  if(group==='normas'&&['s3','s4','s5','s6','s7','s8','s9','s11'].some(id=>!ids.has(id)))throw Error('Uma norma vinculada ao painel está ausente.');
- return edSafeData(rows);
+ return edSafeData(manualJobTitles(group,rows));
 }
 async function edLoad(){
  if(!state.authenticated||!sb)return;
@@ -6420,7 +6453,7 @@ async function edHistory(){
  if(gen!==edGeneration)return;if(error){edStatus(error.message);return;}
  ed.versions=(data||[]).reverse().map(v=>({group:v.content_id,title:(ED_GROUPS[v.content_id]?.label||v.content_id)+' · versão '+v.version,date:v.created_at,previous:v.content,action:'Publicação'}));ed.mode='history';edRender();
 }
-async function edOpen(){if(!isGoalAdmin())return;setProfileOpen(false);await edLoad();if(!isGoalAdmin())return;if(!edReady){alert('Editor indisponível. Confira a configuração do Supabase.');return;}const {data,error}=await sb.from('a2m_manual_drafts').select('id,content');if(!isGoalAdmin())return;if(error){alert('Não foi possível consultar rascunhos.');return;}ed.drafts={};for(const d of data||[]){if(d.content?.base===edRevision[d.id]&&d.content?.id&&d.content?.work)ed.drafts[d.id+':'+d.content.id]=d.content.work;}document.getElementById('editorOverlay').hidden=false;edSelect(ed.group,ed.id);}
+async function edOpen(){if(!isGoalAdmin())return;setProfileOpen(false);await edLoad();if(!isGoalAdmin())return;if(!edReady){alert('Editor indisponível. Confira a configuração do Supabase.');return;}const {data,error}=await sb.from('a2m_manual_drafts').select('id,content');if(!isGoalAdmin())return;if(error){alert('Não foi possível consultar rascunhos.');return;}ed.drafts={};for(const d of data||[]){if(d.content?.base===edRevision[d.id]&&d.content?.id&&d.content?.work)ed.drafts[d.id+':'+d.content.id]=manualJobTitles(d.id,[d.content.work])[0];}document.getElementById('editorOverlay').hidden=false;edSelect(ed.group,ed.id);}
 function edClose(){if(ed.dirty&&!confirm('Fechar sem salvar as alterações do rascunho?'))return;document.getElementById('editorOverlay').hidden=true;ed.dirty=false;}
 function edSelect(group,id){if(ed.dirty&&!confirm('Descartar alterações não salvas?'))return;ed.group=group;ed.mode=group==='communication'?'communication':'edit';ed.id=id||ED_GROUPS[group]?.rows[0]?.id||'';ed.work=group==='communication'?{title:'',body:'',destination:'home'}:edClone(ed.drafts[edKey()]||edFind()||{});ed.dirty=false;edRender();edStatus(ed.drafts[edKey()]?'Rascunho salvo':'Editando conteúdo');}
 function edFields(obj,path=[]){let out='';for(const [k,v] of Object.entries(obj)){if(edSkip.has(k))continue;const p=[...path,k],label=edLabels[k]||k;if(typeof v==='string'){out+='<div class="ed-field"><label>'+escapeHtml(label)+'</label><textarea rows="'+(v.length>100?4:2)+'" data-ed-path="'+escapeHtml(JSON.stringify(p))+'">'+escapeHtml(edText(v))+'</textarea></div>';}else if(Array.isArray(v)){if(v.every(x=>typeof x==='string')){out+='<div class="ed-field"><label>'+escapeHtml(label)+' · um item por linha</label><textarea rows="'+Math.min(9,Math.max(3,v.length+1))+'" data-ed-array="true" data-ed-path="'+escapeHtml(JSON.stringify(p))+'">'+escapeHtml(v.map(edText).join('\n'))+'</textarea></div>';}else{out+=v.map((x,i)=>'<div class="ed-group"><div class="ed-kicker">'+escapeHtml(label)+' '+(i+1)+'</div>'+edFields(x,[...p,i])+'</div>').join('');}}else if(v&&typeof v==='object')out+=edFields(v,p);}return out;}
