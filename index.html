@@ -6275,7 +6275,14 @@ async function publishProductivity(){
       );
   if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=csatState.period=draft.period;prodState.person='';supState.loaded=false;paintCsat();prodState.notice='Produtividade publicada com sucesso.';}
  catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e)+(draft.rows.some(r=>prodOnly(r.username))&&['23514','23503','22001'].includes(e.code)?' Verifique a restrição de nomes da tabela de produtividade no Supabase.':'');}
- finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error){void refreshProductivity();void refreshGoalCount();}}}
+ finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error){
+  void refreshProductivity();
+  void refreshGoalCount();
+  if (draft.paymentGoal) {
+    goalState.selected = null;
+    void refreshGoals();
+  }
+ }}}
 }
 document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProductivity(e.target.files[0]);if(e.target.id==='prodMonth'){prodState.month=e.target.value;paintProductivity();}if(e.target.id==='prodPerson'&&isGoalAdmin()){prodState.person=e.target.value;
  const period=prodState.month||prodState.rows[0]?.period||csatState.period;
