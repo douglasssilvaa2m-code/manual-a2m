@@ -5760,7 +5760,7 @@ function prodDisplay(id){
 }
 function prodOptions(rows){
  const options=new Map(Object.entries(AUTH_USERS));
- for(const r of rows)if(prodOnly(r.username)&&r.target!=null)options.set(r.username,prodDisplay(r.username));
+ // Colaboradores externos integram apenas os totais.
  return [...options];
 }
 function prodIdentity(raw,known){
@@ -5803,7 +5803,7 @@ function prodPreviewInfo(draft){
 }
 function individualUser(){
  const selected=prodState.person;
- return isGoalAdmin() && (Object.prototype.hasOwnProperty.call(AUTH_USERS,selected)|| (prodOnly(selected)&&prodState.rows.some(r=>r.username===selected&&r.target!=null))) ? selected : prodUser();
+ return isGoalAdmin() && (Object.prototype.hasOwnProperty.call(AUTH_USERS,selected)) ? selected : prodUser();
 }
 function resetProductivity(){Object.assign(prodState,{rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:prodState.generation+1});}
 function prodKey(x){return normalizeText(String(x??'')).trim().replace(/\s+/g,' ').toUpperCase();}
@@ -6258,7 +6258,20 @@ async function publishProductivity(){
   const prior=await sb.from('a2m_productivity').select('period,username').eq('period',draft.period);
   if(prior.error)throw prior.error;
   if(gen!==prodState.generation||!isGoalAdmin())return;
-  const rows=prodImportRows(draft.period,draft.rows.filter(r=>r.target!==null),prior.data||[]);
+  let rows=prodImportRows(draft.period,draft.rows.filter(r=>r.target!==null),prior.data||[]);
+  if(draft.paymentGoal){
+    const official=await sb.from('a2m_goal_publications').select('payload,source_name').eq('period',draft.period).not('source_name','like','PAGAMENTOS:%').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1);
+    if(official.error)throw official.error;
+    if(gen!==prodState.generation||!isGoalAdmin())return;
+    const payload=official.data?.[0]?.payload;
+    if(payload){
+      validateGoalPayload(payload);
+      const count=rows.filter(r=>r.target>0).length;
+      const targets=new Map(payload.rows.map(r=>[resolveDevelopmentName(r.name),r.meta]));
+      if(!count||PROD_DEVELOPMENTS.some(n=>!targets.has(n)))throw Error('Metas oficiais do BI incompatíveis com os empreendimentos.');
+      rows=rows.map(r=>r.target>0?{...r,target:payload.total.meta/count,developments:r.developments.map(d=>({...d,target:targets.get(d.name)/count}))}:r);
+    }
+  }
   const timestamp=new Date().toISOString();
   const {error} = draft.paymentGoal
     ? await sb.rpc('a2m_publish_pagamentos', {
