@@ -5634,6 +5634,7 @@ document.addEventListener('keydown', e => {
 // A2M - produtividade individual por empreendimento, sem comissoes.
 const PRODUCTIVITY_NAMES = {'NYLRA':'nylramar.silva','NYLRAMAR':'nylramar.silva','RANIELE':'raniele.amorim','DOUGLAS':'douglas.silva','AMANDA':'amanda.soares','EDUARDA':'eduarda.caldeira','MAYKON':'maykon.dinis','PAULO':'paulo.neto','JESSICA FRANCO':'jessica.franco','JESSICA':'jessica.franco','ANA':'ana.pedreira','ANA PEDREIRA':'ana.pedreira'};
 const PROD_DEVELOPMENTS=["SPR","SER","SPM","PORTO ALTO","PYRENEUS","PORTO 2 LIFE","BEACH","GRAN VALLEY"];
+const PROD_DEVELOPMENT_ALIASES=Object.freeze({"GAV PARK":"SPR","GAV EXCLUSIVE":"SER","GAV PREMIUM":"SPM","GAV PORTO ALTO":"PORTO ALTO","GAV PYRENEUS RESIDENCE":"PYRENEUS","GAV PORTO 2 LIFE":"PORTO 2 LIFE","GAV BEACH":"BEACH","GAV GRAN VALLEY":"GRAN VALLEY"});
 const prodState={rows:[],month:'',person:'',draft:null,loading:false,busy:false,loaded:false,error:'',notice:'',generation:0};
 const prodUser=()=>verifiedUser?.app_metadata?.a2m_username||'';
 // Identificadores de produtividade nunca são acrescentados ao cadastro de acesso.
@@ -5836,7 +5837,7 @@ function parseProductivity(workbook,engine=null){
   if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
   const byName=new Map();
   for(let i=0;i<8;i++){
-   const c=i+8,name=prodKey(get(r-4,c));
+   const c=i+8,rawName=prodKey(get(r-4,c)),name=Object.prototype.hasOwnProperty.call(PROD_DEVELOPMENT_ALIASES,rawName)?PROD_DEVELOPMENT_ALIASES[rawName]:rawName;
    if(!PROD_DEVELOPMENTS.includes(name)||byName.has(name))throw Error('Empreendimento inválido ou repetido: '+name+' ('+label+').');
    const rawTarget=get(r-3,c);
    const t=target===0&&!String(rawTarget??'').trim()&&!hasFormula(r-3,c)?0:roundMoney(amount(rawTarget)),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
