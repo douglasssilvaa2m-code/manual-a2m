@@ -2815,8 +2815,15 @@ function showToast(msg) {
   }, 2200);
 }
 
-function copyText(text, successMsg) {
-  const done = () => showToast('✓ '+(successMsg || 'Texto copiado!'));
+const copyTimers=new WeakMap();
+function copyText(text, successMsg, button) {
+  const done = () => {
+    showToast('✓ '+(successMsg || 'Texto copiado!'));
+    if(!button?.isConnected)return;
+    clearTimeout(copyTimers.get(button));
+    button.classList.add('manual-copied');
+    copyTimers.set(button,setTimeout(()=>button.classList.remove('manual-copied'),1450));
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => {
       if(fallbackCopy(text))done();else showToast('Não foi possível copiar.');
@@ -4611,7 +4618,7 @@ document.addEventListener('click', e => {
   const copyBtn = e.target.closest('[data-copy-script]');
   if (copyBtn) {
     const sc = SCRIPTS.find(s => s.id === copyBtn.dataset.copyScript);
-    if (sc) copyText(getResolvedScript(sc), `Script ${sc.code} copiado!`);
+    if (sc) copyText(getResolvedScript(sc), `Script ${sc.code} copiado!`,copyBtn);
     return;
   }
 
@@ -4631,7 +4638,7 @@ document.addEventListener('click', e => {
     const t = LEGAL_TOPICS.find(x => x.id === copyLegalBtn.dataset.copyLegal);
     if (t) {
       const txt = `${t.num}. ${t.title}\nFundamentação: ${t.basis}\nOrientação ao agente: ${t.guidance}`;
-      copyText(txt, `Resumo de "${t.shortTitle}" copiado!`);
+      copyText(txt, `Resumo de "${t.shortTitle}" copiado!`,copyLegalBtn);
     }
     return;
   }
@@ -6885,8 +6892,10 @@ function importParticles(title,initial,valid=()=>true){
   return {
     async step(text){
       if(closed||!valid()){close();return}
-      meter.value++;
-      status.textContent=text+' · '+meter.value+' de 3 concluídas';
+      const phase=(Number(meter.dataset.phase)||0)+1;
+      meter.dataset.phase=String(phase);
+      meter.value=phase-1;
+      status.textContent=text+' · Etapa '+phase+' de 3';
       // Permitir que o navegador desenhe a etapa antes da leitura síncrona do Excel.
       if(!document.hidden)await new Promise(resolve=>{
         const guard=setTimeout(resolve,80);
@@ -6894,8 +6903,15 @@ function importParticles(title,initial,valid=()=>true){
       });
     },
     close(message){
-      if(closed||!message||!valid()||motion.matches||document.hidden){close();return}
-      meter.value=3;status.textContent="✓ "+message+" · 100%";finished=true;finishAt=performance.now();
+      if(closed||!message||!valid()||document.hidden){close();return}
+      meter.value=3;status.textContent=message+" · 100%";finished=true;finishAt=performance.now();
+      const check=document.createElement('span');
+      check.setAttribute('aria-hidden','true');
+      check.textContent='✓';
+      check.style.cssText='display:inline-grid;place-items:center;vertical-align:middle;margin-right:7px;width:24px;height:24px;background:var(--palette-pale,#fff);color:var(--palette-dark,#10263e);border-radius:50%';
+      status.prepend(check);
+      if(!motion.matches)check.animate({scale:[.3,1.15,1],opacity:[0,1,1]},{duration:360,easing:'ease-out'});
+      if(motion.matches){timeout=setTimeout(close,900);return dismissed}
       finishAt=Math.max(finishAt,start+970);
       timeout=setTimeout(close,finishAt-performance.now()+540);
       box.addEventListener('click',close,{once:true});
@@ -7407,22 +7423,46 @@ installFlutedLogin();
 </script>
 <style id="manual-motion">
 .motion-load{display:block}
-.motion-load:after{content:"";display:block;width:min(100%,38rem);height:32px;margin-top:9px;border-radius:10px;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,currentColor 12%,transparent),transparent 65%) 100% 0/240% 100%,color-mix(in srgb,currentColor 7%,transparent)}
+.motion-load:after{content:"";display:block;width:min(100%,38rem);height:44px;margin-top:8px;border-radius:9px;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,currentColor 14%,transparent),transparent 65%) 100% 0/240% 100%,color-mix(in srgb,currentColor 9%,transparent);mask:radial-gradient(circle at 21px 22px,#000 17px,transparent 18px),linear-gradient(#000 0 0) 48px 9px/calc(85% - 48px) 10px no-repeat,linear-gradient(#000 0 0) 48px 26px/calc(65% - 48px) 9px no-repeat}
+button.manual-copied{position:relative}
+button.manual-copied:after{content:"✓ Copiado";position:absolute;inset:0;display:grid;place-items:center;background:var(--md-primary);color:var(--md-on-primary);border-radius:inherit;font-size:11px;white-space:nowrap;pointer-events:none}
+#sidebar .nav-view-btn{position:relative}
+#sidebar .nav-view-btn:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid currentColor;pointer-events:none;opacity:0}
+#sidebar .nav-view-btn:is(:focus-visible,.manual-tap,[aria-current]):after{opacity:.75}
+#a2mAppearance #a2mDarkMode{appearance:none;display:inline-block;box-sizing:border-box;position:relative;width:38px;height:21px;margin:0;border-radius:20px;background:var(--md-surface-container-high,var(--md-surface));border:1px solid currentColor;color:var(--md-primary);cursor:pointer}
+#a2mDarkMode:before{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:currentColor}
+#a2mDarkMode:checked:before{translate:17px 0;mask:radial-gradient(circle at 75% 30%,transparent 5px,#000 5.6px)}
+@media(forced-colors:active){#a2mAppearance #a2mDarkMode{appearance:auto}}
+#loginForm button[type=submit]{overflow:hidden}
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled::before{outline:0;border-color:currentColor transparent;mask:radial-gradient(circle,transparent 38%,black 39%)}
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled span{position:relative}
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled span:before{content:"";position:absolute;top:50%;left:calc(-1 * var(--login-gap,8px) - 8px);translate:-50% -50%;width:9px;height:9px;border:1.5px solid;border-color:transparent currentColor;border-radius:50%}
 @keyframes manualSweep{to{background-position:-80% 0}}
-@keyframes manualExpand{from{opacity:.45;scale:.94}}
+@keyframes manualExpand{from{opacity:.45;clip-path:inset(0 43% 0 43% round 40px)}to{clip-path:inset(0 0 0 0 round 26px)}}
 @keyframes manualFill{from{scale:0 1}}
-@keyframes manualPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--md-primary) 18%,transparent)}}
+@keyframes manualPulse{from{scale:.7;opacity:.85}to{scale:2.5;opacity:0}}
+@keyframes manualLight{from{translate:-140% 0}to{translate:340% 0}}
+@keyframes manualDraw{
+ 0%{clip-path:polygon(50% 50%,50% 0,50% 0,50% 0,50% 0,50% 0,50% 0)}
+ 25%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 50%,100% 50%,100% 50%,100% 50%)}
+ 50%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,50% 100%,50% 100%,50% 100%)}
+ 75%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 50%,0 50%)}
+ 100%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,50% 0)}
+}
 @media(prefers-reduced-motion:no-preference){
 .motion-load:after{animation:manualSweep 1.4s linear infinite}
-#searchModal:not(.hidden)>.m3-headsup{animation:manualExpand .23s ease-out;transform-origin:top center}
+#searchModal:not(.hidden):not(.search-closing)>.m3-headsup{animation:manualExpand .28s ease-out}
 .mg-bar>span{transform-origin:left;animation:manualFill .62s ease-out}
-.csat-point[aria-pressed=true]{animation:manualPulse .72s ease-out}
-#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled::before{outline:2px dashed currentColor;outline-offset:2px}
-#sidebar .nav-view-btn:is(:hover,:focus-visible,:active){box-shadow:inset 0 0 0 1px var(--md-primary)}
-#appShell :is(.mg-kpi,.m3-kpi,.s5card):active{scale:.985}
+.csat-point[aria-pressed=true]:after{content:"";position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:15px;height:15px;border:2px solid var(--md-primary);border-radius:50%;pointer-events:none;animation:manualPulse .74s ease-out 2 both}
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled span:before{animation:a2mPipSpin .5s linear reverse infinite}
+#loginForm button[type=submit]:enabled:is(:focus-visible,.manual-tap):before{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(110deg,transparent 10%,#ffffff80,transparent 90%);pointer-events:none;animation:manualLight .58s ease-out both}
+#a2mDarkMode:before{transition:translate .24s ease}
+#sidebar .nav-view-btn:is(:focus-visible,.manual-tap):after{animation:manualDraw .38s ease-out}
 @media(hover:hover) and (pointer:fine){
-#appShell :is(.mg-kpi,.m3-kpi):hover{transform:perspective(850px) translateY(-4px) rotateY(calc(var(--tilt,0deg)*.32));scale:1.012}
-#sidebar .nav-view-btn:hover{translate:var(--pull,0px) 0}
+#appShell :is(.mg-kpi,.m3-kpi){transition:rotate .2s ease,scale .2s ease,transform .28s,box-shadow .28s}
+#appShell :is(.mg-kpi,.m3-kpi):hover{rotate:var(--axis,0 1 0) var(--lean,0deg);scale:1.022}
+#sidebar .nav-view-btn:hover{translate:var(--pull,0px) var(--lift,0px)}
+#sidebar .nav-view-btn:hover:after{opacity:.8;animation:manualDraw .38s ease-out}
 }}
 </style>
 <script id="manual-interactions">
@@ -7436,33 +7476,63 @@ installFlutedLogin();
    if(count>unread)run(bell.querySelector('svg')||bell,{rotate:['0deg','16deg','-14deg','8deg','-5deg','0deg']},600);
    unread=count;
  }).observe(badge,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
- document.getElementById('sidebar')?.addEventListener('pointermove',e=>{
-   const b=e.target.closest('.nav-view-btn');
-   if(!b||reduce.matches||e.pointerType!=='mouse')return;
+ function track(b,e){
    const r=b.getBoundingClientRect();
-   b.style.setProperty('--pull',((e.clientX-r.left)/r.width-.5)*6+'px');
+   const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+   if(b.matches('.nav-view-btn')){
+     b.style.setProperty('--pull',x*9+'px');
+     b.style.setProperty('--lift',y*5+'px');
+   }else{
+     b.style.setProperty('--axis',[-y,x||.001,0].join(' '));
+     b.style.setProperty('--lean',Math.min(6,Math.hypot(x,y)*10)+'deg');
+   }
+ }
+ document.addEventListener('pointermove',e=>{
+   if(reduce.matches||e.pointerType!=='mouse')return;
+   const b=e.target.closest('#sidebar .nav-view-btn,.mg-kpi,.m3-kpi');
+   if(b)track(b,e);
  });
+ const timers=new WeakMap();
+ function flash(b){
+   clearTimeout(timers.get(b));
+   b.classList.add('manual-tap');
+   timers.set(b,setTimeout(()=>b.classList.remove('manual-tap'),610));
+ }
  document.addEventListener('pointerdown',e=>{
    const b=e.target.closest('button:enabled,.m3-kpi,.mg-kpi,.s5card');
    if(!b||reduce.matches||e.button!==0||b.matches('.csat-point'))return;
    const r=b.getBoundingClientRect();
-   if(b.matches('button'))run(b,{scale:['1','.955','1']},210);
-   else {b.style.setProperty('--fx',e.clientX-r.left+'px');b.style.setProperty('--fy',e.clientY-r.top+'px')}
+   if(b.matches('.nav-view-btn,#loginForm button[type=submit]'))flash(b);
+   if(b.matches('button')){
+     const frames={scale:['1','.96','1'],translate:['0 0','0 2px','0 0']};
+     if(e.pointerType!=='mouse'&&b.matches('.nav-view-btn')){
+       track(b,e);
+       frames.translate[1]='var(--pull) var(--lift)';
+     }
+     run(b,frames,230);
+   }
+   else {
+     if(e.pointerType!=='mouse'){
+       track(b,e);
+       run(b,{rotate:['none','var(--axis) var(--lean)','none'],scale:['1','1.018','1']},360);
+     }
+     b.style.setProperty('--fx',e.clientX-r.left+'px');b.style.setProperty('--fy',e.clientY-r.top+'px')}
    const layer=document.createElement('span');
    layer.setAttribute('aria-hidden','true');
    layer.style.cssText='position:fixed;pointer-events:none;z-index:2147483646;overflow:hidden;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(b).borderRadius+';background:'+getComputedStyle(b).color;
-   document.body.append(layer);
+   const host=b.closest('dialog[open]')||document.body;
+   host.append(layer);
    const at=' at '+(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px)';
    const anim=layer.animate({clipPath:['circle(0px'+at,'circle('+Math.min(220,r.width+r.height)+'px'+at],opacity:[.21,0]},{duration:340,easing:'ease-out'});
    anim.onfinish=anim.oncancel=()=>layer.remove();
  },true);
  document.addEventListener('click',e=>{
-   const b=e.target.closest('#dockTheme,#loginThemeToggleBtn');
+   const b=e.target.closest('#loginThemeToggleBtn');
    if(b)run(b,{rotate:['-85deg','0deg']},360);
  },true);
  const submit=document.querySelector('#loginForm button[type=submit]');
  submit.addEventListener('pointerenter',()=>{
-   if(!submit.disabled)run(submit,{filter:['brightness(1)','brightness(1.2)','brightness(1)']},490);
+   if(!submit.disabled&&!reduce.matches)flash(submit);
  });
 })();
 </script>
