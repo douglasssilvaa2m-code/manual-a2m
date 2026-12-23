@@ -6218,12 +6218,11 @@ function parsePagamentos(workbook, engine = null) {
     }))
   }));
 
+  const importedRows = prodImportRows(period, rows, prodState.rows);
   return {
     period,
-    rows: prodSharedNormalize(rows, true),
-    missing: Object.keys(AUTH_USERS).filter(
-      u => !users.includes(u)
-    ),
+    rows: importedRows,
+    missing: importedRows.filter(r => r.target === null).map(r => prodDisplay(r.username)),
     warnings: [
       'Importação unificada: os indicadores coletivos oficiais do BI têm prioridade.'
     ],
@@ -6565,9 +6564,9 @@ const supWidth=(v,max)=>Math.max(0,Math.min(100,max>0?v/max*100:0)).toFixed(2);
 function renderSupervision(){
  if(!isSupervisor())return '';
  const source=supSource(),months=[...new Set(source.map(r=>r.period))].sort().reverse(),month=months.includes(supState.month)?supState.month:months[0]||'';
- supState.month=month;const person=supState.person,development=supState.development,rows=supRows(month,person,development),valid=rows.filter(r=>r.metric),shared=(person==='all'||prodSharedMember(month,person))?prodSharedGroup(source,month,development):null,selectedShared=!!shared&&person!=='all',total=supAggregate(month,person,development),withGoal=supGoalRows(valid,shared,person),hit=withGoal.filter(r=>r.metric.recovered>=r.metric.target).length;
+ supState.month=month;const person=supState.person,development=supState.development,rows=supRows(month,person,development),valid=rows.filter(r=>r.metric&&!prodOnly(r.username)),shared=(person==='all'||prodSharedMember(month,person))?prodSharedGroup(source,month,development):null,selectedShared=!!shared&&person!=='all',total=supAggregate(month,person,development),withGoal=supGoalRows(rows,shared,person),hit=withGoal.filter(r=>r.metric.recovered>=r.metric.target).length;
  const ranking=[...valid].sort((a,b)=>b.metric.recovered-a.metric.recovered||a.username.localeCompare(b.username));
- const max=Math.max(1,...ranking.map(r=>r.metric.recovered));const rateRows=[...withGoal].sort((a,b)=>b.metric.recovered/b.metric.target-a.metric.recovered/a.metric.target);const maxRate=Math.max(100,...rateRows.map(r=>r.metric.recovered/r.metric.target*100));
+ const max=Math.max(1,...ranking.map(r=>r.metric.recovered));const rateRows=withGoal.filter(r=>!prodOnly(r.username)).sort((a,b)=>b.metric.recovered/b.metric.target-a.metric.recovered/a.metric.target);const maxRate=Math.max(100,...rateRows.map(r=>r.metric.recovered/r.metric.target*100));
  const trend=months.filter(m=>m<=month).slice(0,6).reverse().map(m=>({month:m,...supAggregate(m,person,development)}));const maxTrend=Math.max(1,...trend.flatMap(r=>[r.target,r.recovered]));
  const opts=(items,selected)=>items.map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===selected?'selected':''}>${escapeHtml(v)}</option>`).join('');
  const metric=(icon,label,value,sub)=>`<div class="mg-kpi"><span><i data-lucide="${icon}"></i>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
@@ -6586,7 +6585,7 @@ function renderSupervision(){
 }
 function paintSupervision(){if(isSupervisor()&&state.view==='supervisao'){document.getElementById('mainContent').innerHTML=renderSupervision();if(window.lucide)window.lucide.createIcons();}}
 document.addEventListener('change',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const key={supMonth:'month',supPerson:'person',supDevelopment:'development'}[e.target.id];if(key){supState[key]=e.target.value;paintSupervision();}});
-document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).filter(r=>r.metric).map(r=>({Competência:month,Colaborador:prodDisplay(r.username),Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':prodSharedMember(month,r.username)&&prodSharedGroup(supSource(),month,supState.development)?null:r.metric?Math.max(0,r.metric.target-r.metric.recovered):null,Carteira:prodSharedMember(month,r.username)?'Nylramar + Jéssica':''}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');const g=prodSharedGroup(supSource(),month,supState.development);if(g&&(supState.person==='all'||prodSharedMember(month,supState.person)))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Competência:month,Carteira:g.label,Empreendimento:supState.development,Meta:g.target,Nylramar:g.nylra,Jéssica:g.jessica,Recebido:g.recovered,'Falta recuperar':Math.max(0,g.target-g.recovered),Atingimento:g.target>0?g.recovered/g.target:null}]),'Meta compartilhada');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
+document.addEventListener('click',e=>{if(!isSupervisor()||state.view!=='supervisao')return;const b=e.target.closest('button');if(!b)return;if(b.id==='supRefresh'){refreshSupervision();}else if(b.id==='supReset'){resetSupervision();paintSupervision();}else if(b.dataset.supPerson&&Object.prototype.hasOwnProperty.call(AUTH_USERS,b.dataset.supPerson)){supState.person=b.dataset.supPerson;paintSupervision();}else if(b.id==='supExport'){if(supState.loading||!supState.loaded||supState.error)return;const month=supState.month||[...new Set(supSource().map(r=>r.period))].sort().reverse()[0];const data=supRows(month,supState.person,supState.development).filter(r=>r.metric&&!prodOnly(r.username)).map(r=>({Competência:month,Colaborador:prodDisplay(r.username),Empreendimento:supState.development,Meta:r.metric?.target??null,Recebido:r.metric?.recovered??null,'Falta recuperar':prodSharedMember(month,r.username)&&prodSharedGroup(supSource(),month,supState.development)?null:r.metric?Math.max(0,r.metric.target-r.metric.recovered):null,Carteira:prodSharedMember(month,r.username)?'Nylramar + Jéssica':''}));if(!data.length){showToast('Sem registros para exportar.');return;}if(!window.XLSX){showToast('Leitor Excel indisponível.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Produtividade');const g=prodSharedGroup(supSource(),month,supState.development);if(g&&(supState.person==='all'||prodSharedMember(month,supState.person)))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Competência:month,Carteira:g.label,Empreendimento:supState.development,Meta:g.target,Nylramar:g.nylra,Jéssica:g.jessica,Recebido:g.recovered,'Falta recuperar':Math.max(0,g.target-g.recovered),Atingimento:g.target>0?g.recovered/g.target:null}]),'Meta compartilhada');XLSX.writeFile(wb,'supervisao_a2m.xlsx');}});
 
 function clearSupervision(){supervisionRows=[];Object.assign(supState,{month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:supState.generation+1});}
 async function refreshSupervision(){
