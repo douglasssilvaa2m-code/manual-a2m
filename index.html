@@ -5917,10 +5917,10 @@ function parseProductivity(workbook,engine=null){
   const username=prodIdentity(raw,known);
   if(names.has(label)||found.has(username))throw Error('Operador repetido: '+label+'. Use nomes completos diferentes para homônimos.');
   names.add(label);
-  const recovered=roundMoney(amount(get(r+1,9)));
+  const recovered=amount(get(r+1,9));
   const targetCell=get(r+1,8),missingTarget=targetCell==null||String(targetCell).trim()==='';
   if(missingTarget&&(!recovered||hasFormula(r+1,8)))throw Error('Meta sem valor para '+label+'. Confira a planilha.');
-  const target=missingTarget?0:roundMoney(amount(targetCell));
+  const target=missingTarget?0:amount(targetCell);
   if(missingTarget)warnings.push(prodDisplay(username)+' tem recebimento sem meta e não entra no divisor.');
   const balance=get(r+1,10);if(!(balanceMatches(engine,target,recovered,balance)||balanceMatches(engine,recovered,target,balance)))throw Error('Saldo inconsistente: '+label+'.');
   if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
@@ -5929,7 +5929,7 @@ function parseProductivity(workbook,engine=null){
    const c=i+8,rawName=prodKey(get(r-4,c)),name=resolveDevelopmentName(rawName);
    if(!PROD_DEVELOPMENTS.includes(name)||byName.has(name))throw Error('Empreendimento inválido ou repetido: '+name+' ('+label+').');
    const rawTarget=get(r-3,c);
-   const t=target===0&&!String(rawTarget??'').trim()&&!hasFormula(r-3,c)?0:roundMoney(amount(rawTarget)),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
+   const t=target===0&&!String(rawTarget??'').trim()&&!hasFormula(r-3,c)?0:amount(rawTarget),v=amount(get(r-2,c)),b=get(r-1,c);
    if(missingTarget&&t>0)throw Error('Há metas por empreendimento sem meta consolidada para '+label+'.');
    if(!(balanceMatches(engine,t,v,b)||balanceMatches(engine,v,t,b)))throw Error('Saldo por empreendimento inconsistente: '+label+' / '+name+'. Confira os valores de origem.');
    byName.set(name,{name,target:t,recovered:v});
