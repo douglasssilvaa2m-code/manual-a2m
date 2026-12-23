@@ -6256,7 +6256,20 @@ async function publishProductivity(){
   if(gen!==prodState.generation||!isGoalAdmin())return;
   const rows=prodImportRows(draft.period,draft.rows.filter(r=>r.target!==null),prior.data||[]);
   const timestamp=new Date().toISOString();
-  const {error}=await sb.from('a2m_productivity').upsert(rows.map(r=>({...r,updated_at:timestamp})),{onConflict:'period,username'});if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=csatState.period=draft.period;prodState.person='';supState.loaded=false;paintCsat();prodState.notice='Produtividade publicada com sucesso.';}
+  const {error} = draft.paymentGoal
+    ? await sb.rpc('a2m_publish_pagamentos', {
+        p_period: draft.period,
+        p_rows: rows,
+        p_goal: draft.paymentGoal
+      })
+    : await sb.from('a2m_productivity').upsert(
+        rows.map(r => ({
+          ...r,
+          updated_at: timestamp
+        })),
+        { onConflict: 'period,username' }
+      );
+  if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=csatState.period=draft.period;prodState.person='';supState.loaded=false;paintCsat();prodState.notice='Produtividade publicada com sucesso.';}
  catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e)+(draft.rows.some(r=>prodOnly(r.username))&&['23514','23503','22001'].includes(e.code)?' Verifique a restrição de nomes da tabela de produtividade no Supabase.':'');}
  finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error){void refreshProductivity();void refreshGoalCount();}}}
 }
