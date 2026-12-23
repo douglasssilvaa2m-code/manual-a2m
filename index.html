@@ -1402,6 +1402,41 @@ html:not(.dark) #appShell #mainContent .dashboard-grid :is(.mg-kpis,.access-kpis
   #loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled::before { animation:none }
 }
 </style>
+<style id="studioThemes">
+html[data-studio][data-a2m-palette]{
+ --a2m-base:var(--studio-bg);--a2m-card:var(--studio-panel);--a2m-ink:var(--studio-text);--a2m-text:var(--studio-text);
+ --a2m-muted:color-mix(in srgb,var(--studio-text) 75%,var(--studio-panel));--a2m-highlight:var(--studio-brand);
+ --a2m-raised:color-mix(in srgb,var(--studio-brand) 10%,var(--studio-panel));--a2m-border:color-mix(in srgb,var(--studio-text) 14%,transparent);
+ --studio-on:white;--studio-fill:var(--studio-panel);--studio-shadow:0 5px 18px color-mix(in srgb,var(--studio-brand) 7%,transparent);
+ --md-primary:var(--studio-brand);--md-on-primary:var(--studio-on);--dock-active:var(--studio-brand);--dock-active-text:var(--studio-on);
+ --glass-rail:var(--studio-fill);--rail-current:var(--studio-brand);--rail-current-text:var(--studio-on);
+ --studio-back:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--studio-brand) 14%,transparent),transparent 55%),radial-gradient(ellipse at 100% 26%,color-mix(in srgb,var(--studio-detail) 17%,transparent),transparent 52%),var(--studio-bg)
+}
+html.dark[data-studio][data-a2m-palette]{--studio-on:var(--studio-bg)}
+html[data-studio=aurora][data-a2m-palette]{--studio-fill:color-mix(in srgb,var(--studio-panel) 69%,transparent);--a2m-border:#ac9be759;--studio-back:radial-gradient(at 4% 5%,#a78bfa66,transparent 57%),radial-gradient(at 100% 40%,#5eead450,transparent 50%),var(--studio-bg)}
+html[data-studio=soft]:not(.dark){--studio-shadow:7px 8px 16px #27355224,-6px -6px 14px #ffffffdb;--a2m-border:transparent}
+html[data-studio][data-a2m-palette] body,html[data-studio][data-a2m-palette] #appShell #mainContent{background:var(--studio-back)!important;color:var(--studio-text)}
+html[data-studio][data-a2m-palette] #appShell .workspace-header,html[data-studio] #floatingDock{background:var(--studio-fill)!important;backdrop-filter:blur(20px)}
+html[data-studio] #floatingDock,html[data-studio] #floatingDock button{border-radius:999px}
+html[data-studio][data-a2m-palette] #appShell #mainContent :is(.m3-card,.m3-kpi,.s5card,.mg-kpi,.mg-section,.dashboard-metrics,.dashboard-grid .dashboard-intro){
+ background:var(--studio-fill)!important;border:1px solid var(--a2m-border);border-radius:21px;box-shadow:var(--studio-shadow);color:var(--studio-text)}
+html[data-studio=aurora] #mainContent :is(.m3-card,.s5card,.mg-kpi){backdrop-filter:blur(18px)}
+html[data-studio] #appShell #mainContent .dashboard-intro #dashboardTitle{color:var(--studio-text)!important;background:none;animation:none}
+html:is([data-studio=kyoto],[data-studio=noir],[data-studio=paper]) #mainContent #dashboardTitle{font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em}
+html[data-studio][data-a2m-palette] #appShell #mainContent .dashboard-intro :is(.dashboard-principle,.dashboard-greeting,.fxlabel){color:var(--studio-text)!important}
+html[data-studio] #appShell #mainContent .dashboard-intro .dashboard-shortcuts button,html[data-studio] #appShell #mainContent .mg-primary{background:var(--studio-brand)!important;color:var(--studio-on)!important;border-radius:999px}
+html[data-studio] #mainContent .s5card{--tone:var(--studio-brand)}
+html[data-studio] #mainContent .s5card:nth-child(even) .s5plot{color:var(--studio-detail);--tone:var(--studio-detail)}
+html[data-studio] #mainContent .paperBars i:last-child{background:var(--studio-detail)}
+@media(max-width:695px){
+ html[data-studio] #appShell #mainContent .s5grid .s5card{padding:14px;border-radius:17px}
+ html[data-studio] #appShell #mainContent .s5grid .s5card[data-s5="3"],html[data-studio] #appShell #mainContent #monthlyGoalPanel .mg-kpis .mg-kpi:last-child{grid-column:1/-1;order:-1;background:var(--studio-brand)!important;--tone:var(--studio-on);color:var(--studio-on)!important}
+ html[data-studio] #mainContent :is(.s5card[data-s5="3"],#monthlyGoalPanel .mg-kpis .mg-kpi:last-child) :is(strong,small,span,.paperGoal){color:var(--studio-on)!important}
+ html[data-studio] #mainContent .s5card[data-s5="3"] .paperGoal{position:static;width:100%;height:auto;margin-top:12px}
+ html[data-studio] #mainContent .paperGoal>i,html[data-studio] #monthlyGoalPanel .mg-kpi .mg-bar{height:7px;background:color-mix(in srgb,var(--studio-on) 24%,transparent)}
+ html[data-studio] #monthlyGoalPanel .mg-kpi .mg-bar>span{background:var(--studio-on)}
+}
+</style>
 </head>
 <body>
 <canvas id="a2mBackdrop" aria-hidden="true"></canvas>
@@ -5304,6 +5339,18 @@ const a2mBackdrop=(()=>{
  return {update,sync};
 })();
 const TENDER_SILK = [["celadon-breeze","Celadon Breeze","#F9FBF7","#C9E6D8","#8BBCC4","#4B718A"],["lavender-cloud","Lavender Cloud","#FAF8FF","#DFD3F8","#AEC4F0","#6075A8"],["glacier-rose","Glacier Rose","#FBF9FC","#F3D2DB","#B8CFE8","#6882A8"],["velvet-rosewater","Velvet Rosewater","#FFF7F0","#F8C7B6","#D49EB8","#7D6F98"],["champagne-fig","Champagne Fig","#FCF8F1","#EED8BF","#C9A4A8","#785A6C"],["pearl-horizon","Pearl Horizon","#FCFBF8","#E9DFD3","#C5BFB9","#777C87"],["apricot-linen","Apricot Linen","#FFFBF5","#FAD7B8","#DFA594","#8F6A62"],["amber-cream","Amber Cream","#FFFBF2","#F3DCBA","#D4B08B","#82644C"],["matcha-dew","Matcha Dew","#FAFBF5","#DCE4C6","#A7B892","#5F7154"]];
+// Nome, fundo, superfície, primária, destaque, texto, modo original.
+const STUDIO_THEMES=[
+ ['Quiet Ledger','F6F4EF','FFFFFF','1F3A5F','D97757','1A1A17',false],
+ ['Midnight Terminal','0B0E14','151A23','7C9CFF','3DDC97','E6EAF2',true],
+ ['Cobalt Vault','F4F6FB','FFFFFF','2547F4','00C389','0B1533',false],
+ ['Sage Morning','F2F4EE','FFFFFF','3F6B57','F2A98B','1E2A24',false],
+ ['Paper Atelier','F1EDE4','FBF9F4','121212','C2410C','2A2823',false],
+ ['Aurora Glass','120E2A','2A2452','A78BFA','5EEAD4','F5F3FF',true],
+ ['Soft Clay','E4E8EE','EEF1F5','4C5BD4','FF7A59','2D3142',false],
+ ['Kyoto Matcha · 09','F4EFE4','FFFCF6','5A7550','D9A19B','3A342D',false],
+ ['Noir Boutique','0E0D0C','1A1817','D4B483','8E2F3C','F2EDE4',true]
+].map(([name,bg,surface,primary,accent,ink,dark])=>['studio-'+name.split(' ')[0].toLowerCase(),name,...[bg,surface,primary,accent,ink].map(c=>'#'+c),dark]);
 const A2M_APPEARANCES = [
   ["cashmere-sand","Cashmere Sand","#F6F1E9","#DFD1BF","#9D8C7A","#2F2721"],
   ["velvet-bordeaux","Velvet Bordeaux","#F6ECEE","#D5A7B1","#7E3546","#2A0E16"],
@@ -5315,7 +5362,7 @@ const A2M_APPEARANCES = [
   ["silver-noir","Silver Noir","#F5F5F3","#C4C5C1","#5A5C60","#131416"],
   ["obsidian-pine","Obsidian Pine","#E8EFEA","#8FA89B","#1E4D45","#0B1F1C"],
   ["kyoto-matcha","Kyoto Matcha","#F5F3E8","#C9CFAF","#68734A","#252A18"],
-  ...TENDER_SILK
+  ...TENDER_SILK, ...STUDIO_THEMES
 ];
 const modeControl=document.getElementById('a2mDarkMode');
 modeControl.addEventListener('change',()=>a2mAppearanceApply(a2mAppearanceId,true,modeControl.checked));
@@ -5340,13 +5387,29 @@ function applyAppearanceNow(id,persist,dark){
   root.style.setProperty('--tender-glow',item[4]);
   document.getElementById('a2mSampleLabel').textContent=item[1]+' · '+effectControl.selectedOptions[0].textContent;
   ['--palette-pale','--palette-mid','--a2m-accent','--palette-dark'].forEach((prop,i)=>root.style.setProperty(prop,item[i+2]));
+  const studio=STUDIO_THEMES.includes(item);
+  if(studio){
+    const [key,,bg,surface,primary,accent,ink,nativeDark]=item;
+    root.dataset.studio=key.slice(7);
+    const native=dark===nativeDark;
+    const canvas=native?bg:dark?'#10141D':'#F5F7FB';
+    const card=native?surface:dark?'#1D2330':'#FFFFFF';
+    const text=native?ink:dark?'#F5F7FB':'#171923';
+    const brand=native?primary:'color-mix(in srgb,'+primary+' 48%,'+text+')';
+    const props={'--studio-bg':canvas,'--studio-panel':card,'--studio-brand':brand,'--studio-detail':accent,'--studio-text':text,
+      '--palette-pale':dark?text:canvas,'--palette-mid':'color-mix(in srgb,'+brand+' 38%,'+card+')','--a2m-accent':brand,'--palette-dark':dark?canvas:brand};
+    for(const [k,v] of Object.entries(props))root.style.setProperty(k,v);
+  }else{
+    delete root.dataset.studio;
+    for(const k of ['bg','panel','brand','detail','text'])root.style.removeProperty('--studio-'+k);
+  }
   if(TENDER_SILK.includes(item)){
     root.style.setProperty('--palette-dark','color-mix(in srgb,'+item[5]+' 32%,#0c1223)');
     root.style.setProperty('--a2m-accent','color-mix(in srgb,'+item[5]+' 86%,#15172b)');
   }
   applyTheme();
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=state.darkMode?item[5]:'#ffffff';
+  if(meta)meta.content=studio?root.style.getPropertyValue('--studio-bg'):state.darkMode?item[5]:'#ffffff';
   const key=a2mAppearanceKey();
   a2mBackdrop.update();
   if(persist&&key)a2mSaveAppearance();
@@ -5370,18 +5433,18 @@ function a2mAppearanceOpen(){
   if(d.open)return;
   grid.replaceChildren();
   [ ...TENDER_SILK,...A2M_APPEARANCES.filter(x=>!TENDER_SILK.includes(x)) ].forEach((item,i)=>{
-    if(i===0||i===TENDER_SILK.length){
+    if(i===0||i===TENDER_SILK.length||item===STUDIO_THEMES[0]){
       const heading=document.createElement('h3');heading.className='a2m-group';
-      heading.textContent=i===0?'Tender Silk':'Clássicas';grid.append(heading);
+      heading.textContent=item===STUDIO_THEMES[0]?'Studio':i===0?'Tender Silk':'Clássicas';grid.append(heading);
     }
-    const [id,name,...colors]=item;
+    const [id,name]=item,colors=item.slice(2,7);
     const b=document.createElement('button');b.type='button';b.className='a2m-appearance-option';b.dataset.appearance=id;b.setAttribute('aria-pressed',String(id===a2mAppearanceId));
     const tile=document.createElement('span');tile.className='a2m-tile';
     tile.style.background='linear-gradient(125deg,'+colors.join(',')+')';
     colors.forEach(c=>{const dot=document.createElement('i');dot.style.background=c;tile.append(dot);});
     const label=document.createElement('span');label.className='a2m-tile-label';label.textContent=name;
     const status=document.createElement('b');status.textContent=id===a2mAppearanceId?'Ativo':'';label.append(status);b.append(tile,label);grid.append(b);
-    b.addEventListener('click',()=>a2mAppearanceApply(id,true));
+    b.addEventListener('click',()=>a2mAppearanceApply(id,true,item[7]??state.darkMode));
   });
   d.showModal();d.scrollTop=0;a2mBackdrop.sync();
 }
