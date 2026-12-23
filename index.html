@@ -2816,15 +2816,13 @@ function showToast(msg) {
 }
 
 function copyText(text, successMsg) {
-  const done = () => showToast(successMsg || 'Texto copiado!');
+  const done = () => showToast('✓ '+(successMsg || 'Texto copiado!'));
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => {
-      fallbackCopy(text);
-      done();
+      if(fallbackCopy(text))done();else showToast('Não foi possível copiar.');
     });
   } else {
-    fallbackCopy(text);
-    done();
+    if(fallbackCopy(text))done();else showToast('Não foi possível copiar.');
   }
 }
 
@@ -2836,8 +2834,7 @@ function fallbackCopy(text) {
   document.body.appendChild(ta);
   ta.focus();
   ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
-  document.body.removeChild(ta);
+  try { return document.execCommand('copy'); } catch (e) { return false; } finally { ta.remove(); }
 }
 
 function getResolvedScript(sc) {
@@ -4824,7 +4821,7 @@ const isGoalAdmin = () => state.authenticated && verifiedUser?.app_metadata?.a2m
 const labelMonth = p => new Date(p+'T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
 const dateLabel = d => new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const currentMonth = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
-const bar = (r,m) => `<div class="mg-bar" role="progressbar" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
+const bar = (r,m) => `<div class="mg-bar" role="progressbar" title="Meta atingida em ${pct(r,m)}" aria-label="Percentual da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar(r,m)}"><span style="width:${pctBar(r,m)}%"></span></div>`;
 function resetGoalState(){document.querySelectorAll("dialog.s5detail").forEach(d=>d.remove()); resetProductivity(); resetCsat(); Object.assign(goalState,{history:[],snapshot:null,selected:null,filter:'all',draft:null,busy:false,loading:false,error:'',notice:'',generation:goalState.generation+1}); }
 function paintGoals(){ const el=document.getElementById('monthlyGoalPanel'); if(el && state.authenticated) {el.innerHTML=renderGoalPanel(); if(window.lucide) window.lucide.createIcons();} }
 let goalCountRequest=0;
@@ -4876,7 +4873,7 @@ function renderGoalPanel(){
     <div class="mg-kpi"><span><i data-lucide="flag" class="w-4 h-4"></i> Falta recuperar</span><strong>${money(Math.max(0,summary.meta-summary.recovered))}</strong><small>Desvio: ${money(summary.recovered-summary.meta)}</small></div>
     <div class="mg-kpi"><span><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i> Meta atingida</span><strong>${pct(summary.recovered,summary.meta)}</strong>${bar(summary.recovered,summary.meta)}<small id="monthlyGoalReference">${goalReference(d)}</small></div>
   </div><div class="mg-section"><div class="mg-subhead"><h4>Desempenho por empreendimento</h4><small class="mg-muted">${data.rows.length} empreendimentos · totais oficiais</small></div><div class="mg-scroll"><table class="mg-table"><thead><tr><th>Empreendimento</th><th>Meta</th><th>Recuperado</th><th>Restante</th><th>Atingimento</th></tr></thead><tbody>${[...data.rows].sort((a,b)=>((b.meta?b.recovered/b.meta:0)-(a.meta?a.recovered/a.meta:0))).map(r=>`<tr><th>${escapeHtml(r.name)}</th><td>${money(r.meta)}</td><td class="mg-positive">${money(r.recovered)}</td><td>${money(Math.max(0,r.meta-r.recovered))}</td><td class="mg-progress-cell"><strong>${pct(r.recovered,r.meta)}</strong>${bar(r.recovered,r.meta)}</td></tr>`).join('')}</tbody></table></div></div>
-`:`<div class="mg-empty">${goalState.loading?'Consultando publicação…':'Nenhuma publicação disponível. Aguarde a atualização do responsável.'}</div>`}
+`:`<div class="mg-empty">${goalState.loading?'<span class="motion-load" role="status">Consultando publicação…</span>':'Nenhuma publicação disponível. Aguarde a atualização do responsável.'}</div>`}
   ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4><i data-lucide="shield-check" class="w-4 h-4"></i> Gestão de metas</h4><p class="mg-muted">Acesso exclusivo de Douglas. Confira a prévia antes de publicar.</p></div><label for="mgFile" class="mg-button mg-primary ${goalState.busy?'mg-disabled':''}"><i data-lucide="upload" class="w-4 h-4"></i> Importar Excel</label><input id="mgFile" type="file" accept=".xlsx" class="mg-file" ${goalState.busy?'disabled':''}></div>
     ${draft?`<div class="mg-preview"><strong>${escapeHtml(draft.filename)}</strong><label for="mgPeriod">Competência</label><input type="month" id="mgPeriod" class="mg-select" value="${escapeHtml(draft.month)}" ${draft.detected?'readonly':''} ${goalState.busy?'disabled':''}><div class="mg-preview-values"><span>${draft.payload.rows.length} empreendimentos</span><span>Meta: <b>${money(draft.payload.total.meta)}</b></span><span>Recuperado: <b>${money(draft.payload.total.recovered)}</b></span><span>Atingimento: <b>${pct(draft.payload.total.recovered,draft.payload.total.meta)}</b></span></div><p class="mg-muted">A publicação adiciona uma nova versão ao histórico. Não soma valores à versão anterior.</p><div class="mg-actions"><button id="mgCancel" type="button" class="mg-button" ${goalState.busy?'disabled':''}>Cancelar</button><button id="mgPublish" type="button" class="mg-button mg-primary" ${goalState.busy?'disabled':''}>${goalState.busy?'Publicando…':'Publicar para equipe'}</button></div></div>`:''}</div>`:''}`;
 }
@@ -5852,7 +5849,7 @@ function renderProductivity(){
  return `<div class="mg-head"><div><p class="recovery-goals-kicker">Acompanhamento individual</p><h3 id="prodTitle" class="mg-title">Produtividade detalhada</h3><p class="mg-muted">${row?escapeHtml(labelMonth(row.period))+' · Atualizado em '+escapeHtml(dateLabel(row.updated_at)):'Consulta privada · metas individuais'}</p></div><button id="prodRefresh" type="button" class="mg-button" ${prodState.loading||prodState.busy?'disabled':''}><i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar</button></div>
  ${prodState.error||prodState.notice?`<p class="mg-message ${prodState.error?'mg-error':''}" role="status">${escapeHtml(prodState.error||prodState.notice)}</p>`:''}
  ${months.length?`<div class="mg-toolbar"><label for="prodMonth">Competência</label><select id="prodMonth" class="mg-select">${months.map(p=>`<option value="${p}" ${p===month?'selected':''}>${escapeHtml(labelMonth(p))}</option>`).join('')}</select>${admin?`<label for="prodPerson">Colaborador</label><select id="prodPerson" class="mg-select">${prodOptions(prodState.rows).map(([k,v])=>`<option value="${escapeHtml(k)}" ${k===person?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select>`:''}</div>`:''}
- ${prodState.loading&&!prodState.loaded?'<p class="mg-muted">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+(shared&&row?prodSharedIndividual(row,shared)+prodSharedDetail(prodState.rows,month,person):prodCards(row)+prodDevelopments(row))+'</div>'}
+ ${prodState.loading&&!prodState.loaded?'<p class="mg-muted motion-load" role="status">Consultando produtividade...</p>':'<div class="dash-prod-layout">'+(shared&&row?prodSharedIndividual(row,shared)+prodSharedDetail(prodState.rows,month,person):prodCards(row)+prodDevelopments(row))+'</div>'}
  ${admin?`<div class="mg-admin"><div class="mg-subhead"><div><h4>Gestão da produtividade</h4><p class="mg-muted">Importação exclusiva de Douglas. Totais individuais e detalhamento por empreendimento.</p></div><label for="prodFile" class="mg-button mg-primary ${prodState.busy?'mg-disabled':''}">Importar Excel</label><input class="mg-file" id="prodFile" type="file" accept=".xlsx" ${prodState.busy?'disabled':''}></div>${draft?`<div class="mg-preview"><strong>${escapeHtml(labelMonth(draft.period))} · ${draft.rows.length-draft.missing.length} colaboradores identificados</strong>${prodPreviewInfo(draft)}<p class="mg-muted">Sem dados: ${escapeHtml(draft.missing.join(', ')||'Nenhum')}.</p>${draft.warnings.map(w=>`<p class="mg-muted">${escapeHtml(w)}</p>`).join('')}<div style="overflow-x:auto"><table class="mg-table"><thead><tr><th>Colaborador</th><th>Meta</th><th>Recuperado</th><th>Atingimento</th></tr></thead><tbody>${draft.rows.map(r=>`<tr><td>${escapeHtml(prodDisplay(r.username))}</td><td>${r.target===null?'—':money(r.target)}</td><td>${r.recovered===null?'—':money(r.recovered)}</td><td>${r.target===null?'—':pct(r.recovered,r.target)}</td></tr>`).join('')}</tbody></table></div><div class="mg-actions"><button id="prodCancel" type="button" class="mg-button" ${prodState.busy?'disabled':''}>Cancelar</button><button id="prodPublish" type="button" class="mg-button mg-primary" ${prodState.busy?'disabled':''}>Publicar produtividade</button></div></div>`:''}</div>`:''}`;
 }
 function paintProductivity(){paintSummary();const el=document.getElementById('productivityPanel');if(el&&state.authenticated){el.innerHTML=renderProductivity();if(window.lucide)window.lucide.createIcons();}}
@@ -6018,7 +6015,7 @@ function csatPanel(supervision=false){
  const opts=months.map(p=>'<option value="'+escapeHtml(p)+'" '+(p===month?'selected':'')+'>'+escapeHtml(labelMonth(p))+'</option>').join('');
  const filter=months.length?'<div class="mg-toolbar"><label>Competência <select class="mg-select" data-csat-month>'+opts+'</select></label></div>':'';
  if(csatState.error&&!csatState.loaded)return header+'<p class="mg-message mg-error" role="alert">'+escapeHtml(csatState.error)+'</p>';
- if(!csatState.loaded)return header+'<p class="mg-muted">Consultando indicadores...</p>';
+ if(!csatState.loaded)return header+'<p class="mg-muted motion-load" role="status">Consultando indicadores...</p>';
  if(!rows.length)return header+filter+'<p class="mg-muted">Nenhum resultado publicado para esta conta.</p>';
  const counts=rows.reduce((a,r)=>{for(const k of ['total','n1','n2','n3','n4','n5','answered','resolved','critical'])a[k]+=r[k];return a;},{total:0,n1:0,n2:0,n3:0,n4:0,n5:0,answered:0,resolved:0,critical:0});
  const n=csatCount(counts);
@@ -6094,7 +6091,7 @@ function renderAccessView(){
  const todayRows=accessRows.filter(r=>accessDay(r.login_at)===today),pages=Math.max(1,Math.ceil(rows.length/accessState.limit));accessState.page=Math.min(pages,Math.max(1,accessState.page));
  const visible=rows.slice((accessState.page-1)*accessState.limit,accessState.page*accessState.limit);
  return `<div class="dashboard-grid access-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="shield-check"></i> ADMINISTRAÇÃO · ACESSO RESTRITO</div><h2>Monitoramento de acessos</h2><p>Acompanhe os acessos ao manual, horários e sessões da equipe.</p></div><span class="access-demo">Registro de sessões · Supabase</span></section>
- ${accessState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(accessState.error)}</p>`:accessState.loading?'<p class="mg-muted" role="status">Consultando sessões...</p>':accessState.truncated?'<p class="mg-message">Exibindo os 5.000 registros mais recentes. Indicadores e exportação limitados a esse histórico.</p>':''}
+ ${accessState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(accessState.error)}</p>`:accessState.loading?'<p class="mg-muted motion-load" role="status">Consultando sessões...</p>':accessState.truncated?'<p class="mg-message">Exibindo os 5.000 registros mais recentes. Indicadores e exportação limitados a esse histórico.</p>':''}
  <div class="mg-kpis access-kpis">${[['radio','Online estimado',online,'Sinal nos últimos 3 minutos'],['log-in','Acessos hoje',todayRows.length,'Sessões iniciadas hoje'],['users','Usuários hoje',new Set(todayRows.map(r=>r.username)).size,'Usuários distintos'],['user-round-check','Contas cadastradas',Object.keys(AUTH_USERS).length,'Equipe autorizada']].map(([ic,l,v,h])=>`<div class="mg-kpi"><span><i data-lucide="${ic}"></i>${l}</span><strong>${accessState.loaded&&!accessState.error?v:"—"}</strong><small>${h}</small></div>`).join('')}</div>
  <section class="mg-section access-table"><div class="mg-subhead"><div><h4>Histórico de sessões</h4><p class="mg-muted">Horários de Brasília · ${rows.length} registros no filtro</p></div><div class="access-actions"><button id="accessRefresh" class="mg-button" ${accessState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button><button id="accessExport" class="mg-button mg-primary" ${accessState.loading||!accessState.loaded||accessState.error?"disabled":""}><i data-lucide="download"></i> Exportar</button></div></div>
  <div class="access-filters"><label>Colaborador<select id="accessPerson" class="mg-select"><option value="all">Todos</option>${Object.entries(AUTH_USERS).map(([k,v])=>`<option value="${k}" ${accessState.person===k?'selected':''}>${escapeHtml(v)}</option>`).join('')}</select></label><label>De<input id="accessFrom" type="date" class="mg-select" value="${escapeHtml(accessState.from)}"></label><label>Até<input id="accessTo" type="date" class="mg-select" value="${escapeHtml(accessState.to)}"></label><label>Status<select id="accessStatus" class="mg-select">${['all','Online estimado','Sem sinal','Encerrada'].map(s=>`<option value="${s}" ${accessState.status===s?'selected':''}>${s==='all'?'Todos':s}</option>`).join('')}</select></label><button id="accessClear" class="mg-button">Limpar filtros</button></div>
@@ -6186,7 +6183,7 @@ function renderSupervision(){
  const status=m=>!m?'Sem dados':m.target<=0?'Sem meta':m.recovered>=m.target?'Meta atingida':'Em andamento';
  return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento dos agentes</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
  <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...prodOptions(source)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
- ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
+ ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted motion-load" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
  <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',selectedShared?'Uma carteira compartilhada':withGoal.length+' metas com valor positivo')}${metric('wallet',selectedShared?'Recebimentos da carteira':'Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
  ${prodSharedSection(shared)}
  <div class="sup-charts"><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Recebimentos por agente</h4></div><div class="sup-bars">${bars(ranking,r=>r.metric.recovered,money,max,()=>false)}</div><p class="sup-legend">Valores acumulados na competência selecionada.</p></section><section class="mg-section sup-chart"><div class="mg-subhead"><h4>Atingimento por agente</h4></div><div class="sup-bars">${bars(rateRows,r=>r.metric.recovered/r.metric.target*100,v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',maxRate,r=>r.metric.recovered>=r.metric.target)}</div><p class="sup-legend">Meta atingida: 100% ou mais. Contas sem meta não entram neste gráfico.</p></section></div>
@@ -6847,7 +6844,10 @@ function importParticles(title,initial,valid=()=>true){
   label.textContent=title;status.setAttribute('role','status');status.textContent=initial;
   c.width=720;c.height=440;c.style.cssText='display:block;width:100%;height:auto;max-height:52vh;object-fit:contain';
   c.setAttribute('aria-hidden','true');
-  box.append(label,c,status);
+  const meter=document.createElement('progress');
+  meter.max=3;meter.value=0;meter.setAttribute('aria-label','Etapas concluídas');
+  meter.style.cssText='width:70%;height:7px;accent-color:var(--palette-mid)';
+  box.append(label,c,status,meter);
   let ctx;
   try{ctx=c.getContext('2d');if(!ctx)return fallback;document.body.append(box);box.showModal()}
   catch{box.remove();return fallback}
@@ -6885,7 +6885,8 @@ function importParticles(title,initial,valid=()=>true){
   return {
     async step(text){
       if(closed||!valid()){close();return}
-      status.textContent=text;
+      meter.value++;
+      status.textContent=text+' · '+meter.value+' de 3 concluídas';
       // Permitir que o navegador desenhe a etapa antes da leitura síncrona do Excel.
       if(!document.hidden)await new Promise(resolve=>{
         const guard=setTimeout(resolve,80);
@@ -6894,7 +6895,7 @@ function importParticles(title,initial,valid=()=>true){
     },
     close(message){
       if(closed||!message||!valid()||motion.matches||document.hidden){close();return}
-      status.textContent=message;finished=true;finishAt=performance.now();
+      meter.value=3;status.textContent="✓ "+message+" · 100%";finished=true;finishAt=performance.now();
       finishAt=Math.max(finishAt,start+970);
       timeout=setTimeout(close,finishAt-performance.now()+540);
       box.addEventListener('click',close,{once:true});
@@ -7402,6 +7403,67 @@ installFlutedLogin();
   card.append(host);
   screen.classList.add('a2m-has-pip');
   sync();
+})();
+</script>
+<style id="manual-motion">
+.motion-load{display:block}
+.motion-load:after{content:"";display:block;width:min(100%,38rem);height:32px;margin-top:9px;border-radius:10px;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,currentColor 12%,transparent),transparent 65%) 100% 0/240% 100%,color-mix(in srgb,currentColor 7%,transparent)}
+@keyframes manualSweep{to{background-position:-80% 0}}
+@keyframes manualExpand{from{opacity:.45;scale:.94}}
+@keyframes manualFill{from{scale:0 1}}
+@keyframes manualPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--md-primary) 18%,transparent)}}
+@media(prefers-reduced-motion:no-preference){
+.motion-load:after{animation:manualSweep 1.4s linear infinite}
+#searchModal:not(.hidden)>.m3-headsup{animation:manualExpand .23s ease-out;transform-origin:top center}
+.mg-bar>span{transform-origin:left;animation:manualFill .62s ease-out}
+.csat-point[aria-pressed=true]{animation:manualPulse .72s ease-out}
+#loginScreen.a2m-has-pip #loginForm button[type=submit]:disabled::before{outline:2px dashed currentColor;outline-offset:2px}
+#sidebar .nav-view-btn:is(:hover,:focus-visible,:active){box-shadow:inset 0 0 0 1px var(--md-primary)}
+#appShell :is(.mg-kpi,.m3-kpi,.s5card):active{scale:.985}
+@media(hover:hover) and (pointer:fine){
+#appShell :is(.mg-kpi,.m3-kpi):hover{transform:perspective(850px) translateY(-4px) rotateY(calc(var(--tilt,0deg)*.32));scale:1.012}
+#sidebar .nav-view-btn:hover{translate:var(--pull,0px) 0}
+}}
+</style>
+<script id="manual-interactions">
+(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const run=(el,frames,duration)=>{if(el&&!reduce.matches)el.animate(frames,{duration,easing:'ease-out'})};
+ const bell=document.getElementById('noticeBell'),badge=document.getElementById('noticeCount');
+ let unread=0;
+ new MutationObserver(()=>{
+   const count=badge.hidden?0:parseInt(badge.textContent)||0;
+   if(count>unread)run(bell.querySelector('svg')||bell,{rotate:['0deg','16deg','-14deg','8deg','-5deg','0deg']},600);
+   unread=count;
+ }).observe(badge,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ document.getElementById('sidebar')?.addEventListener('pointermove',e=>{
+   const b=e.target.closest('.nav-view-btn');
+   if(!b||reduce.matches||e.pointerType!=='mouse')return;
+   const r=b.getBoundingClientRect();
+   b.style.setProperty('--pull',((e.clientX-r.left)/r.width-.5)*6+'px');
+ });
+ document.addEventListener('pointerdown',e=>{
+   const b=e.target.closest('button:enabled,.m3-kpi,.mg-kpi,.s5card');
+   if(!b||reduce.matches||e.button!==0||b.matches('.csat-point'))return;
+   const r=b.getBoundingClientRect();
+   if(b.matches('button'))run(b,{scale:['1','.955','1']},210);
+   else {b.style.setProperty('--fx',e.clientX-r.left+'px');b.style.setProperty('--fy',e.clientY-r.top+'px')}
+   const layer=document.createElement('span');
+   layer.setAttribute('aria-hidden','true');
+   layer.style.cssText='position:fixed;pointer-events:none;z-index:2147483646;overflow:hidden;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(b).borderRadius+';background:'+getComputedStyle(b).color;
+   document.body.append(layer);
+   const at=' at '+(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px)';
+   const anim=layer.animate({clipPath:['circle(0px'+at,'circle('+Math.min(220,r.width+r.height)+'px'+at],opacity:[.21,0]},{duration:340,easing:'ease-out'});
+   anim.onfinish=anim.oncancel=()=>layer.remove();
+ },true);
+ document.addEventListener('click',e=>{
+   const b=e.target.closest('#dockTheme,#loginThemeToggleBtn');
+   if(b)run(b,{rotate:['-85deg','0deg']},360);
+ },true);
+ const submit=document.querySelector('#loginForm button[type=submit]');
+ submit.addEventListener('pointerenter',()=>{
+   if(!submit.disabled)run(submit,{filter:['brightness(1)','brightness(1.2)','brightness(1)']},490);
+ });
 })();
 </script>
 </body>
