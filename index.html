@@ -1756,7 +1756,7 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
                 <span class="profile-avatar" data-profile-initials aria-hidden="true">A2</span>
                 <div class="min-w-0">
                   <p id="profileName" class="profile-name"></p>
-                  <p class="m3-muted">Equipe A2M</p>
+                  <p id="profileRole" class="m3-muted">Equipe A2M</p>
                 </div>
               </div>
               <div class="profile-actions"><button type="button" id="editorOpen" class="profile-row profile-action" hidden><i data-lucide="file-pen-line" class="profile-icon"></i><span>Gerenciar conteúdo</span></button>
@@ -2743,6 +2743,11 @@ const AUTH_USERS = {
   'paulo.neto': 'Paulo',
   'raniele.amorim': 'Raniele'
 };
+const AUTH_ROLE_LABELS = Object.freeze({
+  'douglas.silva': 'Administrador',
+  'ana.pedreira': 'Gerente',
+  'jessica.franco': 'Supervisora'
+});
 const SUPABASE_URL = 'https://cgzndyygzoobepoylcgj.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KSiaX57oxttHBi2cH_hW6Q_gZezVD2h';
 const LOGIN_DOMAIN = 'a2massessoria.com.br';
@@ -5153,6 +5158,7 @@ function updateProfile() {
   const names = name.trim().split(/\s+/);
   const initials = names.length > 1 ? names[0][0] + names[names.length - 1][0] : names[0].slice(0, 2);
   document.getElementById('profileName').textContent = isVisitor()?'Visitante · Somente leitura':name;
+  document.getElementById('profileRole').textContent = AUTH_ROLE_LABELS[verifiedUser?.app_metadata?.a2m_username] || 'Equipe A2M';
   document.getElementById('profileButton').setAttribute('aria-label', 'Menu do usuário: ' + name);
   document.querySelectorAll('[data-profile-initials]').forEach(avatar => {
     avatar.textContent = initials.toLocaleUpperCase('pt-BR');
@@ -6164,7 +6170,7 @@ async function refreshAccess(){
 }
 setInterval(()=>{if(state.view==='acessos'&&isGoalAdmin()&&!document.activeElement?.closest('.access-filters'))refreshAccess();},60000);
 
-const isSupervisor=()=>state.authenticated&&['douglas.silva','jessica.franco'].includes(verifiedUser?.app_metadata?.a2m_username)&&verifiedUser?.email?.toLowerCase()===verifiedUser.app_metadata.a2m_username+'@'+LOGIN_DOMAIN;
+const isSupervisor=()=>state.authenticated&&['douglas.silva','ana.pedreira','jessica.franco'].includes(verifiedUser?.app_metadata?.a2m_username)&&verifiedUser?.email?.toLowerCase()===verifiedUser.app_metadata.a2m_username+'@'+LOGIN_DOMAIN;
 const supState={month:'',person:'all',development:'all',loaded:false,loading:false,error:'',truncated:false,generation:0};
 let supervisionRows=[];
 function resetSupervision(){Object.assign(supState,{month:'',person:'all',development:'all'});}
