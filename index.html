@@ -5992,6 +5992,240 @@ async function refreshProductivity(){
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
  finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
 }
+function parsePagamentos(workbook, engine = null) {
+  const read = name => window.XLSX.utils.sheet_to_json(
+    workbook.Sheets[name],
+    { header: 1, defval: null, blankrows: false }
+  );
+
+  const summary = read('Resumo');
+  const payments = read('Pagamentos');
+
+  const h = summary[0].map(prodKey);
+  const ph = payments[0].map(prodKey);
+
+  const rec = h.indexOf('RECUPERADO');
+  const meta = h.indexOf('META');
+  const date = ph.indexOf('DATA PAGAMENTO');
+  const value = ph.indexOf('VALOR PAGO');
+  const operator = ph.indexOf('OPERADOR');
+  const creditor = ph.indexOf('EMPREENDIMENTO / CREDOR');
+  const id = ph.indexOf('ID');
+
+  if (
+    h[0] !== 'EMPREENDIMENTO / CREDOR' ||
+    rec < 2 || meta < 0 ||
+    [date, value, operator, creditor, id].some(x => x < 0)
+  ) {
+    throw Error('Modelo Pagamentos inválido.');
+  }
+
+  const known = prodKnown(prodState.rows);
+
+  const users = h.slice(1, rec).map(
+    name => prodIdentity(name, known)
+  );
+
+  if (new Set(users).size !== users.length) {
+    throw Error('Operadores duplicados.');
+  }
+
+  const total = summary.find(
+    r => prodKey(r[0]) === 'TOTAL POR OPERADOR'
+  );
+
+  const footer = summary.find(
+    r => /^META E CONFERENCIA \d{2}\/20\d{2}$/.test(
+      prodKey(r[0])
+    )
+  );
+
+  if (!total || !footer) {
+    throw Error('Total ou competência ausente.');
+  }
+
+  const m = prodKey(footer[0]).match(
+    /(0[1-9]|1[0-2])\/(20\d{2})$/
+  );
+
+  if (!m) throw Error('Competência inválida.');
+
+  const period = m[2] + '-' + m[1] + '-01';
+
+  const pending = summary.find(
+    r => prodKey(r[0]) === 'PAGAMENTOS PENDENTES'
+  );
+
+  if (!pending || amount(pending[1]) !== 0) {
+    throw Error('Existem pagamentos pendentes.');
+  }
+
+  const entries = summary
+    .slice(1, summary.indexOf(total))
+    .map(r => ({
+      name: resolveDevelopmentName(r[0]),
+      meta: amount(r[meta]),
+      recovered: amount(r[rec]),
+      values: users.map(
+        (_, i) => amount(r[i + 1], true) ?? 0
+      )
+    }));
+
+  if (
+    entries.length !== PROD_DEVELOPMENTS.length ||
+    new Set(entries.map(e => e.name)).size !== entries.length ||
+    entries.some(e =>
+      !PROD_DEVELOPMENTS.includes(e.name) ||
+      !totalMatches(engine, e.values, e.recovered, .02)
+    )
+  ) {
+    throw Error('Empreendimentos ou totais inválidos.');
+  }
+
+  const sums = new Map();
+  const ids = new Set();
+
+  for (const p of payments.slice(1)) {
+    if (p.every(v => v == null || v === '')) continue;
+
+    const d = typeof p[date] === 'number'
+      ? window.XLSX.SSF.parse_date_code(p[date])
+      : null;
+
+    const raw = String(p[date] ?? '');
+
+    const match = raw.match(
+      /^(\d{2})\/(\d{2})\/(20\d{2})$/
+    );
+
+    const month = d
+      ? String(d.y) + '-' + String(d.m).padStart(2, '0')
+      : match
+        ? match[3] + '-' + match[2]
+        : raw.slice(0, 7);
+
+    if (month !== period.slice(0, 7)) {
+      throw Error('Pagamento fora da competência.');
+    }
+
+    const key = String(p[id] ?? '').trim();
+
+    if (!key || ids.has(key)) {
+      throw Error('ID de pagamento ausente ou duplicado.');
+    }
+
+    ids.add(key);
+
+    const u = prodIdentity(p[operator], known);
+    const e = resolveDevelopmentName(p[creditor]);
+
+    if (
+      !users.includes(u) ||
+      !entries.some(x => x.name === e)
+    ) {
+      throw Error('Operador ou empreendimento inválido.');
+    }
+
+    const k = u + '|' + e;
+
+    sums.set(k, (sums.get(k) || 0) + amount(p[value]));
+  }
+
+  for (const e of entries) {
+    for (let i = 0; i < users.length; i++) {
+      const calculated = sums.get(
+        users[i] + '|' + e.name
+      ) || 0;
+
+      if (Math.abs(calculated - e.values[i]) > .02) {
+        throw Error('Detalhamento não confere com Resumo.');
+      }
+    }
+  }
+
+  for (let i = 0; i < users.length; i++) {
+    if (!totalMatches(
+      engine,
+      entries.map(e => e.values[i]),
+      amount(total[i + 1]),
+      .02
+    )) {
+      throw Error('Total por operador divergente.');
+    }
+  }
+
+  const names = {
+    SPR: 'GAV PARK',
+    SER: 'GAV EXCLUSIVE',
+    SPM: 'GAV PREMIUM',
+    'PORTO ALTO': 'GAV PORTO ALTO',
+    PYRENEUS: 'GAV PYRENEUS RESIDENCE',
+    'PORTO 2 LIFE': 'GAV PORTO 2 LIFE',
+    BEACH: 'GAV BEACH',
+    'GRAN VALLEY': 'GAV GRAN VALLEY'
+  };
+
+  const payload = validateGoalPayload({
+    rows: entries.map(e => ({
+      name: names[e.name],
+      meta: e.meta,
+      recovered: e.recovered,
+      bands: []
+    })),
+    total: {
+      name: 'Total',
+      meta: amount(total[meta]),
+      recovered: amount(total[rec]),
+      bands: []
+    }
+  }, engine);
+
+  const eligible = users.filter(
+    u => !prodOnly(u) && !PROD_MANAGERS.has(u)
+  );
+
+  if (!eligible.length) {
+    throw Error('Nenhum colaborador elegível para meta.');
+  }
+
+  if (
+    period === PROD_SHARED_PERIOD &&
+    (
+      !users.includes(PROD_SHARED_OWNER) ||
+      !users.includes(PROD_SHARED_SUCCESSOR)
+    )
+  ) {
+    throw Error('Importe Nylramar e Jéssica juntas.');
+  }
+
+  const rows = users.map((username, i) => ({
+    period,
+    username,
+    target: eligible.includes(username)
+      ? payload.total.meta / eligible.length
+      : 0,
+    recovered: amount(total[i + 1]),
+    developments: entries.map(e => ({
+      name: e.name,
+      target: eligible.includes(username)
+        ? e.meta / eligible.length
+        : 0,
+      recovered: e.values[i]
+    }))
+  }));
+
+  return {
+    period,
+    rows: prodSharedNormalize(rows, true),
+    missing: Object.keys(AUTH_USERS).filter(
+      u => !users.includes(u)
+    ),
+    warnings: [
+      'Importação unificada: os indicadores coletivos oficiais do BI têm prioridade.'
+    ],
+    paymentGoal: payload
+  };
+}
 async function importProductivity(file){
  if(!isGoalAdmin()||!file||prodState.busy||prodState.loading)return;
  const gen=prodState.generation;prodState.busy=true;prodState.draft=null;prodState.error='';prodState.notice='';paintProductivity();
