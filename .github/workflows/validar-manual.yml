@@ -1,0 +1,28 @@
+name: Validar Manual A2M
+on:
+  push:
+    branches: [integracao-pagamentos]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências de teste
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+          curl --fail --show-error --location https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o /tmp/xlsx.full.min.js
+      - name: Continuidade e cache
+        run: node tests/continuidade.cjs
+      - name: Navegação (390 e 1366 pixels)
+        run: node tests/navegacao.cjs
+      - name: Importações Excel com WASM e JavaScript
+        run: node tests/importacoes.cjs /tmp/xlsx.full.min.js
