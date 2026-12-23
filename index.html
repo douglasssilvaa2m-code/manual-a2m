@@ -5879,6 +5879,19 @@ function productivityFormulaReader(workbook){
  }
  return (name,r,c)=>resolve(name,utils.encode_cell({r,c}));
 }
+function resolveDevelopmentName(raw) {
+  const key = prodKey(raw);
+
+  const cleaned = key
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .replace(/^CONDOMINIO\s+/, '')
+    .trim();
+
+  return PROD_DEVELOPMENT_ALIASES[key]
+    || PROD_DEVELOPMENT_ALIASES[cleaned]
+    || cleaned;
+}
+
 function parseProductivity(workbook,engine=null){
  const options=workbook.SheetNames.map(n=>({n,m:n.match(/^\s*PRODUTIVIDADE\s+(0[1-9]|1[0-2])\.(20\d{2})\s*$/i)})).filter(x=>x.m);
  if(!options.length)throw Error('Aba PRODUTIVIDADE MM.AAAA não encontrada.');
