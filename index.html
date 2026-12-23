@@ -6273,7 +6273,9 @@ async function publishProductivity(){
         })),
         { onConflict: 'period,username' }
       );
-  if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=csatState.period=draft.period;prodState.person='';supState.loaded=false;paintCsat();prodState.notice='Produtividade publicada com sucesso.';}
+  if(error)throw error;if(gen!==prodState.generation)return;prodState.draft=null;prodState.month=csatState.period=draft.period;prodState.person='';supState.loaded=false;paintCsat();prodState.notice = draft.paymentGoal
+    ? 'Pagamentos importados com sucesso. Produtividade atualizada e indicadores oficiais do BI preservados, quando existentes.'
+    : 'Produtividade publicada com sucesso.';}
  catch(e){if(gen===prodState.generation)prodState.error='Publicação não concluída: '+String(e.message||e)+(draft.rows.some(r=>prodOnly(r.username))&&['23514','23503','22001'].includes(e.code)?' Verifique a restrição de nomes da tabela de produtividade no Supabase.':'');}
  finally{if(gen===prodState.generation){prodState.busy=false;paintProductivity();if(!prodState.error){
   void refreshProductivity();
