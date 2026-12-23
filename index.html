@@ -5926,7 +5926,7 @@ function parseProductivity(workbook,engine=null){
   if(r<4||prodKey(get(r-4,7))!=='META INDIVIDUAL POR EMPREENDIMENTO'||prodKey(get(r-3,7))!==label||prodKey(get(r-2,7))!=='REALIZADO'||prodKey(get(r-1,7))!=='NAO REALIZADO/REALIZADO')throw Error('Bloco por empreendimento não identificado: '+label+'.');
   const byName=new Map();
   for(let i=0;i<8;i++){
-   const c=i+8,rawName=prodKey(get(r-4,c)),name=Object.prototype.hasOwnProperty.call(PROD_DEVELOPMENT_ALIASES,rawName)?PROD_DEVELOPMENT_ALIASES[rawName]:rawName;
+   const c=i+8,rawName=prodKey(get(r-4,c)),name=resolveDevelopmentName(rawName);
    if(!PROD_DEVELOPMENTS.includes(name)||byName.has(name))throw Error('Empreendimento inválido ou repetido: '+name+' ('+label+').');
    const rawTarget=get(r-3,c);
    const t=target===0&&!String(rawTarget??'').trim()&&!hasFormula(r-3,c)?0:roundMoney(amount(rawTarget)),v=roundMoney(amount(get(r-2,c))),b=get(r-1,c);
