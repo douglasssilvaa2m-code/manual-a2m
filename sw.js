@@ -1,4 +1,4 @@
-const CACHE = "a2m-v11";
+const CACHE = "a2m-v12";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const AVATAR_FILE = new URL("./avatars.png", self.registration.scope);
 const AVATAR_URL = new URL("?v=2", AVATAR_FILE).href;
