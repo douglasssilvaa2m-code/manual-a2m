@@ -12,9 +12,9 @@ const api = new Function('window','fetch','AUTH_USERS','normalizeText','currentM
   section('function amount(', 'async function importGoal') +
   section('const PRODUCTIVITY_NAMES', 'function prodPreviewInfo(') +
   section('function prodKey(', 'async function importProductivity') +
-  'return {parseGoalRows,parseProductivity,loadImportMath,PROD_DEVELOPMENTS};'
+  'return {parseGoalRows,parseProductivity,parsePagamentos,loadImportMath,PROD_DEVELOPMENTS};'
 )({XLSX},async()=>new Response(fs.readFileSync('importacoes.wasm')),
-  {'douglas.silva':'Douglas','outro':'Outro'},
+  {'douglas.silva':'Douglas','outro':'Outro','amanda.soares':'Amanda','nylramar.silva':'Nylramar','jessica.franco':'Jéssica'},
   s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),()=> '2026-12');
 function workbook(rows) {
   const wb=XLSX.utils.book_new();
@@ -66,7 +66,7 @@ function workbook(rows) {
   await check([...recoveredWithoutGoal.slice(0,-1),['Total',10.5,4,30.5,5]],true,/Total da faixa/);
   await check([...goals.slice(0,-1),['Total',11,4,30.5,5]],true,/Total da faixa/);
   await check([...goals.slice(0,-1),['Total',10.5,4,32,5]],true,/Total de meta/);
-  assert.deepEqual((await check(block,false)).missing,['Outro']);
+  assert.deepEqual((await check(block,false)).missing,['Outro','Amanda','Nylramar','Jéssica']);
   await check([...block,...block],false,/Operador repetido/);
   await check([...block.slice(0,-1),['Douglas',80,56,25]],false,/Saldo inconsistente/);
   assert.equal((await check([...block.slice(0,-1),['Douglas',81,56,25]],false)).warnings.length,1);
@@ -94,5 +94,33 @@ function workbook(rows) {
   await check([...block,...partial],false,/Resumo individual/);
   await check([...block,...extra.slice(0,4)],false,/Resumo individual/);
   await check([...block,...extra.slice(0,5)],false,/Resumo individual/);
+
+  // Modelo unificado, construído e relido pelo mesmo SheetJS utilizado pelo Manual.
+  const resumo=[['Empreendimento / credor','AMANDA.SOARESS','NYLRA.SILVA','JESSICA.FRANCO','Pessoa Exemplo','Recuperado','Meta'],
+    ...api.PROD_DEVELOPMENTS.map(n=>[n,10.15,20.25,5.50,1.10,37,100.123456789]),
+    ['Total por operador',81.2,162,44,8.8,296,800.987654312],
+    ['META E CONFERÊNCIA 12/2026'],['Pagamentos pendentes',0]];
+  const pagos=[['ID','Operador','Empreendimento / credor','Data pagamento','Valor pago']];
+  api.PROD_DEVELOPMENTS.forEach((n,i)=>['AMANDA.SOARESS','NYLRA.SILVA','JESSICA.FRANCO','Pessoa Exemplo'].forEach((u,j)=>pagos.push([i*4+j+1,u,n,'23/12/2026',[10.15,20.25,5.50,1.10][j]])));
+  const unified=(summary=structuredClone(resumo),payments=structuredClone(pagos))=>{
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Resumo');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(payments),'Pagamentos');
+    return XLSX.read(XLSX.write(wb,{type:'buffer',bookType:'xlsx'}),{cellFormula:true});
+  };
+  for(const e of [null,engine]){
+    const parsed=api.parsePagamentos(unified(),e);
+    assert.equal(parsed.period,'2026-12-01');
+    assert.equal(parsed.rows.length-parsed.missing.length,4);
+    assert.equal(parsed.rows.filter(r=>r.target>0).length,2);
+    assert.equal(parsed.rows.find(r=>r.username==='amanda.soares').target,400.493827156);
+    assert.equal(parsed.rows.find(r=>r.username==='jessica.franco').target,0);
+    assert.equal(parsed.rows.find(r=>r.username==='meta:PESSOA EXEMPLO').recovered,8.8);
+    const bad=structuredClone(pagos);bad[2][0]=bad[1][0];
+    assert.throws(()=>api.parsePagamentos(unified(resumo,bad),e),/duplicado/i);
+    bad[2]=[...pagos[2]];bad[2][4]+=1;
+    assert.throws(()=>api.parsePagamentos(unified(resumo,bad),e),/Detalhamento/);
+  }
+  console.log('OK: importação unificada XLSX em WASM e JavaScript');
   console.log('OK: 19 cenários XLSX em WASM e JavaScript');
 })();
