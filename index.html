@@ -4909,7 +4909,11 @@ async function refreshGoals({silent=false}={}){
       .order('period',{ascending:false}).order('created_at',{ascending:false}).order('id',{ascending:false}),
       ()=>gen===goalState.generation);
     if(gen!==goalState.generation) return;
-    const latest=h[0];
+    const latest = h.find(
+      x =>
+        x.period === h[0]?.period &&
+        !String(x.source_name || '').startsWith('PAGAMENTOS:')
+    ) || h[0];
     let chosen=goalState.selected===null?latest:h.find(x=>String(x.id)===String(goalState.selected));
     if(!chosen){goalState.selected=null;chosen=latest;}
     let snapshot=goalState.snapshot;
