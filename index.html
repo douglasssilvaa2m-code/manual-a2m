@@ -1998,7 +1998,7 @@ const KPI_HEADSUPS = {
     icon: 'calendar-days',
     badge: 'Seção 05 · Acionamentos',
     title: 'Validade de 3 Dias Úteis',
-    body: 'Acionamentos por e-mail, SMS, ligação e ASC valem por 3 dias úteis a partir do 1º acionamento no mês (reinicia na importação da nova base). Cobmais isolado pode não validar.',
+    body: 'Acionamentos por e-mail, SMS, ligação e ASC valem por 3 dias úteis, a partir do dia seguinte, somente no 1º acionamento do ciclo (de uma importação de parcela à próxima). Novos acionamentos valem só no dia. Cobmais isolado pode não validar.',
     ctaLabel: 'Ler Seção 05 completa',
     ctaSection: 's5'
   },
@@ -2006,7 +2006,7 @@ const KPI_HEADSUPS = {
     icon: 'handshake',
     badge: 'Seção 06 · Acordos',
     title: 'Prazo Padrão de 10 Dias Corridos',
-    body: 'Todo acordo gerado tem prazo padrão de 10 dias corridos. Antes de agendar, verifique todas as cotas vinculadas à titularidade; se vencer, faça um novo agendamento sem prorrogar o anterior.',
+    body: 'Todo acordo gerado tem prazo padrão de 10 dias corridos, contando o dia do acordo. Antes de agendar, verifique todas as cotas vinculadas à titularidade; se vencer, faça um novo agendamento sem prorrogar o anterior.',
     ctaLabel: 'Ler Seção 06 completa',
     ctaSection: 's6'
   }
@@ -2154,8 +2154,10 @@ const SECTIONS = [
         type: 'subsection',
         heading: '5.1. Validade dos acionamentos',
         items: [
-          'Os acionamentos por e-mail, SMS, ligação e ASC terão validade de <strong>3 (três) dias úteis</strong> para fins de atribuição ao Assistente de Negociação, contados a partir do primeiro acionamento no mês.',
-          'A contagem reinicia no dia da importação da nova base.',
+          'Os acionamentos por e-mail, SMS, ligação e ASC terão validade de <strong>3 (três) dias úteis</strong> para fins de atribuição ao Assistente de Negociação, contados a partir do dia seguinte ao primeiro acionamento no mês vigente.',
+          'A validade de 3 dias úteis vale somente uma vez para cada cliente dentro do mês vigente. Se o Assistente de Negociação acionar o cliente novamente no mesmo mês vigente, o novo acionamento é válido somente naquele dia.',
+          'O mês vigente começa na importação da parcela e termina na próxima importação de parcela, quando a contagem reinicia.',
+          'Exemplo (sem feriados no período): 1º acionamento na segunda-feira vale por terça, quarta e quinta-feira. Um novo acionamento na semana seguinte, no mesmo mês vigente, vale somente no dia em que for feito.',
           'Acionamentos realizados exclusivamente pelo Cobmais (ligação e SMS) poderão não ser reconhecidos como acionamento válido, conforme os critérios internos.'
         ]
       },
@@ -2197,7 +2199,8 @@ const SECTIONS = [
         type: 'subsection',
         heading: '6.1. Prazo dos acordos',
         items: [
-          'O prazo padrão do acordo gerado é de <strong>10 (dez) dias corridos</strong>.',
+          'O prazo padrão do acordo gerado é de <strong>10 (dez) dias corridos</strong>, contando o dia do acordo, mesmo que o vencimento caia em sábado ou domingo.',
+          'Exemplo: acordo gerado no dia 1º vence no dia 10.',
           'A renovação poderá ocorrer quando tiverem sido realizadas as tentativas previstas (e-mail, SMS, ligação e ASC) e o cliente estabelecer nova data de pagamento, observados os critérios internos.',
           'Se o cliente informar que pagará em data futura, deverá ser orientado a solicitar o acordo dentro do prazo aplicável.'
         ]
@@ -4204,7 +4207,7 @@ function renderFeriadosView() {
 function renderPrazosView() {
   const bd=linkedDays('s5','ú'), cd=linkedDays('s6','corr');
   const bizRes=bd===null?null:addBusinessDays(state.calcDate,bd,state.skipHolidaysInCalc);
-  const calDate=cd===null?null:addCalendarDays(state.calcDate,cd);
+  const calDate=cd===null?null:addCalendarDays(state.calcDate,cd-1);
 
   return `
     <div class="space-y-6 fade-in">
@@ -4259,14 +4262,14 @@ function renderPrazosView() {
             <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Validade do Acionamento (Seção 5.1)</div>
             <div class="font-display text-2xl font-extrabold my-2">${bizRes ? formatDateBR(bizRes.date) : '—'}</div>
             <div class="text-xs opacity-90">
-              ${bd===null?'Prazo não identificado na norma.':'+'+bd+' dias úteis.'}${bizRes && bizRes.skippedNames.length ? ` Pulou feriado: ${bizRes.skippedNames.join(', ')}.` : ''}
+              ${bd===null?'Prazo não identificado na norma.':bd+' dias úteis, a partir do dia seguinte (1º acionamento do ciclo).'}${bizRes && bizRes.skippedNames.length ? ` Pulou feriado: ${bizRes.skippedNames.join(', ')}.` : ''}
             </div>
           </div>
 
           <div style="background-color: var(--md-success-bg); color: var(--md-success-text);" class="p-5 rounded-[22px] flex flex-col justify-between">
             <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">Prazo Padrão de Acordo (Seção 6.1)</div>
             <div class="font-display text-2xl font-extrabold my-2">${calDate?formatDateBR(calDate):'—'}</div>
-            <div class="text-xs opacity-90">${cd===null?'Prazo não identificado na norma.':'+'+cd+' dias corridos a partir da geração do acordo.'}</div>
+            <div class="text-xs opacity-90">${cd===null?'Prazo não identificado na norma.':cd+' dias corridos, contando o dia do acordo.'}</div>
           </div>
         </div>
       </section>
