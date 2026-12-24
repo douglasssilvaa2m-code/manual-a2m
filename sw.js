@@ -1,4 +1,33 @@
-const CACHE = "a2m-v20";
+const CACHE = "a2m-v21";
+// Bibliotecas externas ficam em cache próprio, mantido entre versões do app.
+// Mantenha as URLs iguais às usadas no index.html.
+const LIB_CACHE = "a2m-libs-v1";
+const LIBS = [
+  "https://cdn.tailwindcss.com/3.4.17",
+  "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js",
+  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+  "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+];
+const FONT_HOST = "https://fonts.gstatic.com";
+
+async function saveLib(request) {
+  const response = await fetch(request);
+  if (response.ok || response.type === "opaque") {
+    const copy = response.clone();
+    await caches.open(LIB_CACHE).then(c => c.put(request, copy)).catch(() => {});
+  }
+  return response;
+}
+
+async function precacheLib(url) {
+  const cache = await caches.open(LIB_CACHE);
+  if (await cache.match(url)) return;
+  let response = await fetch(url, { mode: "cors" }).catch(() => null);
+  if (!response) response = await fetch(url, { mode: "no-cors" });
+  if (response.ok || response.type === "opaque") await cache.put(url, response);
+}
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const AVATAR_FILE = new URL("./avatars.png", self.registration.scope);
 const AVATAR_URL = new URL("?v=2", AVATAR_FILE).href;
@@ -35,7 +64,8 @@ self.addEventListener("install", e => {
     caches.open(CACHE).then(c =>
       Promise.all([
         ...FILES.map(f => c.add(f).catch(() => {})),
-        loadAvatars().catch(() => {})
+        loadAvatars().catch(() => {}),
+        ...LIBS.map(url => precacheLib(url).catch(() => {}))
       ])
     )
   );
@@ -51,7 +81,16 @@ self.addEventListener("activate", e =>
 
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (e.request.method !== "GET") return;
+  if (LIBS.includes(url.href) || url.origin === FONT_HOST) {
+    // Abre pelo cache e atualiza em segundo plano.
+    const update = saveLib(e.request);
+    e.waitUntil(update.catch(() => {}));
+    e.respondWith(caches.match(e.request, { cacheName: LIB_CACHE, ignoreVary: true })
+      .catch(() => null).then(cached => cached || update));
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
   if (url.pathname === AVATAR_FILE.pathname) {
     e.respondWith(loadAvatars());
     return;
