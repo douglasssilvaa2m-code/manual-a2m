@@ -1906,6 +1906,37 @@ const HOLIDAYS = [
 const HOLIDAY_MAP = {};
 HOLIDAYS.forEach(h => { HOLIDAY_MAP[h.date] = h; });
 
+// Anos após a tabela acima: repete as datas fixas de 2027 e recalcula as móveis pela Páscoa.
+function easterDate(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return new Date(Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1));
+}
+const HOLIDAY_BASE = HOLIDAYS.filter(h => h.date.startsWith('2027-'));
+const holidayYears = new Set([2026, 2027]);
+function ensureHolidayYear(year) {
+  if (!(year > 2027 && year < 2200) || holidayYears.has(year)) return [];
+  holidayYears.add(year);
+  const fromEaster = { '2027-02-08': -48, '2027-02-09': -47, '2027-02-10': -46, '2027-03-26': -2, '2027-05-27': 60 };
+  return HOLIDAY_BASE.map(h => {
+    let date = year + h.date.slice(4);
+    if (h.date in fromEaster) {
+      const d = easterDate(year);
+      d.setUTCDate(d.getUTCDate() + fromEaster[h.date]);
+      date = d.toISOString().slice(0, 10);
+    }
+    const item = { ...h, date };
+    HOLIDAY_MAP[date] = item;
+    return item;
+  });
+}
+for (let y = 2028; y <= new Date().getFullYear() + 1; y++) {
+  HOLIDAYS.push(...ensureHolidayYear(y).sort((a, b) => a.date.localeCompare(b.date)));
+}
+
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
@@ -2770,6 +2801,14 @@ const configured = !SUPABASE_URL.includes('SEU-PROJETO') && !SUPABASE_PUBLISHABL
 const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storage:authStorage,storageKey:'a2m-secure-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 let verifiedUser=null;
 function loginError(message){const el=document.getElementById('loginError');el.querySelector('span').textContent=message;el.classList.remove('hidden');el.classList.add('flex');}
+function loginFailureMessage(e){
+  const msg=String(e?.message||'');
+  if(msg==='Acesso ainda não liberado.')return 'Acesso ainda não liberado. Fale com o administrador.';
+  if(e?.code==='invalid_credentials'||/invalid login credentials/i.test(msg))return 'Usuário ou senha incorretos.';
+  if(e?.status===429)return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
+  if(navigator.onLine===false||e?.name==='AuthRetryableFetchError'||e?.status===0||e?.status>=500||/fetch|network/i.test(msg))return 'Sem conexão com o servidor. Verifique a internet e tente novamente.';
+  return 'Não foi possível entrar. Confira usuário, senha e autorização.';
+}
 function clearLoginError(){const el=document.getElementById('loginError');el.classList.add('hidden');el.classList.remove('flex');}
 const isVisitor=()=>state.authenticated&&verifiedUser?.app_metadata?.a2m_username==='visitante'&&verifiedUser?.email?.toLowerCase()==='visitante@'+LOGIN_DOMAIN;
 const canViewPersonalProductivity=()=>state.authenticated&&!isVisitor()&&!['paulo.neto','ana.pedreira','jessica.franco'].includes(verifiedUser?.app_metadata?.a2m_username);
@@ -2898,6 +2937,7 @@ function toIsoDate(d) {
 }
 
 function isOfficialHoliday(iso) {
+  ensureHolidayYear(Number(iso.slice(0, 4)));
   const h = HOLIDAY_MAP[iso];
   return h && h.scope !== 'facultativo';
 }
@@ -3057,6 +3097,8 @@ function showWelcomeGreeting(displayName) {
 let lastActivitySavedAt = 0;
 function recordActivity(forceSave) {
   if (!state.authenticated) return;
+  // O primeiro toque após 1h parado encerra a sessão em vez de renová-la.
+  if (isSessionExpired()) { performLogout(true); return; }
   const nowMs = Date.now();
   state.lastActivity = nowMs;
   if (forceSave || (nowMs - lastActivitySavedAt > 15000)) {
@@ -3250,8 +3292,8 @@ function updateHeaderTitle() {
     normas: ['Normas & Procedimentos', 'Leitura organizada por seção — sem cansaço visual'],
     juridico: ['Base Jurídica · Fundamentação Contratual e Condominial', 'Inadimplência, encargos, cláusulas contratuais e orientações ao Assistente de Negociação'],
     scripts: ['Central de Scripts', 'Personalize seu nome e copie os 7 modelos oficiais em 1 clique'],
-    feriados: ['Calendário A2M · Feriados & Aniversariantes', 'Feriados de Goiânia-GO (2026–2027) e aniversários da equipe'],
-    prazos: ['Jornada & Calculadora de Prazos', 'Horários do expediente, pausas, meta de CSAT e cálculo de dias úteis']
+    feriados: ['Calendário & Datas', 'Feriados de Goiânia-GO (2026–2027) e aniversários da equipe'],
+    prazos: ['Jornada & Prazos', 'Horários do expediente, pausas, meta de CSAT e cálculo de dias úteis']
   };
   const [t, s] = titles[state.view] || titles.home;
   document.getElementById('pageTitle').textContent = t;
@@ -4482,7 +4524,26 @@ function renderApp() {
   if (window.lucide && window.lucide.createIcons) {
     window.lucide.createIcons();
   }
+  syncViewHistory();
 }
+
+// Cada troca de tela entra no histórico, para o "voltar" do aparelho não sair do app.
+function syncViewHistory() {
+  if (!state.authenticated) return;
+  const current = history.state?.a2mView;
+  if (current === state.view) return;
+  history[current ? 'pushState' : 'replaceState']({ a2mView: state.view }, '');
+}
+window.addEventListener('popstate', e => {
+  const view = e.state?.a2mView;
+  if (!state.authenticated || !view) return;
+  closeSearchModal();
+  closeHeadsup();
+  closeMobileSidebar();
+  state.view = view;
+  renderApp();
+  window.scrollTo(0, 0);
+});
 
 // ============================================================
 // EVENT DELEGATION
@@ -4490,6 +4551,7 @@ function renderApp() {
 document.addEventListener('click', e => {
   // Reset reading progress
   if (e.target.closest('#resetReadProgressBtn')) {
+    if (!confirm('Zerar o progresso de leitura? Todas as seções voltarão a aparecer como não lidas.')) return;
     state.readSections = [];
     saveStorage(getReadStorageKey(), []);
     renderApp();
@@ -5607,7 +5669,7 @@ document.getElementById('loginForm').addEventListener('submit', async e => {
     if(data.user?.app_metadata?.a2m_username!==key){await sb.auth.signOut({scope:'local'});throw Error('Acesso ainda não liberado.');}
     activateUser(data.user);document.getElementById('loginPass').value='';document.getElementById('sessionExpiredNotice').classList.add('hidden');
     const now=new Date();if(!getBirthdaysOn(now.getMonth()+1,now.getDate()).length)setTimeout(()=>{if(state.authenticated)showWelcomeGreeting(state.loggedUser);},180);
-  }catch(e){loginError('Não foi possível entrar. Confira usuário, senha e autorização.');const card=document.getElementById('loginCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');}
+  }catch(e){loginError(loginFailureMessage(e));const card=document.getElementById('loginCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');}
   finally{
     label.textContent='Entrar no Painel';
     btn.disabled=false;
@@ -7950,5 +8012,8 @@ button.manual-copied:after{content:"✓ Copiado";position:absolute;inset:0;displ
  });
 })();
 </script>
+<style>
+@media(max-width:480px){#appShell .glass-header-center{min-width:0}#appShell .glass-header-center #pageTitle{font-size:.95rem!important;line-height:1.15;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}}
+</style>
 </body>
 </html>
