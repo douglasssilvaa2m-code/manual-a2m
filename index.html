@@ -2827,9 +2827,13 @@ async function initSecureAuth(){
     const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
     if(session){const last=loadStorage('a2m_lastActivity',0);if(last&&Date.now()-last>SESSION_TIMEOUT_MS){await stopDevicePush();await sb.auth.signOut({scope:'local'});}else{const {data:{user},error}=await sb.auth.getUser();if(error)throw error;activateUser(user);}}else{void stopDevicePush();}
   }catch(e){
+    // Falha de rede não apaga a sessão salva: ela é conferida na próxima abertura com internet.
+    if(navigator.onLine===false||e?.name==='AuthRetryableFetchError'){loginError('Sem conexão com o servidor. Conecte-se à internet e abra o app novamente.');}
+    else{
     void stopDevicePush();
     try{await sb.auth.signOut({scope:'local'});}catch(error){console.warn('Encerramento da sessão anterior',error);}
     loginError('Não foi possível restaurar a sessão. Entre novamente.');
+    }
   }
   sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&state.authenticated){setTimeout(()=>performLogout(false,true),0);}if(event==='TOKEN_REFRESHED'&&session&&state.authenticated){verifiedUser=session.user;paintGoals();}});
 }
