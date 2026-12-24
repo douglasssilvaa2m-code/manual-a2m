@@ -1695,7 +1695,7 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
         <div id="sidebarReadBar" class="h-full sidebar-progress-fill rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
       <div class="text-[11px] leading-relaxed" style="color: var(--md-rail-muted);">
-        <span class="m3-text font-semibold">Versão 1.3</span> · 24/11/2026<br>
+        <span class="m3-text font-semibold">Versão 1.3</span> · 24/12/2026<br>
         Criado por <span class="m3-text font-medium">Douglas Silva</span>
       </div>
     </div>
@@ -1799,7 +1799,7 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
 <!-- ============================================================
      COMPACT HEADS-UP POPUP (Only for quick KPI peeks & simple notices)
      ============================================================ -->
-<div id="headsupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+<div id="headsupModal" role="dialog" aria-modal="true" aria-labelledby="headsupTitle" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
   <div class="m3-headsup w-full max-w-md rounded-[28px] overflow-hidden">
     <div id="headsupContent"></div>
   </div>
@@ -3030,7 +3030,7 @@ function openHeadsup(config) {
         </span>
         <div class="min-w-0">
           <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--md-tertiary);">${config.badge}</div>
-          <h3 class="font-display text-base font-extrabold m3-text truncate">${config.title}</h3>
+          <h3 id="headsupTitle" class="font-display text-base font-extrabold m3-text truncate">${config.title}</h3>
         </div>
       </div>
       <button type="button" id="closeHeadsupBtn" class="p-1.5 rounded-full m3-card m3-text hover:opacity-80" aria-label="Fechar aviso">
@@ -3050,16 +3050,32 @@ function openHeadsup(config) {
       </div>
     </div>
   `;
+  if (modal.classList.contains('hidden')) headsupOpener = document.activeElement;
   modal.classList.remove('hidden');
   modal.classList.add('flex');
   if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+  document.getElementById('dismissHeadsupBtn').focus({ preventScroll: true });
 }
 
+let headsupOpener = null;
 function closeHeadsup() {
   const modal = document.getElementById('headsupModal');
+  if (modal.classList.contains('hidden')) return;
   modal.classList.add('hidden');
   modal.classList.remove('flex');
+  if (headsupOpener?.isConnected && headsupOpener !== document.body) headsupOpener.focus({ preventScroll: true });
+  headsupOpener = null;
 }
+// Com o aviso aberto, o Tab circula apenas dentro dele.
+document.addEventListener('keydown', e => {
+  const modal = document.getElementById('headsupModal');
+  if (e.key !== 'Tab' || !modal || modal.classList.contains('hidden')) return;
+  const items = [...modal.querySelectorAll('button')];
+  if (!items.length) return;
+  const i = items.indexOf(document.activeElement);
+  e.preventDefault();
+  items[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+});
 
 function openBirthdayCelebration(bdayList, isManualPreview) {
   if (!bdayList || !bdayList.length) return;
@@ -5668,7 +5684,7 @@ document.getElementById('loginForm').addEventListener('submit', async e => {
     if(error)throw error;
     if(data.user?.app_metadata?.a2m_username!==key){await sb.auth.signOut({scope:'local'});throw Error('Acesso ainda não liberado.');}
     activateUser(data.user);document.getElementById('loginPass').value='';document.getElementById('sessionExpiredNotice').classList.add('hidden');
-    const now=new Date();if(!getBirthdaysOn(now.getMonth()+1,now.getDate()).length)setTimeout(()=>{if(state.authenticated)showWelcomeGreeting(state.loggedUser);},180);
+    const now=new Date();if(!getBirthdaysOn(now.getMonth()+1,now.getDate()).length)setTimeout(()=>{if(!state.authenticated)return;const seen='a2m_greeting_'+key,today=toIsoDate(new Date());if(loadStorage(seen,'')===today)return;saveStorage(seen,today);showWelcomeGreeting(state.loggedUser);},180);
   }catch(e){loginError(loginFailureMessage(e));const card=document.getElementById('loginCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');}
   finally{
     label.textContent='Entrar no Painel';
@@ -6638,7 +6654,7 @@ function renderSupervision(){
  const bars=(items,value,format,maximum,hitFn)=>items.length?items.map(r=>`<div class="sup-bar-row"><span>${escapeHtml(r.label||prodDisplay(r.username))}</span><div class="sup-track"><div class="sup-fill ${hitFn(r)?'hit':''}" style="width:${supWidth(value(r),maximum)}%"></div></div><strong>${format(value(r))}</strong></div>`).join(''):'<p class="mg-muted">Sem dados publicados neste recorte.</p>';
  const status=m=>!m?'Sem dados':m.target<=0?'Sem meta':m.recovered>=m.target?'Meta atingida':'Em andamento';
  return `<div class="dashboard-grid sup-view fade-in"><section class="m3-card access-hero"><div><div class="access-kicker"><i data-lucide="users"></i> SUPERVISÃO · ACESSO RESTRITO</div><h2>Acompanhamento da equipe</h2><p>Resultados individuais, metas e evolução dos recebimentos.</p></div><span class="access-demo">Consulta de produtividade · Supabase</span></section>
- <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select">${opts(months.map(m=>[m,labelMonth(m)]),month)}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...prodOptions(source)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
+ <section class="mg-section"><div class="sup-filters"><label>Competência<select id="supMonth" class="mg-select" ${months.length?'':'disabled'}>${months.length?opts(months.map(m=>[m,labelMonth(m)]),month):'<option value="">Nenhuma competência publicada</option>'}</select></label><label>Colaborador<select id="supPerson" class="mg-select">${opts([['all','Todos os colaboradores'],...prodOptions(source)],person)}</select></label><label>Empreendimento<select id="supDevelopment" class="mg-select">${opts([['all','Todos os empreendimentos'],...PROD_DEVELOPMENTS.map(n=>[n,n])],development)}</select></label><button id="supReset" class="mg-button">Limpar filtros</button><button id="supRefresh" class="mg-button" ${supState.loading?"disabled":""}><i data-lucide="refresh-cw"></i> Atualizar</button></div></section>
  ${supState.error?`<p class="mg-message mg-error" role="alert">${escapeHtml(supState.error)}</p>`:supState.loading?'<p class="mg-muted motion-load" role="status">Consultando produtividade...</p>':supState.truncated?'<p class="mg-message">Exibindo até 5.000 registros recentes.</p>':''}
  <div class="mg-kpis">${metric('target','Meta consolidada',total.count?money(total.target):'—',selectedShared?'Uma carteira compartilhada':withGoal.length+' metas com valor positivo')}${metric('wallet',selectedShared?'Recebimentos da carteira':'Recebimentos',total.count?money(total.recovered):'—','Realizado acumulado no mês')}${metric('flag','Falta recuperar',total.count?money(Math.max(0,total.target-total.recovered)):'—','Saldo líquido da seleção')}${metric('chart-no-axes-combined','Atingimento',supPct(total.recovered,total.target),hit+' de '+withGoal.length+' metas atingidas')}</div>
  ${prodSharedSection(shared)}
@@ -8014,6 +8030,16 @@ button.manual-copied:after{content:"✓ Copiado";position:absolute;inset:0;displ
 </script>
 <style>
 @media(max-width:480px){#appShell .glass-header-center{min-width:0}#appShell .glass-header-center #pageTitle{font-size:.95rem!important;line-height:1.15;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}}
+</style>
+<style>
+@media(max-width:899px){
+html body #floatingDock{width:min(calc(100vw - 16px),430px);justify-content:space-evenly;gap:0;padding:4px}
+html body #floatingDock button{flex:1 1 0;min-width:0;max-width:72px;width:auto;height:50px;flex-direction:column;gap:3px;padding:0}
+html body #floatingDock button span{display:block;max-width:100%;opacity:1;font-size:10px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+html body #floatingDock .dock-divider{display:none}
+html body #appShell footer{padding-bottom:96px}
+}
+@media(max-width:359px){html body #floatingDock{width:calc(100vw - 8px);max-width:none;padding:3px}html body #floatingDock button span{font-size:8.5px;letter-spacing:-.03em}}
 </style>
 </body>
 </html>
