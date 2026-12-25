@@ -4972,6 +4972,8 @@ function renderGoalPanel(){
 async function refreshGoals({silent=false}={}){
   if(!state.authenticated || isVisitor() || !sb || goalState.loading || goalState.busy) return;
   const gen=goalState.generation;
+  const view=()=>JSON.stringify([goalState.history,goalState.snapshot?.id,goalState.filter,goalState.error]);
+  const quiet=silent&&!!goalState.snapshot,before=view();
   goalState.loading=true; if(!silent){goalState.error='';paintGoals();}
   try{
     const h=await monthlyRows(()=>sb.from('a2m_goal_publications').select('id,period,created_at,source_name')
@@ -4998,7 +5000,7 @@ async function refreshGoals({silent=false}={}){
     if(goalState.filter!=='all'&&!snapshot?.payload.rows.some(r=>r.name===goalState.filter)) goalState.filter='all';
     goalState.error='';
   }catch(e){if(gen===goalState.generation)goalState.error='Não foi possível consultar as metas. '+String(e.message||'Verifique a conexão.');}
-  finally{if(gen===goalState.generation){goalState.loading=false;paintGoals();}}
+  finally{if(gen===goalState.generation){goalState.loading=false;if(!quiet||view()!==before)paintGoals();}}
 }
 function amount(value,blank=false){
   if(value===null || value===undefined || value==='') {if(blank)return null;throw Error('Valor de meta ausente.');}
@@ -6051,9 +6053,10 @@ async function monthlyRows(query,active){
  }
  return [];
 }
-async function refreshProductivity(){
+async function refreshProductivity({silent=false}={}){
  if(!canViewPersonalProductivity()||!sb||prodState.loading||prodState.busy)return;
- const gen=prodState.generation;prodState.loading=true;paintProductivity();
+ const view=()=>JSON.stringify([prodState.rows,prodState.error]),quiet=silent&&prodState.loaded,before=view();
+ const gen=prodState.generation;prodState.loading=true;if(!quiet)paintProductivity();
  try{
   const data=await monthlyRows(()=>{
    const q=sb.from('a2m_productivity').select('period,username,target,recovered,updated_at,developments').order('period',{ascending:false}).order('username',{ascending:true});
@@ -6063,7 +6066,7 @@ async function refreshProductivity(){
   prodState.rows=prodSharedNormalize(data);prodState.loaded=true;prodState.error='';
  }
  catch(e){if(gen===prodState.generation)prodState.error='Não foi possível consultar a produtividade. '+String(e.message||e);}
- finally{if(gen===prodState.generation){prodState.loading=false;paintProductivity();}}
+ finally{if(gen===prodState.generation){prodState.loading=false;if(!quiet||view()!==before)paintProductivity();}}
 }
 function parsePagamentos(workbook, engine = null) {
   const read = name => window.XLSX.utils.sheet_to_json(
@@ -6372,7 +6375,7 @@ document.addEventListener('change',e=>{if(e.target.id==='prodFile')importProduct
  if(period)prodState.month=csatState.period=period;
  paintProductivity();paintCsat();}});
 document.addEventListener('click',e=>{if(e.target.closest('#prodRefresh'))refreshProductivity();if(e.target.closest('#prodCancel')&&isGoalAdmin()&&!prodState.busy){prodState.draft=null;paintProductivity();}if(e.target.closest('#prodPublish'))publishProductivity();});
-setInterval(()=>{if(canViewPersonalProductivity()&&['home','individual'].includes(state.view)&&!prodState.draft&&!prodState.busy)refreshProductivity();},60000);
+setInterval(()=>{if(canViewPersonalProductivity()&&['home','individual'].includes(state.view)&&!prodState.draft&&!prodState.busy)refreshProductivity({silent:true});},60000);
 
 
 // CSAT: consulta mensal agregada; identidade e permissões são validadas pelo RLS.
@@ -6487,18 +6490,19 @@ function csatPanel(supervision=false){
  return content+'<p class="mg-muted">Indicadores consolidados da Monitoria · Percentuais truncados em duas casas decimais, sem arredondamento.</p>';
 }
 function paintCsat(){paintSummary();for(const el of document.querySelectorAll('[data-csat-panel]'))el.innerHTML=csatPanel(el.dataset.csatPanel==='supervision');}
-async function refreshCsat(){
+async function refreshCsat({silent=false}={}){
  if(!csatAllowed()||!sb||csatState.loading)return;
- const gen=csatState.generation;csatState.loading=true;csatState.error='';paintCsat();
+ const view=()=>JSON.stringify([csatState.rows,csatState.error]),quiet=silent&&csatState.loaded,before=view();
+ const gen=csatState.generation;csatState.loading=true;if(!quiet){csatState.error='';paintCsat();}
  try{
   const data=await monthlyRows(()=>{
    const q=sb.from('a2m_csat_monthly').select('period,username,total,n1,n2,n3,n4,n5,answered,resolved,critical,updated_at').order('period',{ascending:false}).order('username',{ascending:true});
    return isSupervisor()?q:q.eq('username',prodUser());
   },()=>gen===csatState.generation);
   if(gen!==csatState.generation)return;
-  csatState.rows=data||[];csatState.loaded=true;
+  csatState.rows=data||[];csatState.loaded=true;csatState.error='';
  }catch(e){if(gen===csatState.generation){csatState.error='Não foi possível consultar o CSAT.';}}
- finally{if(gen===csatState.generation){csatState.loading=false;paintCsat();}}
+ finally{if(gen===csatState.generation){csatState.loading=false;if(!quiet||view()!==before)paintCsat();}}
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-csat-refresh]'))void refreshCsat();});
 document.addEventListener('change',e=>{if(e.target.matches('[data-csat-month]')&&csatAllowed()){csatState[state.view==='supervisao'?'teamPeriod':'period']=e.target.value;paintCsat();}});
@@ -6674,7 +6678,7 @@ async function refreshSupervision(){
  finally{if(gen===supState.generation){supState.loading=false;paintSupervision();}}
 }
 setInterval(()=>{if(state.view==='supervisao'&&isSupervisor()&&!document.activeElement?.closest('.sup-filters'))refreshSupervision();},60000);
-setInterval(()=>{if(csatAllowed() && ['home','individual','supervisao'].includes(state.view)&&!document.activeElement?.matches('[data-csat-month]'))refreshCsat();},60000);
+setInterval(()=>{if(csatAllowed() && ['home','individual','supervisao'].includes(state.view)&&!document.activeElement?.matches('[data-csat-month]'))refreshCsat({silent:true});},60000);
 
 
 const noticeState={rows:[],unread:0,filter:'all',error:'',ready:false,generation:0,busy:false,marking:false,channel:null,timer:null,pending:false,limit:100};
