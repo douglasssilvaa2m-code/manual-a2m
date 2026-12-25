@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#001840">
 <script>
-/* A2M: corrige celulares que renderizam o site em largura de computador */
+/* A2M: diagnóstico de largura da tela (abrir com ?debug=1) */
 (function(){
   try{
     var q=location.search;
@@ -16,29 +16,6 @@
         document.body&&document.body.appendChild(d);
       },800);
     }
-    if(window.top!==window.self||/[?&](embed|desktop)=1/.test(q))return;
-    var sw=screen.width,iw=window.innerWidth;
-    if(!(sw>0&&sw<=700&&iw>=700&&iw>=sw*1.4))return;
-    var src=location.pathname+(q?q+'&':'?')+'embed=1'+location.hash;
-    /* document.open() é ignorado enquanto a página ainda está sendo lida, então
-       interrompemos a leitura e montamos só o iframe (evita a tela duplicada). */
-    window.stop();
-    var doc=document.documentElement;
-    doc.innerHTML='<head><meta charset="UTF-8">'
-      +'<meta name="viewport" content="width=device-width, initial-scale=1">'
-      +'<meta name="theme-color" content="#001840"><title>Manual de Atendimento A2M</title>'
-      +'<style>html,body{margin:0;height:100%;overflow:hidden;background:#001840}'
-      +'iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#fff}</style></head>'
-      +'<body></body>';
-    var f=document.createElement('iframe');
-    f.id='f';f.allow='clipboard-read; clipboard-write';f.src=src;
-    function fit(){
-      var w=screen.width,s=window.innerWidth/w;
-      f.style.width=w+'px';f.style.height=(window.innerHeight/s)+'px';f.style.transform='scale('+s+')';
-    }
-    document.body.appendChild(f);fit();
-    addEventListener('resize',fit);
-    addEventListener('orientationchange',function(){setTimeout(fit,300)});
   }catch(e){}
 })();
 </script>
