@@ -1,4 +1,4 @@
-const CACHE = "a2m-v24";
+const CACHE = "a2m-v25";
 // Bibliotecas externas ficam em cache próprio, mantido entre versões do app.
 // Mantenha as URLs iguais às usadas no index.html.
 const LIB_CACHE = "a2m-libs-v1";
