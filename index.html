@@ -20,18 +20,25 @@
     var sw=screen.width,iw=window.innerWidth;
     if(!(sw>0&&sw<=700&&iw>=700&&iw>=sw*1.4))return;
     var src=location.pathname+(q?q+'&':'?')+'embed=1'+location.hash;
-    var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
+    /* document.open() é ignorado enquanto a página ainda está sendo lida, então
+       interrompemos a leitura e montamos só o iframe (evita a tela duplicada). */
+    window.stop();
+    var doc=document.documentElement;
+    doc.innerHTML='<head><meta charset="UTF-8">'
       +'<meta name="viewport" content="width=device-width, initial-scale=1">'
       +'<meta name="theme-color" content="#001840"><title>Manual de Atendimento A2M</title>'
       +'<style>html,body{margin:0;height:100%;overflow:hidden;background:#001840}'
       +'iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#fff}</style></head>'
-      +'<body><iframe id="f" src="'+src+'" allow="clipboard-read; clipboard-write"></iframe>'
-      +'<script>(function(){var f=document.getElementById("f");function fit(){'
-      +'var w=screen.width,s=innerWidth/w;f.style.width=w+"px";'
-      +'f.style.height=(innerHeight/s)+"px";f.style.transform="scale("+s+")";}'
-      +'fit();addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,300)});})();<\/script>'
-      +'</body></html>';
-    document.open();document.write(html);document.close();
+      +'<body></body>';
+    var f=document.createElement('iframe');
+    f.id='f';f.allow='clipboard-read; clipboard-write';f.src=src;
+    function fit(){
+      var w=screen.width,s=window.innerWidth/w;
+      f.style.width=w+'px';f.style.height=(window.innerHeight/s)+'px';f.style.transform='scale('+s+')';
+    }
+    document.body.appendChild(f);fit();
+    addEventListener('resize',fit);
+    addEventListener('orientationchange',function(){setTimeout(fit,300)});
   }catch(e){}
 })();
 </script>
