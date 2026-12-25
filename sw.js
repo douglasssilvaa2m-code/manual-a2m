@@ -1,4 +1,4 @@
-const CACHE = "a2m-v25";
+const CACHE = "a2m-v26";
 // Bibliotecas externas ficam em cache próprio, mantido entre versões do app.
 // Mantenha as URLs iguais às usadas no index.html.
 const LIB_CACHE = "a2m-libs-v1";
@@ -28,7 +28,7 @@ async function precacheLib(url) {
   if (!response) response = await fetch(url, { mode: "no-cors" });
   if (response.ok || response.type === "opaque") await cache.put(url, response);
 }
-const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./marcas/park.svg", "./marcas/exclusive.svg", "./marcas/premium.svg", "./marcas/beach.svg", "./marcas/porto-alto.svg", "./marcas/porto-2-life.svg", "./marcas/pyreneus.svg", "./marcas/gran-valley.svg", "./marcas/jeriquia-lagoa.svg"];
 const AVATAR_FILE = new URL("./avatars.png", self.registration.scope);
 const AVATAR_URL = new URL("?v=2", AVATAR_FILE).href;
 let avatarDownload;
