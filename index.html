@@ -1488,7 +1488,10 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
 #appShell #mainContent .access-hero .access-demo{background:var(--pv-card);border-color:var(--pv-line)}
 </style>
 
-</head>
+<style>
+#mainContent .nv-exp{grid-column:1/-1;background:#211b18!important;color:#fff!important;border:0;border-radius:24px;padding:24px;text-align:left;display:block;width:100%}.nv-exp span{display:flex;justify-content:space-between;gap:8px}.nv-exp em{font-style:normal;font-size:11px;opacity:.8}.nv-exp strong{display:block;font-size:36px;margin-top:12px;line-height:1.15}.nv-exp small{opacity:.8}.nv-exp .nv-seg{margin-top:16px}.nv-seg i{flex:1;height:8px;border-radius:8px;background:#ffffff2b;overflow:hidden}.nv-seg b{display:block;height:100%;background:#f08a42}
+.dashboard-metric-grid>button:last-child:nth-child(even){grid-column:1/-1}
+</style></head>
 <body>
 <canvas id="a2mBackdrop" aria-hidden="true"></canvas>
 <noscript>
@@ -1990,7 +1993,7 @@ const KPI_HEADSUPS = {
     icon: 'alarm-clock',
     badge: 'Seção 09 · Jornada',
     title: 'Horário de Expediente',
-    body: 'Segunda a quinta-feira das 08h00 às 18h00 e sexta-feira das 08h00 às 16h00. O login nos sistemas ocorre sempre às 08h00, entrando e saindo no horário. Não efetue atendimentos fora do expediente.',
+    body: 'Segunda a quinta-feira das 08h00 às 18h00 e sexta-feira das 08h00 às 17h00. O login nos sistemas ocorre sempre às 08h00, entrando e saindo no horário. Não efetue atendimentos fora do expediente.',
     ctaLabel: 'Ler Seção 09 completa',
     ctaSection: 's9'
   },
@@ -2309,14 +2312,14 @@ const SECTIONS = [
     shortTitle: 'Jornada operacional',
     categories: ['rotina'],
     icon: 'calendar-clock',
-    summary: 'Expediente (Seg–Qui 08h–18h, Sex 08h–16h), almoço diário de 1h12min, pausas de lanche de 15 min, comunicação à liderança e revisão final.',
+    summary: 'Expediente (Seg–Qui 08h–18h, Sex 08h–17h), almoço diário de 1h12min, pausas de lanche de 15 min, comunicação à liderança e revisão final.',
     blocks: [
       {
         type: 'subsection',
         heading: '9.1. Horário de expediente e acesso aos sistemas',
         items: [
           '<strong>Segunda a quinta-feira:</strong> das <strong>08h00 às 18h00</strong>.',
-          '<strong>Sexta-feira:</strong> das <strong>08h00 às 16h00</strong>.',
+          '<strong>Sexta-feira:</strong> das <strong>08h00 às 17h00</strong>.',
           'O login nos sistemas de atendimento deverá ocorrer sempre às <strong>08h00</strong>, respeitando a entrada e a saída no horário de expediente.',
           '<strong>Não efetuar atendimentos fora do horário de expediente.</strong>'
         ]
@@ -2528,7 +2531,7 @@ const QUICK_SCENARIOS = [
     title: 'Atendimento fora do horário',
     badge: 'Seção 09',
     sectionId: 's9',
-    answer: 'Não efetue atendimentos fora do horário de expediente (Seg–Qui das 08h00 às 18h00 e Sex das 08h00 às 16h00). Respeite sempre os horários de entrada e saída.',
+    answer: 'Não efetue atendimentos fora do horário de expediente (Seg–Qui das 08h00 às 18h00 e Sex das 08h00 às 17h00). Respeite sempre os horários de entrada e saída.',
     scriptId: null
   },
   {
@@ -3408,16 +3411,7 @@ function renderHomeView() {
       <section class="dashboard-metrics" aria-labelledby="dashboardMetricsTitle">
         <h3 class="font-display text-base sm:text-lg font-bold" id="dashboardMetricsTitle">Rotina de atendimento</h3>
         <div class="dashboard-metric-grid">
-        <button type="button" data-kpi-headsup="expediente" class="m3-kpi text-left p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="dashboard-metric-icon" aria-hidden="true">
-              <i data-lucide="alarm-clock" class="w-5 h-5"></i>
-            </span>
-            <span class="dashboard-metric-tag">Resumo</span>
-          </div>
-          <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('expediente').title}</div>
-          <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('expediente').card}</div>
-        </button>
+        ${expedienteCard()}
 
         <button type="button" data-kpi-headsup="pausas" class="m3-kpi text-left p-5">
           <div class="flex items-center justify-between mb-3">
@@ -4946,6 +4940,15 @@ async function refreshGoalCount(){
   const label=document.getElementById('monthlyGoalReference');
   if(label)label.textContent=goalReference(snapshot);
 }
+
+// Cartão de expediente ao vivo: atualiza a cada minuto.
+function expedienteCard(){const now=new Date(),day=now.getDay(),iso=toIsoDate(now),m=now.getHours()*60+now.getMinutes();
+ const off=day===0||day===6||HOLIDAYS.some(h=>h.date===iso&&(h.scope==='nacional'||h.scope==='estadual'||h.scope==='municipal'));
+ const end=day===5?1020:1080,start=480,left=off?0:Math.max(0,end-Math.max(m,start)),done=off?0:Math.min(1,Math.max(0,(m-start)/(end-start)));
+ const big=off?'Sem expediente':m<start?'Começa às 08h':left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Encerrado';
+ const seg=[0,1,2,3].map(k=>{const f=Math.min(1,Math.max(0,done*4-k))*100;return `<i><b style="width:${f}%"></b></i>`}).join('');
+ return `<button type="button" data-kpi-headsup="expediente" class="nv-exp"><span><em>EXPEDIENTE · ${now.toLocaleDateString('pt-BR',{weekday:'long'}).toUpperCase()}</em><em>${off?'':'08h às '+end/60+'h'}</em></span><strong>${big}</strong><small>${!off&&m>=start&&left?'restantes hoje':'Toque para ver a regra'}</small><span class="nv-seg">${seg}</span></button>`;}
+setInterval(()=>{const e=document.querySelector('.nv-exp');if(e){const f=e.contains(document.activeElement)||e===document.activeElement;e.outerHTML=expedienteCard();if(f)document.querySelector('.nv-exp').focus();}},60000);
 function renderGoalPanel(){
   if(isVisitor())return '';
   const d=goalState.snapshot, draft=goalState.draft, admin=isGoalAdmin();
