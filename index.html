@@ -1497,7 +1497,16 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
 .nv-seg i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--pv-text) 30%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:nvShine 3.2s ease-in-out infinite}
 .nv-exp.nv-still b{animation:none}
 @keyframes nvFill{from{transform:scaleX(0)}}@keyframes nvShine{55%,100%{transform:translateX(100%)}}@keyframes nvFloat{50%{transform:translateY(-4px) rotate(-6deg)}}@keyframes nvPulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--md-primary) 60%,transparent)}to{box-shadow:0 0 0 8px transparent}}
-.dashboard-metric-grid>button:last-child:nth-child(even){grid-column:1/-1}
+/* Simetria: destaque em linha inteira e os demais em blocos iguais. */
+#appShell #mainContent .dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#appShell #mainContent .dashboard-metric-grid>:is(:first-child,:last-child){grid-column:1/-1}
+@media(min-width:700px){#appShell #mainContent .dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:600px) and (max-width:1199px){
+#appShell #mainContent #summary5 .s5grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#appShell #mainContent #summary5 .s5grid>.s5card{grid-column:auto}
+#appShell #mainContent #summary5 .s5grid>.s5card[data-s5="3"]{grid-column:1/-1;order:-1}}
+@media(min-width:800px) and (max-width:1199px){
+#appShell #mainContent #summary5 .s5grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
 <body>
 <canvas id="a2mBackdrop" aria-hidden="true"></canvas>
