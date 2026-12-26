@@ -1499,7 +1499,7 @@ html[data-a2m-palette] #appShell #mainContent .dashboard-grid .m3-card.access-he
 @keyframes nvFill{from{transform:scaleX(0)}}@keyframes nvShine{55%,100%{transform:translateX(100%)}}@keyframes nvFloat{50%{transform:translateY(-4px) rotate(-6deg)}}@keyframes nvPulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--md-primary) 60%,transparent)}to{box-shadow:0 0 0 8px transparent}}
 /* Simetria: destaque em linha inteira e os demais em blocos iguais. */
 #appShell #mainContent .dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#appShell #mainContent .dashboard-metric-grid>:is(:first-child,:last-child){grid-column:1/-1}
+#appShell #mainContent .dashboard-metric-grid>:first-child{grid-column:1/-1}
 @media(min-width:700px){#appShell #mainContent .dashboard-grid .dashboard-metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:600px) and (max-width:1199px){
 #appShell #mainContent #summary5 .s5grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3390,9 +3390,6 @@ function renderHomeView() {
   const activeScenario = linkedScenario(QUICK_SCENARIOS.find(q => q.id === state.selectedScenarioId) || QUICK_SCENARIOS[0]);
   const linkedScript = activeScenario.scriptId ? SCRIPTS.find(s => s.id === activeScenario.scriptId) : null;
 
-  const nextHol = getNextHoliday();
-  const nextHolMeta = getScopeMeta(nextHol.scope);
-
   return `
     <div class="dashboard-grid fade-in">
       <section class="dashboard-intro m3-card" aria-labelledby="dashboardTitle">
@@ -3471,17 +3468,6 @@ function renderHomeView() {
           </div>
           <div class="font-display text-lg font-extrabold m3-text">${linkedKpi('acordos').title}</div>
           <div class="text-xs m3-muted mt-1 line-clamp-3">${linkedKpi('acordos').card}</div>
-        </button>
-
-        <button type="button" data-holiday-headsup="${nextHol.date}" class="m3-kpi text-left p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="dashboard-metric-icon" aria-hidden="true">
-              <i data-lucide="calendar-heart" class="w-5 h-5"></i>
-            </span>
-            <span class="dashboard-metric-tag">${nextHolMeta.label}</span>
-          </div>
-          <div class="font-display text-lg font-extrabold m3-text truncate">${formatIsoBR(nextHol.date)}</div>
-          <div class="text-xs m3-muted mt-1 truncate">Próximo feriado: ${nextHol.name}</div>
         </button>
         </div>
       </section>
